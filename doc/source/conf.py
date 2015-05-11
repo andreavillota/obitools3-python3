@@ -292,7 +292,7 @@ texinfo_documents = [
 #texinfo_no_detailmenu = False
 
 #Breathe configuration
-sys.path.append( "/Users/celinemercier/Documents/workspace/OBITools3/doc/breathe/" )
-breathe_projects = { "OBITools3": "/Users/celinemercier/Documents/workspace/OBITools3/doc/doxygen/xml/" }
+sys.path.append( "../breathe/" )
+breathe_projects = { "OBITools3": "../doxygen/xml/" }
 breathe_default_project = "OBITools3"
 
