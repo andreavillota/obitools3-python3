@@ -79,7 +79,7 @@ Programming languages
 *********************
 
 C99 :
-	* All the low-level input/output functions (e.g. all the `ObiDMS <formats.html#the-obitools3-data-management-system-obidms>`_ functions)
+	* All the low-level input/output functions (e.g. all the `OBIDMS <formats.html#the-obitools3-data-management-system-obidms>`_ functions)
 	* Computing-intensive code (e.g. alignment or pattern matching)
 	
 `Cython <cython.org>`_ :

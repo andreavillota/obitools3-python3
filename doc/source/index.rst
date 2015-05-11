@@ -13,7 +13,6 @@ OBITools3 documentation
    Formats <formats>
 
 
-
 Indices and tables
 ------------------
 
