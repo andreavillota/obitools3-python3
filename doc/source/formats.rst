@@ -88,11 +88,11 @@ of each mandatory column. Only one version of each column is included. All the c
 one view contain the same number of lines in the same order.
 
 
-OBIDMS ULM
+OBIDMS UML
 ==========
 
-.. image:: ./images/OBIDMS_ULM.png
-:download:`html version of the OBIDMS ULM file </ObiDMS_ULM.class.violet.html>`
+.. image:: ./images/OBIDMS_UML.png
+:download:`html version of the OBIDMS UML file </ObiDMS_UML.class.violet.html>`
 
 
 OBIIntColumn header file
