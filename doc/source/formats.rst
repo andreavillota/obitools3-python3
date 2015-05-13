@@ -116,3 +116,8 @@ OBIIntColumn header file
 
 .. doxygenfile:: obiintcolumn.h
 
+
+OBIColumn header file
+=====================
+
+.. doxygenfile:: obicolumn.h
