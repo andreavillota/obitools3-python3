@@ -100,12 +100,12 @@ Naming conventions
 ******************
 
 .. todo::
-	Look for usual naming conventions
+	Look for common naming conventions
 
 
 *****************
 Programming rules
 *****************
 
-* The *int* type should never be used
+    * 
 

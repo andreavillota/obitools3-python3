@@ -11,6 +11,7 @@ OBITools3 documentation
    
    Programming guidelines <guidelines>
    Formats <formats>
+   Pistes de reflexion <pistes>
 
 
 Indices and tables
