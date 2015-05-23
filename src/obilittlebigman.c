@@ -5,9 +5,9 @@
  *      Author: coissac
  */
 
-#include <littlebigman.h>
+#include "obilittlebigman.h"
 
-bool islittlend()
+bool obi_is_little_end()
 {
     union { int entier;
             char caractere[4] ;
