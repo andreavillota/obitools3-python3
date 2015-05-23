@@ -10,7 +10,7 @@ A complete DNA Metabarcoding experiment rely on several kinds of data.
 	- One or several taxonomies.
 
 Up to now each of these categories of data were stored in separate
-files an nothing obliged to keep them together.  
+files an nothing obliged to keep them together.
 
 
 The `Data Management System` (DMS) of OBITools3 can be considered
@@ -20,7 +20,7 @@ as a basic database system.
 OBIDMS UML
 ==========
 
-.. image:: ./images/OBIDMS_UML.png
+.. image:: ./UML/OBIDMS_UML.png
 
 :download:`html version of the OBIDMS UML file <UML/ObiDMS_UML.class.violet.html>`
 

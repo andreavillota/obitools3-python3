@@ -3,7 +3,7 @@ OBITypes
 ********
 
     
-.. image:: ./images/OBITypes_UML.png
+.. image:: ./UML/OBITypes_UML.png
 :download:`html version of the OBITypes UML file <UML/OBITypes_UML.class.violet.html>`
 
 .. note::
