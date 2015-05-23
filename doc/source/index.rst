@@ -8,9 +8,10 @@ OBITools3 documentation
 
 .. toctree::
    :maxdepth: 2
-   
+
    Programming guidelines <guidelines>
-   Formats <formats>
+   Data structures <data>
+   Pistes de reflexion <pistes>
 
 
 Indices and tables
@@ -19,4 +20,3 @@ Indices and tables
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`search`
-
