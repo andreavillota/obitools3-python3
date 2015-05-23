@@ -45,9 +45,8 @@
  * 		- `true`  if the architecture is little endian
  * 		- `false` if the architecture is big endian
  *
- * @date 23/05/2015
- * 		@author Eric Coissac (coissac)
- *		First implementation
+ * @since May 2015
+ * @author Eric Coissac (eric.coissac@metabarcoding.org)
  */
 bool obi_is_little_end();
 
