@@ -36,7 +36,7 @@ typedef enum OBIDataType {
 typedef struct OBIColumnHeader {
 	bool			little_endian_order;    /**< endian byte order :
 													 - True : little endian
-													 - False: big endian
+													 - False: big endianx
 	                                         */
 	int				header_size_value;		/**< size of the header: a multiple of PAGESIZE */
 	int				line_count;				/**< number of lines of data */
