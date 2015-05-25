@@ -4,12 +4,7 @@ Created on 6 oct. 2014
 @author: coissac
 '''
 
-try:
-    from setuptools.command.install import install as install_ori
-    has_setuptools=True
-except ImportError:
-    from distutils.command.install import install as install_ori
-    has_setuptools=False
+from distutils.command.install import install as install_ori
 
 class install(install_ori):
     
