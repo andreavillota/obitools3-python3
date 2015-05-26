@@ -13,7 +13,7 @@ from distutils.errors import DistutilsSetupError
 
 class build_ext(ori_build_ext):
     def modifyDocScripts(self):
-        build_dir_file=open("doc/sphinx/build_dir.txt","w")
+        build_dir_file=open("doc/build_dir.txt","w")
         print(self.build_lib,file=build_dir_file)
         build_dir_file.close()
         
