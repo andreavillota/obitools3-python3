@@ -5,11 +5,15 @@ cdef extern from *:
 cdef extern from "obidms.h":
 	struct OBIDMS_t:
         pass
-    ctypedef OBIDMS_t* OBIDMS_p 
+    
+	ctypedef OBIDMS_t* OBIDMS_p 
+
 	OBIDMS_p obi_create_dms(const_char_p name)
+	
 	OBIDMS_p obi_open_dms(const_char_p name)
+	
 	int obi_close_dms(OBIDMS_p dms)
 	
-class OBIDMS:
+cdef class OBIDMS:
 	cdef OBIDMS_p pointer
 	
