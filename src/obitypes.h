@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <unistd.h>
+#include <stdint.h>
 
 #define OBIInt_NA (INT32_MIN)
 #define OBIFloat_NA (NAN)

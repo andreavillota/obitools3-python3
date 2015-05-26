@@ -8,7 +8,7 @@
 #include <obitypes.h>
 
 size_t obi_sizeof(OBIType_t type) {
-	size_t size=0
+	size_t size=0;
 
 	switch (type) {
 	case OBI_VOID:  size = 1;
