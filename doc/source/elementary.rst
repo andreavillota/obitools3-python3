@@ -12,7 +12,7 @@ Atomic types
 =========   =========   ============   ==============================
  integer     int32_t     OBIInt_t       a signed integer value
  float       double      OBIFloat_t     a floating value
- boolean     ?           OBIBool_t      a boolean true/false value
+ boolean     bool        OBIBool_t      a boolean true/false value
  char        char        OBIChar_t      a character
  index       size_t      OBIIdx_t       an index in a data structure
 =========   =========   ============   ==============================
