@@ -13,7 +13,7 @@ NA values are implemented by specifying an explicit NA value for each type, corr
 
 * For the type ``OBIChar_t``: the NA value is ``\0`` (?).
 
-* For the type ``OBIStr_t`` : the NA value is a tab followed by a space.
+* For the type ``OBIStr_t`` : the NA value is ``\0`` (?).
 
 * For the type ``OBIFloat_t``::
 

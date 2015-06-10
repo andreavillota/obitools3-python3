@@ -66,6 +66,13 @@ Issue tracking is done using `GitLab <https://about.gitlab.com/>`_ at http://git
 Tickets should always be labeled with the branches for which they are relevant.
 
 
+*************
+Documentation
+*************
+
+C functions are documented in the header files.
+
+
 **************
 OBITools3 wiki
 **************
@@ -111,7 +118,10 @@ Global variables:                                ``g_lower_case`` (``g_`` prefix
 Pointers:                                        ``pointer_ptr`` (``_ptr`` suffix)
 
 .. note::
-    Underscores are used to delimit words.
+    Underscores are used to delimit 'words'.
+
+.. todo::
+    ``obi_function`` for public functions names?
 
 
 *****************
