@@ -7,8 +7,8 @@
 
 #include "obilittlebigman.h"
 
-bool obi_is_little_end()
-{
+
+bool obi_is_little_endian() {
     union { int entier;
             char caractere[4] ;
     } test;

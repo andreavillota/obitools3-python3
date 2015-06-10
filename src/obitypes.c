@@ -7,6 +7,7 @@
 
 #include <obitypes.h>
 
+
 size_t obi_sizeof(OBIType_t type) {
 	size_t size=0;
 
@@ -33,12 +34,12 @@ size_t obi_sizeof(OBIType_t type) {
 }
 
 
-size_t obi_array_sizeof(OBIType_t type,size_t nbelement) {
+size_t obi_array_sizeof(OBIType_t type, size_t nbelements) {
 	size_t size;
 	size_t rsize;
 	size_t psize;
 
-	size = obi_sizeof(type) * nbelement;
+	size = obi_sizeof(type) * nbelements;
 
 	psize= getpagesize();
 	rsize= size % psize;
@@ -46,7 +47,6 @@ size_t obi_array_sizeof(OBIType_t type,size_t nbelement) {
 	// Round at a size multiple of pagesize
 	if (rsize)
 		size = (size / psize) * psize + psize;
-
 
 	return size;
 }
