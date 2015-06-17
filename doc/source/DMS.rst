@@ -120,7 +120,7 @@ Versioning
 The first version of a column file is numbered 0, and each new version increments that
 number by 1.
 
-The number of the latest version of an OBIDMS column is stored in the `OBIDMS version file <formats.html#obidms-version-files>`_ of its directory.
+The number of the latest version of an OBIDMS column is stored in the `OBIDMS version file <#obidms-version-files>`_ of its directory.
 
 
 OBIDMS version files
