@@ -6,4 +6,5 @@
 ../../../src/obilittlebigman.c
 ../../../src/obitypes.h
 ../../../src/obitypes.c
-
+../../../src/private_openat.h
+../../../src/private_openat.c
