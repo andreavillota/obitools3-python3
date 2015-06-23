@@ -1,5 +1,7 @@
 ../../../../src/obidmscolumn.h
 ../../../../src/obidmscolumn.c
+../../../../src/obidmscolumngroup.h
+../../../../src/obidmscolumngroup.c
 ../../../../src/obidms.h
 ../../../../src/obidms.c
 ../../../../src/obierrno.h
@@ -8,5 +10,5 @@
 ../../../../src/obilittlebigman.c
 ../../../../src/obitypes.h
 ../../../../src/obitypes.c
-../../../../src/private_openat.h
-../../../../src/private_openat.c
+../../../../src/private_at_functions.h
+../../../../src/private_at_functions.c

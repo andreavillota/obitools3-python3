@@ -16,11 +16,11 @@ cdef extern from "obidms.h" nogil:
 
     ctypedef OBIDMS_t* OBIDMS_p 
 
-    OBIDMS_p obi_create_dms(const_char_p name)
+    OBIDMS_p obi_create_dms(const_char_p dms_name)
 
-    OBIDMS_p obi_open_dms(const_char_p name)
+    OBIDMS_p obi_open_dms(const_char_p dms_name)
 
-    OBIDMS_p obi_dms(const_char_p name)
+    OBIDMS_p obi_dms(const_char_p dms_name)
 
     int obi_close_dms(OBIDMS_p dms)
 

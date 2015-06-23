@@ -41,12 +41,12 @@ typedef struct OBIDMS {
  *
  * @param dms_name a pointer to a C string containing the name of the database.
  *             The actual directory name used to store the DMS will be
- *             `<name>.obidms`.
+ *             `<dms_name>.obidms`.
  *
  * @return an integer value indicating the status of the database
  * @retvalue 1 the database exist
  * @retvalue 0 the database does not exist
- * @retvalue -1 an error occured
+ * @retvalue -1 an error occurred
  *
  * @see obi_close_dms()
  * @since May 2015
@@ -72,7 +72,7 @@ int obi_dms_exists(const char* dms_name);
  * ###Error values
  * 		- OBIDMS_EXIST_ERROR     : a database with the same name already exists.
  * 		- OBIDMS_LONG_NAME_ERROR : the database name exceeds the limit.
- * 		- OBIDMS_MEMORY_ERROR    : something wrong occured during memory allocation.
+ * 		- OBIDMS_MEMORY_ERROR    : something wrong occurred during memory allocation.
  *
  * @see obi_close_dms()
  * @since May 2015
@@ -92,9 +92,8 @@ OBIDMS_p obi_create_dms(const char *dms_name);
  * @retval NULL on error and the `obi_errno`variable is set.
  *
  * ###Error values
- * 		- OBIDMS_EXIST_ERROR     : a database with the same name already exists.
  * 		- OBIDMS_LONG_NAME_ERROR : the database name exceeds the limit.
- * 		- OBIDMS_MEMORY_ERROR    : something wrong occured during memory allocation.
+ * 		- OBIDMS_MEMORY_ERROR    : something wrong occurred during memory allocation.
  *
  * @see obi_close_dms()
  * @since May 2015
@@ -118,7 +117,7 @@ OBIDMS_p obi_open_dms(const char *dms_name);
  *
  * ###Error values
  * 		- OBIDMS_LONG_NAME_ERROR : the database name exceeds the limit.
- * 		- OBIDMS_MEMORY_ERROR    : something wrong occured during memory allocation.
+ * 		- OBIDMS_MEMORY_ERROR    : something wrong occurred during memory allocation.
  *
  * @see obi_close_dms()
  * @since May 2015
