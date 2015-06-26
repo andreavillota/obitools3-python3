@@ -1,12 +1,12 @@
 /****************************************************************************
- * OBIDMS column groups functions                                      *
+ * OBIDMS column directories functions                                      *
  ****************************************************************************/
 
 /**
- * @file obidmscolumngroup.c
+ * @file obidmscolumndir.c
  * @author Celine Mercier
  * @date 18 June 2015
- * @brief Functions for OBIDMS column groups.
+ * @brief Functions for OBIDMS column directories.
  */
 
 
@@ -17,7 +17,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "obidmscolumngroup.h"
+#include "obidmscolumndir.h"
 #include "obidms.h"
 #include "private_at_functions.h"
 #include "obierrno.h"
@@ -31,9 +31,9 @@
 
 
 /**
- * Internal function building the group directory name from an OBIDMS column name.
+ * Internal function building the column directory name from an OBIDMS column name.
  *
- * The function builds the directory name corresponding to an OBIDMS column group.
+ * The function builds the directory name corresponding to an OBIDMS column directory.
  * It checks also that the name is not too long.
  *
  * @warning The returned pointer has to be freed by the caller.
@@ -89,7 +89,7 @@ static char* build_column_directory_name(const char* column_name)
  *
  **********************************************************************/
 
-int obi_column_group_exists(OBIDMS_p dms, const char* column_name)
+int obi_column_directory_exists(OBIDMS_p dms, const char* column_name)
 {
     struct 	stat buffer;
 	char* 	column_directory_name;
@@ -127,7 +127,6 @@ int obi_column_group_exists(OBIDMS_p dms, const char* column_name)
 
 	free(column_directory_name);
 	free(full_path);
-	//close(dms_file_descriptor);
 
     if(check_dir == 0)
         return 1;
@@ -136,7 +135,7 @@ int obi_column_group_exists(OBIDMS_p dms, const char* column_name)
 }
 
 
-OBIDMS_column_group_p obi_create_column_group(OBIDMS_p dms, const char* column_name)
+OBIDMS_column_directory_p obi_create_column_directory(OBIDMS_p dms, const char* column_name)
 {
 	char* 	column_directory_name;
 	int 	dms_file_descriptor;
@@ -171,20 +170,19 @@ OBIDMS_column_group_p obi_create_column_group(OBIDMS_p dms, const char* column_n
 	}
 
 	free(column_directory_name);
-	//close(dms_file_descriptor);
 
-	return obi_open_column_group(dms, column_name);
+	return obi_open_column_directory(dms, column_name);
 }
 
 
-OBIDMS_column_group_p obi_open_column_group(OBIDMS_p dms, const char* column_name)
+OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* column_name)
 {
-	OBIDMS_column_group_p	column_group;
+	OBIDMS_column_directory_p	column_directory;
 	char*	 				column_directory_name;
 	DIR*					directory;
 	int 					dms_file_descriptor;
 
-	column_group = NULL;
+	column_directory = NULL;
 
 	// Build and check the directory name
 	column_directory_name = build_column_directory_name(column_name);
@@ -226,8 +224,8 @@ OBIDMS_column_group_p obi_open_column_group(OBIDMS_p dms, const char* column_nam
 	}
 
 	// Allocate the column dir structure
-	column_group = (OBIDMS_column_group_p) malloc(sizeof(OBIDMS_column_group_t));
-	if (column_group == NULL)
+	column_directory = (OBIDMS_column_directory_p) malloc(sizeof(OBIDMS_column_directory_t));
+	if (column_directory == NULL)
 	{
 		obi_set_errno(OBICOLDIR_MEMORY_ERROR);
 		free(column_directory_name);
@@ -236,46 +234,45 @@ OBIDMS_column_group_p obi_open_column_group(OBIDMS_p dms, const char* column_nam
 	}
 
 	// Initialize the data structure
-	strcpy(column_group->directory_name, column_directory_name);
-	strcpy(column_group->column_name, column_name);
-	column_group->directory = directory;
+	strcpy(column_directory->directory_name, column_directory_name);
+	strcpy(column_directory->column_name, column_name);
+	column_directory->directory = directory;
 
 	free(column_directory_name);
-	//close(dms_file_descriptor);
 
-	return column_group;
+	return column_directory;
 }
 
 
-OBIDMS_column_group_p obi_column_group(OBIDMS_p dms, const char* column_name)
+OBIDMS_column_directory_p obi_column_directory(OBIDMS_p dms, const char* column_name)
 {
 	int exists;
-	exists = obi_column_group_exists(dms, column_name);
+	exists = obi_column_directory_exists(dms, column_name);
 
 	switch (exists)
 	{
 		case 0:
-			return obi_create_column_group(dms, column_name);
+			return obi_create_column_directory(dms, column_name);
 		case 1:
-			return obi_open_column_group(dms, column_name);
+			return obi_open_column_directory(dms, column_name);
 	};
 
 	return NULL;
 }
 
 
-int obi_close_column_group(OBIDMS_column_group_p column_group)
+int obi_close_column_directory(OBIDMS_column_directory_p column_directory)
 {
-	if (column_group != NULL)
+	if (column_directory != NULL)
 	{
 		// Close the column directory
-		if (closedir(column_group->directory) < 0)
+		if (closedir(column_directory->directory) < 0)
 		{
 			obi_set_errno(OBICOLDIR_MEMORY_ERROR);
-			free(column_group);
+			free(column_directory);
 			return -1;
 		}
-		free(column_group);
+		free(column_directory);
 	}
 
 	return 0;
