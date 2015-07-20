@@ -47,43 +47,6 @@ char* get_full_path(int directory_file_descriptor, const char* path_name)
 }
 
 
-int private_openat(int directory_file_descriptor, const char* path_name, int flags)
-{
-	char* full_path;
-	int file_descriptor;
-
-	full_path = get_full_path(directory_file_descriptor, path_name);
-	if (full_path == NULL)
-		return -1;
-
-	file_descriptor = open(full_path, flags);
-
-	free(full_path);
-
-	return file_descriptor;
-}
-
-
-int private_mkdirat(int directory_file_descriptor, const char* path_name, mode_t mode)
-{
-	char* full_path;
-
-	full_path = get_full_path(directory_file_descriptor, path_name);
-	if (full_path == NULL)
-		return -1;
-
-	if (mkdir(full_path, mode) < 0)
-	{
-		free(full_path);
-		return -1;
-	}
-
-	free(full_path);
-
-	return 0;
-}
-
-
 DIR* private_opendirat(int directory_file_descriptor, const char* path_name)
 {
 	char* full_path;
@@ -99,4 +62,41 @@ DIR* private_opendirat(int directory_file_descriptor, const char* path_name)
 
 	return directory;
 }
+
+
+//int private_openat(int directory_file_descriptor, const char* path_name, int flags)
+//{
+//	char* full_path;
+//	int file_descriptor;
+//
+//	full_path = get_full_path(directory_file_descriptor, path_name);
+//	if (full_path == NULL)
+//		return -1;
+//
+//	file_descriptor = open(full_path, flags);
+//
+//	free(full_path);
+//
+//	return file_descriptor;
+//}
+//
+//
+//int private_mkdirat(int directory_file_descriptor, const char* path_name, mode_t mode)
+//{
+//	char* full_path;
+//
+//	full_path = get_full_path(directory_file_descriptor, path_name);
+//	if (full_path == NULL)
+//		return -1;
+//
+//	if (mkdir(full_path, mode) < 0)
+//	{
+//		free(full_path);
+//		return -1;
+//	}
+//
+//	free(full_path);
+//
+//	return 0;
+//}
 
