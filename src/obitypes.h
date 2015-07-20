@@ -73,6 +73,6 @@ size_t obi_sizeof(OBIType_t type);
  * @since May 2015
  * @author Eric Coissac (eric.coissac@metabarcoding.org)
  */
-size_t obi_array_sizeof(OBIType_t type, size_t nbelements);
+size_t obi_array_sizeof(OBIType_t type, size_t nbelements, size_t nb_elements_per_line);
 
 #endif /* OBITYPES_H_ */
