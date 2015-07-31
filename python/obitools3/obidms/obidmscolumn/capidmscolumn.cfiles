@@ -1,3 +1,5 @@
+../../../../src/obidmscolumn_int.c
+../../../../src/obidmscolumn_int.h
 ../../../../src/obidmscolumn.h
 ../../../../src/obidmscolumn.c
 ../../../../src/obidmscolumndir.h
