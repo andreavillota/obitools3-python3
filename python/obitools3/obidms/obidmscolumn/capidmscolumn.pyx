@@ -5,7 +5,8 @@ from obitools3.obidms.obidmscolumn.obidmscolumn_int.capidmscolumn_int import OBI
 
 
 cdef class OBIDMS_column:
-    
+
+    #Should only be initialized through a subclass (or open())
     def __init__(self, dms_name, column_name, 
                  create, version_number, 
                  type, nb_elements, 
@@ -67,9 +68,9 @@ cdef class OBIDMS_column:
     def get_data_type(self):
         return self.data_type
     
-    def __del__(self):
-        if obi_close_column(self.pointer) != 0 :
-            raise Exception("Problem closing a column")
+#    def __del__(self):
+#        if obi_close_column(self.pointer) != 0 :
+#            raise Exception("Problem closing a column")
     
     @staticmethod
     def open(dms_name, column_name, 
