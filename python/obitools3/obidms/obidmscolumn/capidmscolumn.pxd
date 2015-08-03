@@ -12,6 +12,8 @@ cdef extern from "obitypes.h" nogil:
     ctypedef char obichar_t  
     ctypedef size_t obiidx_t
 
+    char* name_data_type(int data_type)
+
 
 cdef extern from "obidmscolumn.h" nogil:
     struct OBIDMS_column_t:
@@ -35,6 +37,6 @@ cdef extern from "obidmscolumn.h" nogil:
 cdef class OBIDMS_column:
     cdef OBIDMS_column_p pointer
     cdef OBIDMS_p dms
-    cdef OBIType_t data_type
+    cdef str data_type   # keep as OBIType_t? both?
     cdef str dms_name
     cdef str column_name

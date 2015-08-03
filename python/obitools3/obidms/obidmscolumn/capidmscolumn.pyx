@@ -14,7 +14,7 @@ cdef class OBIDMS_column:
         dms_name_b = dms_name.encode(encoding='UTF-8')
         self.dms_name = dms_name
         self.column_name = column_name
-        self.data_type = type
+        self.data_type = (name_data_type(type)).decode('UTF-8')
         if create :
             dms = obi_dms(dms_name_b)
             self.dms = dms
