@@ -2,6 +2,7 @@
 
 from .capidmscolumn cimport *
 from obitools3.obidms.obidmscolumn.obidmscolumn_int.capidmscolumn_int import OBIDMS_column_int
+from obitools3.obidms.obidmscolumn.obidmscolumn_float.capidmscolumn_float import OBIDMS_column_float
 
 
 cdef class OBIDMS_column:
@@ -83,10 +84,19 @@ cdef class OBIDMS_column:
         dms = obi_dms(dms_name_b)
         
         if type is None :
-            type = obi_column_get_data_type_from_name(dms, column_name_b)
+            if create :
+                print("A data type must be specified")
+            else :
+                type = obi_column_get_data_type_from_name(dms, column_name_b)
 
         if type == 1 :
             column = OBIDMS_column_int(dms_name, column_name, 
+                                       create, version_number, 
+                                       type, nb_elements, 
+                                       nb_elements_per_line, elements_names)
+        
+        elif type == 2 :
+            column = OBIDMS_column_float(dms_name, column_name, 
                                        create, version_number, 
                                        type, nb_elements, 
                                        nb_elements_per_line, elements_names)
