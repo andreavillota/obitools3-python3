@@ -28,8 +28,6 @@
 #include "obidebug.h"
 #include "obilittlebigman.h"
 
-#include "obidmscolumn_int.h"
-
 
 #define DEBUG_LEVEL 0
 
