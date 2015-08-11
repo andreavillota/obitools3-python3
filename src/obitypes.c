@@ -30,6 +30,9 @@ size_t obi_sizeof(OBIType_t type)
 	case OBI_FLOAT: size = sizeof(obifloat_t);
 					break;
 
+	case OBI_BOOL:  size = sizeof(obibool_t);
+					break;
+
 	case OBI_CHAR:  size = sizeof(obichar_t);
 					break;
 
@@ -75,6 +78,9 @@ char* name_data_type(int data_type)
 						break;
 
 		case OBI_FLOAT: name = strdup("OBI_FLOAT");
+						break;
+
+		case OBI_BOOL:  name = strdup("OBI_BOOL");
 						break;
 
 		case OBI_CHAR:  name = strdup("OBI_CHAR");

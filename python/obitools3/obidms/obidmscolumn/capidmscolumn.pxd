@@ -5,8 +5,11 @@ from libc.stdint cimport *
 cdef extern from "obitypes.h" nogil:
     enum OBIType:
         pass
+    enum OBIBool:
+        pass
     
     ctypedef OBIType OBIType_t
+    ctypedef OBIBool obibool_t
     ctypedef int32_t obiint_t
     ctypedef double obifloat_t
     ctypedef char obichar_t  
