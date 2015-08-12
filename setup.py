@@ -48,6 +48,11 @@ if __name__=="__main__":
     from obidistutils.core import CEXES
     from obidistutils.core import FILES
     
+    # Produce annotated html files
+    import Cython.Compiler.Options
+    Cython.Compiler.Options.annotate = True
+
+    
     setup(name=PACKAGE,
           description=DESCRIPTION,
           classifiers=classifiers,
