@@ -1,11 +1,11 @@
 #cython: language_level=3
 
 from .capidmscolumn cimport *
-from obitools3.obidms.obidmscolumn.obidmscolumn_int.capidmscolumn_int import OBIDMS_column_int
-from obitools3.obidms.obidmscolumn.obidmscolumn_float.capidmscolumn_float import OBIDMS_column_float
-from obitools3.obidms.obidmscolumn.obidmscolumn_bool.capidmscolumn_bool import OBIDMS_column_bool
-from obitools3.obidms.obidmscolumn.obidmscolumn_char.capidmscolumn_char import OBIDMS_column_char
-from obitools3.obidms.obidmscolumn.obidmscolumn_idx.capidmscolumn_idx import OBIDMS_column_idx
+from obitools3.obidms.obidmscolumn.obidmscolumn_int.capidmscolumn_int import *
+from obitools3.obidms.obidmscolumn.obidmscolumn_float.capidmscolumn_float import *
+from obitools3.obidms.obidmscolumn.obidmscolumn_bool.capidmscolumn_bool import *
+from obitools3.obidms.obidmscolumn.obidmscolumn_char.capidmscolumn_char import *
+from obitools3.obidms.obidmscolumn.obidmscolumn_idx.capidmscolumn_idx import *
 
 
 cdef class OBIDMS_column:
@@ -88,39 +88,61 @@ cdef class OBIDMS_column:
                 type = obi_column_get_data_type_from_name(dms, column_name_b)
 
         if type == 1 :
-            column = OBIDMS_column_int(dms_name, column_name, 
-                                       create, clone, clone_data, 
-                                       version_number, type, 
-                                       nb_lines, nb_elements_per_line, 
-                                       elements_names)
+            if (create or clone) :
+                column = OBIDMS_column_int_writable(dms_name, column_name, 
+                                                    create, clone, clone_data, 
+                                                    version_number, type, 
+                                                    nb_lines, nb_elements_per_line, 
+                                                    elements_names)
+            else :
+                 column = OBIDMS_column_int_read(dms_name, column_name, 
+                                                 create, clone, clone_data, 
+                                                 version_number, type, 
+                                                 nb_lines, nb_elements_per_line, 
+                                                 elements_names)
+               
         
         elif type == 2 :
-            column = OBIDMS_column_float(dms_name, column_name, 
-                                       create, clone, clone_data, 
-                                       version_number, type, 
-                                       nb_lines, nb_elements_per_line, 
-                                       elements_names)
+            if (create or clone) :
+                column = OBIDMS_column_float_writable(dms_name, column_name, 
+                                                      create, clone, clone_data, 
+                                                      version_number, type, 
+                                                      nb_lines, nb_elements_per_line, 
+                                                      elements_names)
+            else :
+                 column = OBIDMS_column_float_read(dms_name, column_name, 
+                                                   create, clone, clone_data, 
+                                                   version_number, type, 
+                                                   nb_lines, nb_elements_per_line, 
+                                                   elements_names)
 
         elif type == 3 :
-            column = OBIDMS_column_bool(dms_name, column_name, 
-                                       create, clone, clone_data, 
-                                       version_number, type, 
-                                       nb_lines, nb_elements_per_line, 
-                                       elements_names)
+            if (create or clone) :
+                column = OBIDMS_column_bool_writable(dms_name, column_name, 
+                                                     create, clone, clone_data, 
+                                                     version_number, type, 
+                                                     nb_lines, nb_elements_per_line, 
+                                                     elements_names)
+            else :
+                 column = OBIDMS_column_bool_read(dms_name, column_name, 
+                                                  create, clone, clone_data, 
+                                                  version_number, type, 
+                                                  nb_lines, nb_elements_per_line, 
+                                                  elements_names)
 
         elif type == 4 :
-            column = OBIDMS_column_char(dms_name, column_name, 
-                                       create, clone, clone_data, 
-                                       version_number, type, 
-                                       nb_lines, nb_elements_per_line, 
-                                       elements_names)
-
-        elif type == 5 :
-            column = OBIDMS_column_idx(dms_name, column_name, 
-                                       create, clone, clone_data, 
-                                       version_number, type, 
-                                       nb_lines, nb_elements_per_line, 
-                                       elements_names)
+            if (create or clone) :
+                column = OBIDMS_column_char_writable(dms_name, column_name, 
+                                                     create, clone, clone_data, 
+                                                     version_number, type, 
+                                                     nb_lines, nb_elements_per_line, 
+                                                     elements_names)
+            else :
+                 column = OBIDMS_column_char_read(dms_name, column_name, 
+                                                  create, clone, clone_data, 
+                                                  version_number, type, 
+                                                  nb_lines, nb_elements_per_line, 
+                                                  elements_names)
         
         else :
             "Problem with the data type"
