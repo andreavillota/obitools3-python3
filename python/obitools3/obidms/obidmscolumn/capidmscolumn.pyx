@@ -62,11 +62,7 @@ cdef class OBIDMS_column:
     def get_elements_names(self):
         elements_names = obi_column_get_elements_names(self.pointer)
         return (elements_names.decode('UTF-8')).split(';')
-         
-    def get_element_index_from_name(self, element_name):
-        element_name = element_name.encode(encoding='UTF-8')
-        return obi_column_get_element_index_from_name(self.pointer, element_name)
-    
+             
     def get_data_type(self):
         return self.data_type
     
