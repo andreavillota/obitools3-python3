@@ -14,8 +14,9 @@
 
 
 #define OBIInt_NA (INT32_MIN)
-#define OBIFloat_NA (NAN)
 #define OBIIdx_NA (SIZE_MAX)
+#define OBIFloat_NA (float_NA())
+#define OBIChar_NA (0)				// TODO not sure about this one as it can be impossible to distinguish from uninitialized values
 
 
 /**
@@ -45,6 +46,22 @@ typedef int32_t obiint_t;
 typedef double obifloat_t;
 typedef char obichar_t;
 typedef size_t obiidx_t;
+
+
+typedef union
+{
+    double value;
+    unsigned int word[2];
+} ieee_double;
+
+
+static double float_NA(void)	// as defined in R
+{
+    volatile ieee_double x;
+    x.word[0] = 0x7ff00000;
+    x.word[1] = 1954;
+    return x.value;
+}
 
 
 /**
