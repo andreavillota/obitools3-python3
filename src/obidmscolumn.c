@@ -586,7 +586,7 @@ size_t obi_get_platform_header_size()
 OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 		                          const char *column_name,
 								  OBIType_t type,
-								  size_t nb_elements,
+								  size_t nb_lines,
 								  size_t nb_elements_per_line,
 								  const char*  elements_names)
 {
@@ -625,7 +625,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 
 	// Calculate the size needed
 	header_size = obi_get_platform_header_size();
-	data_size = obi_array_sizeof(type, nb_elements, nb_elements_per_line);
+	data_size = obi_array_sizeof(type, nb_lines, nb_elements_per_line);
 	file_size = header_size + data_size;
 
 	// Get the latest version number
@@ -717,7 +717,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 	header 				  		 = new_column->header;
 	header->little_endian 		 = obi_is_little_endian();
 	header->header_size   		 = header_size;
-	header->line_count   	 	 = nb_elements;
+	header->line_count   	 	 = nb_lines;
 	header->lines_used    		 = 0;
 	header->nb_elements_per_line = nb_elements_per_line;
 	header->data_type     		 = type;

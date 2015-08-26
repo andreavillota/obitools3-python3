@@ -46,13 +46,13 @@ size_t obi_sizeof(OBIType_t type)
 }
 
 
-size_t obi_array_sizeof(OBIType_t type, size_t nb_elements, size_t nb_elements_per_line)
+size_t obi_array_sizeof(OBIType_t type, size_t nb_lines, size_t nb_elements_per_line)
 {
 	size_t size;
 	size_t rsize;
 	size_t psize;
 
-	size = obi_sizeof(type) * nb_elements * nb_elements_per_line;
+	size = obi_sizeof(type) * nb_lines * nb_elements_per_line;
 
 	psize = getpagesize();
 	rsize = size % psize;

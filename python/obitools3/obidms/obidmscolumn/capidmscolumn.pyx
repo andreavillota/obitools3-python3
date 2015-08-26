@@ -14,7 +14,7 @@ cdef class OBIDMS_column:
     def __init__(self, dms_name, column_name, 
                  create, clone, clone_data,
                  version_number, type,
-                 nb_elements, nb_elements_per_line, 
+                 nb_lines, nb_elements_per_line, 
                  elements_names):
         column_name_b = column_name.encode(encoding='UTF-8')
         dms_name_b = dms_name.encode(encoding='UTF-8')
@@ -28,7 +28,7 @@ cdef class OBIDMS_column:
                 elements_names_b = column_name_b
             else :
                 elements_names_b = elements_names.encode(encoding='UTF-8')
-            self.pointer = obi_create_column(self.dms, column_name_b, type, nb_elements, nb_elements_per_line, elements_names_b)
+            self.pointer = obi_create_column(self.dms, column_name_b, type, nb_lines, nb_elements_per_line, elements_names_b)
         else :
             dms = obi_open_dms(dms_name_b)
             self.dms = dms
@@ -78,7 +78,7 @@ cdef class OBIDMS_column:
     def open(dms_name, column_name, 
              create=False, clone=False, clone_data=True,
              version_number=-1, type=None, 
-             nb_elements=None, nb_elements_per_line=1, 
+             nb_lines=None, nb_elements_per_line=1, 
              elements_names=None):
         
         column_name_b = column_name.encode(encoding='UTF-8')
@@ -95,35 +95,35 @@ cdef class OBIDMS_column:
             column = OBIDMS_column_int(dms_name, column_name, 
                                        create, clone, clone_data, 
                                        version_number, type, 
-                                       nb_elements, nb_elements_per_line, 
+                                       nb_lines, nb_elements_per_line, 
                                        elements_names)
         
         elif type == 2 :
             column = OBIDMS_column_float(dms_name, column_name, 
                                        create, clone, clone_data, 
                                        version_number, type, 
-                                       nb_elements, nb_elements_per_line, 
+                                       nb_lines, nb_elements_per_line, 
                                        elements_names)
 
         elif type == 3 :
             column = OBIDMS_column_bool(dms_name, column_name, 
                                        create, clone, clone_data, 
                                        version_number, type, 
-                                       nb_elements, nb_elements_per_line, 
+                                       nb_lines, nb_elements_per_line, 
                                        elements_names)
 
         elif type == 4 :
             column = OBIDMS_column_char(dms_name, column_name, 
                                        create, clone, clone_data, 
                                        version_number, type, 
-                                       nb_elements, nb_elements_per_line, 
+                                       nb_lines, nb_elements_per_line, 
                                        elements_names)
 
         elif type == 5 :
             column = OBIDMS_column_idx(dms_name, column_name, 
                                        create, clone, clone_data, 
                                        version_number, type, 
-                                       nb_elements, nb_elements_per_line, 
+                                       nb_lines, nb_elements_per_line, 
                                        elements_names)
         
         else :

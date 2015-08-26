@@ -25,7 +25,7 @@ cdef extern from "obidmscolumn.h" nogil:
     ctypedef OBIDMS_column_t* OBIDMS_column_p
     ctypedef int32_t obiversion_t
 
-    OBIDMS_column_p obi_create_column(OBIDMS_p dms, const char* column_name, OBIType_t type, size_t nb_elements, size_t nb_elements_per_line, const char* elements_names)
+    OBIDMS_column_p obi_create_column(OBIDMS_p dms, const char* column_name, OBIType_t type, size_t nb_lines, size_t nb_elements_per_line, const char* elements_names)
     size_t obi_column_get_line_count(OBIDMS_column_p column)
     const char* obi_column_get_elements_names(OBIDMS_column_p column)
     void obi_column_make_unwritable(OBIDMS_column_p column)
