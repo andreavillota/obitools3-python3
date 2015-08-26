@@ -43,8 +43,8 @@ cdef class OBIDMS_column:
             multiple_elements = True
         else :
             element_name = elements_names[0]
-        line_count = obi_column_get_line_count(self.pointer)
-        for line_nb in xrange(line_count):
+        lines_used = obi_column_get_nb_lines_used(self.pointer)
+        for line_nb in xrange(lines_used):
             if multiple_elements :
                 line = []
                 for element_name in elements_names :

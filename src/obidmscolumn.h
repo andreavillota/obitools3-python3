@@ -244,6 +244,19 @@ size_t obi_column_get_line_count(OBIDMS_column_p column);
 
 
 /**
+ * @brief Recovers the number of lines used in an OBIDMS column.
+ *
+ * @param column a pointer on an OBIDMS column
+ *
+ * @return the number of lines used in the column
+ *
+ * @since August 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+size_t obi_column_get_nb_lines_used(OBIDMS_column_p column);
+
+
+/**
  * @brief Recovers the data type of an OBIDMS column.
  *
  * @param column a pointer on an OBIDMS column
