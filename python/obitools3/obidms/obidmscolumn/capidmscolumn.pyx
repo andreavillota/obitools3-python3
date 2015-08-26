@@ -65,11 +65,7 @@ cdef class OBIDMS_column:
              
     def get_data_type(self):
         return self.data_type
-    
-#    def __del__(self):
-#        if obi_close_column(self.pointer) != 0 :
-#            raise Exception("Problem closing a column")
-    
+        
     @staticmethod
     def open(dms_name, column_name, 
              create=False, clone=False, clone_data=True,

@@ -192,6 +192,34 @@ int obi_close_column(OBIDMS_column_p column);
 
 
 /**
+ * @brief Truncates a column file to the number of lines used.
+ *
+ * @param column a pointer on an OBIDMS column
+ *
+ * @return 0 if the operation was successfully completed
+ * @return -1 if an error occurred
+ *
+ * @since August 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int obi_truncate_column_to_lines_used(OBIDMS_column_p column);
+
+
+/**
+ * @brief Truncates a column file to the number of lines used and closes it.
+ *
+ * @param column a pointer on an OBIDMS column
+ *
+ * @return 0 if the operation was successfully completed
+ * @return -1 if an error occurred
+ *
+ * @since August 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int obi_truncate_and_close_column(OBIDMS_column_p column);
+
+
+/**
  * @brief Sets the 'writable' header attribute of an OBIDMS column to False.
  *
  * @param column a pointer on an OBIDMS column
