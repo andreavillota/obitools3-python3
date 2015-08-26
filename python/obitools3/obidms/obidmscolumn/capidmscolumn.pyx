@@ -4,7 +4,7 @@ from .capidmscolumn cimport *
 from obitools3.obidms.obidmscolumn.obidmscolumn_int.capidmscolumn_int import OBIDMS_column_int
 from obitools3.obidms.obidmscolumn.obidmscolumn_float.capidmscolumn_float import OBIDMS_column_float
 from obitools3.obidms.obidmscolumn.obidmscolumn_bool.capidmscolumn_bool import OBIDMS_column_bool
-#from obitools3.obidms.obidmscolumn.obidmscolumn_char.capidmscolumn_char import OBIDMS_column_char
+from obitools3.obidms.obidmscolumn.obidmscolumn_char.capidmscolumn_char import OBIDMS_column_char
 from obitools3.obidms.obidmscolumn.obidmscolumn_idx.capidmscolumn_idx import OBIDMS_column_idx
 
 
@@ -112,12 +112,12 @@ cdef class OBIDMS_column:
                                        nb_elements, nb_elements_per_line, 
                                        elements_names)
 
-#        elif type == 4 :
-#            column = OBIDMS_column_char(dms_name, column_name, 
-#                                       create, clone, clone_data, 
-#                                       version_number, type, 
-#                                       nb_elements, nb_elements_per_line, 
-#                                       elements_names)
+        elif type == 4 :
+            column = OBIDMS_column_char(dms_name, column_name, 
+                                       create, clone, clone_data, 
+                                       version_number, type, 
+                                       nb_elements, nb_elements_per_line, 
+                                       elements_names)
 
         elif type == 5 :
             column = OBIDMS_column_idx(dms_name, column_name, 
