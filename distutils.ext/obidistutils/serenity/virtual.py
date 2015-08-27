@@ -9,10 +9,10 @@ import sys
 import venv
 
 from distutils.errors import DistutilsError
-from obidistutils.serenity.globals import local_virtualenv  # @UnusedImport
-from obidistutils.serenity.checkpython import   which_virtualenv,\
-                                                is_python_version, \
-                                                is_a_virtualenv_python
+from .globals import local_virtualenv  # @UnusedImport
+from .checkpython import   which_virtualenv,\
+                           is_python_version, \
+                           is_a_virtualenv_python
                                                 
 
     
@@ -38,6 +38,7 @@ def serenity_virtualenv(envname,package,version,minversion='3.4',maxversion=None
                                 minversion=minversion,
                                 maxversion=maxversion) and 
               is_a_virtualenv_python(python))
+        
         
         #
         # The virtualenv already exist but it is not ok
