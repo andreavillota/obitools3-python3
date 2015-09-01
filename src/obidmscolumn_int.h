@@ -37,7 +37,7 @@
  * @since July 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_int_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx, obiint_t value);
+int obi_column_set_obiint_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx, obiint_t value);
 
 
 /**
@@ -54,7 +54,7 @@ int obi_column_set_int_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size
  * @since July 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obiint_t obi_column_get_int_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx);
+obiint_t obi_column_get_obiint_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx);
 
 
 /**
@@ -78,7 +78,7 @@ obiint_t obi_column_get_int_with_elt_idx(OBIDMS_column_p column, size_t line_nb,
  * @since August 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_int_with_elt_name(OBIDMS_column_p column, size_t line_nb, char* element_name, obiint_t value);
+int obi_column_set_obiint_with_elt_name(OBIDMS_column_p column, size_t line_nb, char* element_name, obiint_t value);
 
 
 /**
@@ -97,5 +97,5 @@ int obi_column_set_int_with_elt_name(OBIDMS_column_p column, size_t line_nb, cha
  * @since August 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obiint_t obi_column_get_int_with_elt_name(OBIDMS_column_p column, size_t line_nb, char* element_name);
+obiint_t obi_column_get_obiint_with_elt_name(OBIDMS_column_p column, size_t line_nb, char* element_name);
 
