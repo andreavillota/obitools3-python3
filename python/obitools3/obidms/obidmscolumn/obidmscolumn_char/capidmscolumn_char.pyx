@@ -6,7 +6,7 @@ from .capidmscolumn_char cimport *
 cdef class OBIDMS_column_char(OBIDMS_column) :
 
     def get_item(self, line_nb, element_name):
-        return (obi_column_get_char_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))).decode(encoding='utf-8')[:1]
+        return (obi_column_get_obichar_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))).decode(encoding='utf-8')[:1]
 
 
 cdef class OBIDMS_column_char_read(OBIDMS_column_char) :     
@@ -22,7 +22,7 @@ cdef class OBIDMS_column_char_read(OBIDMS_column_char) :
 cdef class OBIDMS_column_char_writable(OBIDMS_column_char) :     
 
     def set_item(self, line_nb, element_name, value):
-        return obi_column_set_char_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'), value.encode('utf-8'))
+        return obi_column_set_obichar_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'), value.encode('utf-8'))
 
     def close(self):
         if obi_truncate_and_close_column(self.pointer) < 0 :

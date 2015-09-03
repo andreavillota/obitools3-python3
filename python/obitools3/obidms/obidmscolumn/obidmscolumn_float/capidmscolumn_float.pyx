@@ -6,7 +6,7 @@ from .capidmscolumn_float cimport *
 cdef class OBIDMS_column_float(OBIDMS_column) :
 
     def get_item(self, line_nb, element_name):
-        return obi_column_get_float_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))
+        return obi_column_get_obifloat_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))
 
 
 cdef class OBIDMS_column_float_read(OBIDMS_column_float) :     
@@ -22,7 +22,7 @@ cdef class OBIDMS_column_float_read(OBIDMS_column_float) :
 cdef class OBIDMS_column_float_writable(OBIDMS_column_float) :     
 
     def set_item(self, line_nb, element_name, value):
-        return obi_column_set_float_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'), value)
+        return obi_column_set_obifloat_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'), value)
 
     def close(self):
         if obi_truncate_and_close_column(self.pointer) < 0 :
