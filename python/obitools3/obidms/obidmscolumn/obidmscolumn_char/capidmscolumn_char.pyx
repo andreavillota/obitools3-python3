@@ -6,7 +6,10 @@ from .capidmscolumn_char cimport *
 cdef class OBIDMS_column_char(OBIDMS_column) :
 
     def get_item(self, line_nb, element_name):
-        return (obi_column_get_obichar_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))).decode(encoding='utf-8')[:1]
+        value = (obi_column_get_obichar_with_elt_name(self.pointer, line_nb, element_name.encode('utf-8'))).decode(encoding='utf-8')[:1]
+        if obi_errno > 0 :
+            raise IndexError(line_nb, element_name)
+        return value
 
 
 cdef class OBIDMS_column_char_read(OBIDMS_column_char) :     

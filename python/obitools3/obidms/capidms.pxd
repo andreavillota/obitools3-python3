@@ -1,6 +1,9 @@
 cdef extern from *:
     ctypedef char* const_char_p "const char*"
 
+cdef extern from "obierrno.h" nogil:
+    extern int obi_errno
+
 cdef extern from "obidms.h" nogil:
     struct OBIDMS_t:
         pass
