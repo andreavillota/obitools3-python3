@@ -313,6 +313,20 @@ OBIType_t obi_column_get_data_type_from_name(OBIDMS_p dms, const char* column_na
 
 
 /**
+ * @brief Recovers the line count of an OBIDMS column from the column name.
+ *
+ * @param dms a pointer on an OBIDMS
+ * @param column_name the name of an OBIDMS column
+ *
+ * @return the line count of the column
+ *
+ * @since September 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+size_t obi_column_get_line_count_from_name(OBIDMS_p dms, const char* column_name);
+
+
+/**
  * @brief Recovers the elements names of an OBIDMS column.
  *
  * @param column a pointer on an OBIDMS column

@@ -35,6 +35,9 @@ cdef extern from "obidmscolumn.h" nogil:
     OBIType_t obi_column_get_data_type_from_name(OBIDMS_p dms, const char* column_name)
     OBIDMS_column_p obi_clone_column(OBIDMS_p dms, const char* column_name, obiversion_t version_number, bint clone_data)
     int obi_truncate_and_close_column(OBIDMS_column_p column)
+    obiversion_t obi_column_get_latest_version_from_name(OBIDMS_p dms, const char* column_name)
+    OBIType_t obi_column_get_data_type_from_name(OBIDMS_p dms, const char* column_name)
+    size_t obi_column_get_line_count_from_name(OBIDMS_p dms, const char* column_name)
 
 
 cdef class OBIDMS_column:
