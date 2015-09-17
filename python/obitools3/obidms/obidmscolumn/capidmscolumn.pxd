@@ -12,7 +12,7 @@ cdef extern from "obitypes.h" nogil:
     ctypedef OBIBool obibool_t
     ctypedef int32_t obiint_t
     ctypedef double obifloat_t
-    ctypedef char obichar_t  
+    ctypedef bytes obichar_t  
     ctypedef size_t obiidx_t
 
     char* name_data_type(int data_type)
@@ -42,7 +42,7 @@ cdef extern from "obidmscolumn.h" nogil:
 
 cdef class OBIDMS_column:
     cdef OBIDMS_column_p pointer
-    cdef OBIDMS_p dms
+    cdef OBIDMS dms
     cdef str data_type   # keep as OBIType_t? both?
     cdef str dms_name
     cdef str column_name
