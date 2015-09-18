@@ -12,7 +12,7 @@ cdef extern from "obitypes.h" nogil:
     ctypedef OBIBool obibool_t
     ctypedef int32_t obiint_t
     ctypedef double obifloat_t
-    ctypedef bytes obichar_t  
+    ctypedef char obichar_t  
     ctypedef size_t obiidx_t
 
     char* name_data_type(int data_type)
