@@ -26,7 +26,6 @@
 #include "obidmscolumndir.h"
 
 #define ELEMENTS_NAMES_MAX (2048)
-#define INITIAL_LINE_COUNT (1000)
 #define GROWTH_FACTOR (2)
 #define MAXIMUM_LINE_COUNT (1000000)
 
