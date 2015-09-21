@@ -165,7 +165,7 @@ OBIDMS_column_directory_p obi_create_column_directory(OBIDMS_p dms, const char* 
 	}
 
 	// Try to create the directory
-	if (mkdirat(dms_file_descriptor, column_directory_name, 0x777) < 0)
+	if (mkdirat(dms_file_descriptor, column_directory_name, 00777) < 0)
 	{
 		if (errno == EEXIST)
 			obi_set_errno(OBICOLDIR_EXIST_ERROR);
