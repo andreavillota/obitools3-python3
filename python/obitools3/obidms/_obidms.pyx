@@ -1,6 +1,7 @@
 #cython: language_level=3
 
 from obitools3.utils cimport bytes2str, str2bytes
+from obitools3.obidms.obidmscolumn._obidmscolumn cimport OBIDMS_column
 from pathlib import Path
 
 # from obitools3.obidms.obidmscolumn.capidmscolumn cimport OBIDMS_column

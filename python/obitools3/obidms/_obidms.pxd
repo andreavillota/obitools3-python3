@@ -1,20 +1,7 @@
-from obitools3.obidms.obidmscolumn.capidmscolumn cimport OBIDMS_column
-from obitools3.obidms.capitypes cimport OBIType_t, obiversion_t
+from .capi.obidms   cimport OBIDMS_p
+from .capi.obitypes cimport obiversion_t, OBIType_t
 
-cdef extern from *:
-    ctypedef char* const_char_p "const char*"
-
-cdef extern from "obierrno.h" nogil:
-    extern int obi_errno
-
-cdef extern from "obidms.h" nogil:
-    struct OBIDMS_t:
-        pass
-
-    ctypedef OBIDMS_t* OBIDMS_p 
-
-    OBIDMS_p obi_dms(const_char_p dms_name)
-    int obi_close_dms(OBIDMS_p dms)
+cdef class OBIDMS_column
             
 cdef class OBIDMS:
 
