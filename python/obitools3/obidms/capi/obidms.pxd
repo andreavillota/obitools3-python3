@@ -1,0 +1,8 @@
+cdef extern from "obidms.h" nogil:
+    struct OBIDMS_t:
+        pass
+
+    ctypedef OBIDMS_t* OBIDMS_p 
+
+    OBIDMS_p obi_dms(const_char_p dms_name)
+    int obi_close_dms(OBIDMS_p dms)
