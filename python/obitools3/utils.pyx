@@ -1,3 +1,5 @@
+#cython: language_level=3
+
 cdef bytes str2bytes(str string):
     return string.encode('ascii')
 

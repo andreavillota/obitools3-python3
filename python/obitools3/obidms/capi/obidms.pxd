@@ -1,3 +1,7 @@
+#cython: language_level=3
+
+from .obitypes cimport const_char_p
+
 cdef extern from "obidms.h" nogil:
     struct OBIDMS_t:
         pass
