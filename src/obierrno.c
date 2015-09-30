@@ -1,8 +1,12 @@
-/*
- * obierrno.c
- *
- *  Created on: 23 mai 2015
- *      Author: coissac
+/****************************************************************************
+ * Code for obi errnos                                                      *
+ ****************************************************************************/
+
+/**
+ * @file obierrno.c
+ * @author Eric Coissac (eric.coissac@metabarcoding.org)
+ * @date 23 May 2015
+ * @brief Code for obi errnos.
  */
 
 

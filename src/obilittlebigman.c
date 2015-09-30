@@ -1,8 +1,12 @@
-/*
- * littlebigman.c
- *
- *  Created on: 23 mai 2015
- *      Author: coissac
+/****************************************************************************
+ * Code for endianness checking                                             *
+ ****************************************************************************/
+
+/**
+ * @file obilittlebigman.c
+ * @author Eric Coissac (eric.coissac@metabarcoding.org)
+ * @date 23 May 2015
+ * @brief Code endianness checking.
  */
 
 #include "obilittlebigman.h"
