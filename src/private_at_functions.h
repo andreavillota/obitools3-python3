@@ -32,7 +32,7 @@
  * @param path_name The path name for the file or directory, relative to directory_file_descriptor.
  *
  * @returns A pointer to the full path.
- * @retval NULL if an error occurs.
+ * @retval NULL if an error occurred.
  *
  * @since June 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
