@@ -33,7 +33,8 @@
                                 	   */
 #define MAXIMUM_LINE_COUNT (1000000)  /**< The maximum line count for the data of a column. //TODO
                                 	   */
-
+#define FORMATTED_TIME_LENGTH (1024)   /**< The length allocated for the character string containing a formatted date
+ 	 	 	 	 	 	 	 	 	   */
 
 typedef int32_t obiversion_t; 	/**< Used to store the column version number
                                  */
@@ -391,12 +392,39 @@ size_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char
  *
  * @param column A pointer on an OBIDMS column.
  *
- * @returns The number of elements per line
+ * @returns The number of elements per line.
  *
  * @since July 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 size_t obi_column_get_nb_elements_per_line(OBIDMS_column_p column);
+
+
+/**
+ * @brief Recovers the creation date of an OBIDMS column.
+ *
+ * @param column A pointer on an OBIDMS column.
+ *
+ * @returns The creation date of the column.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* obi_column_get_formatted_creation_date(OBIDMS_column_p column);
+
+
+/**
+ * @brief Recovers the creation date of an OBIDMS column from the column name.
+ *
+ * @param dms A pointer on an OBIDMS.
+ * @param column_name The name of an OBIDMS column.
+ *
+ * @returns The creation date of the column.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* obi_column_get_get_formatted_creation_date_from_name(OBIDMS_p dms, const char* column_name);
 
 
 #endif /* OBIDMSCOLUMN_H_ */
