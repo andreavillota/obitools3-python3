@@ -10,5 +10,5 @@
  */
 
 
-int obi_errno;
+int obi_errno = 0;
 
