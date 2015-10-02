@@ -56,6 +56,11 @@ cdef extern from "obidmscolumn.h" nogil:
     size_t obi_column_get_line_count_from_name(OBIDMS_p dms, 
                                                const_char_p column_name)
     
+    char* obi_column_get_formatted_creation_date(OBIDMS_column_p column)
+    
+    char* obi_column_get_formatted_creation_date_from_name(OBIDMS_p dms, 
+                                                         const_char_p column_name)
+    
     
 cdef extern from "obidmscolumn_int.h" nogil:
     int obi_column_set_obiint_with_elt_name(OBIDMS_column_p column, 
