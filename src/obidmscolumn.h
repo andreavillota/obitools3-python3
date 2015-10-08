@@ -27,14 +27,16 @@
 #include "obidmscolumndir.h"
 
 
-#define ELEMENTS_NAMES_MAX (2048)     /**< The maximum length of the list of elements names.
-                                	   */
-#define GROWTH_FACTOR (2)			  /**< The growth factor when a column is enlarged.
-                                	   */
-#define MAXIMUM_LINE_COUNT (1000000)  /**< The maximum line count for the data of a column. //TODO
-                                	   */
-#define FORMATTED_TIME_LENGTH (1024)   /**< The length allocated for the character string containing a formatted date
- 	 	 	 	 	 	 	 	 	   */
+#define ONE_IF_ZERO(x) (((x)==0)?1:(x))	/**< If x is equal to 0, x takes the value 1.
+                                	   	 */
+#define ELEMENTS_NAMES_MAX (2048)     	/**< The maximum length of the list of elements names.
+                                	     */
+#define GROWTH_FACTOR (2)			  	/**< The growth factor when a column is enlarged.
+                                	   	 */
+#define MAXIMUM_LINE_COUNT (1000000)    /**< The maximum line count for the data of a column. //TODO
+                                	     */
+#define FORMATTED_TIME_LENGTH (1024)    /**< The length allocated for the character string containing a formatted date
+ 	 	 	 	 	 	 	 	 	     */
 
 typedef int32_t obiversion_t; 	/**< Used to store the column version number
                                  */
