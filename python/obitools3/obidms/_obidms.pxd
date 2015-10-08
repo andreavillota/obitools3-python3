@@ -14,7 +14,7 @@ cdef class OBIDMS:
     cdef str dms_name
     
     cpdef dict list(self)
-    
+    cpdef close(self)
     cpdef OBIDMS_column open_column(self,
                                     str column_name,
                                     bint create=*, 
@@ -35,7 +35,7 @@ cdef class OBIDMS_column:
     cdef str column_name
 
     cpdef object get_item(self, size_t line_nb, str element_name)
-#    cpdef        set_item(self, size_t line_nb, str element_name, object value)    TODO
+#    cpdef        set_item(self, size_t line_nb, str element_name, object value)    TODO can't declare because object value
     cpdef list   get_elements_names(self)
     cpdef str    get_data_type(self)
     cpdef size_t get_nb_lines_used(self)
