@@ -32,8 +32,8 @@
  * @param value The value that should be set.
  *
  * @returns An integer value indicating the success of the operation.
- * @retvalue 0 on success.
- * @retvalue -1 if an error occurred.
+ * @retval 0 on success.
+ * @retval -1 if an error occurred.
  *
  * @since July 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
@@ -71,7 +71,7 @@ obiint_t obi_column_get_obiint_with_elt_idx(OBIDMS_column_p column, size_t line_
  *
  * @returns An integer value indicating the success of the operation.
  * @retval 0 on success.
- * @retvalue -1 if an error occurred.
+ * @retval -1 if an error occurred.
  *
  * @since August 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
