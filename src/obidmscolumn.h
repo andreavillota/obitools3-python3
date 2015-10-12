@@ -280,7 +280,7 @@ int obi_truncate_and_close_column(OBIDMS_column_p column);
  * @since August 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-void obi_ini_to_NA_values(OBIDMS_column_p column, size_t start, size_t nb_lines);
+void obi_ini_to_NA_values(OBIDMS_column_p column, size_t first_line_nb, size_t nb_lines);	// TO make private?
 
 
 /**
