@@ -1,16 +1,25 @@
 #cython: language_level=3
 
 from .capi.obitypes cimport obiint_t
-from .capi.obidmscolumn cimport OBIDMS_column_p
-                                                
-from ._obidms cimport OBIDMS_column
+from ._obidms       cimport OBIDMS_column
 
 
 cdef class OBIDMS_column_int(OBIDMS_column):
-    cpdef object get_item(self, size_t line_nb, str element_name)
-    cpdef set_item(self, size_t line_nb, str element_name, obiint_t value)
+    cpdef object get_line(self, size_t line_nb)
+    cpdef set_line(self, size_t line_nb, object value)
     cpdef close(self)
-    
-cdef class OBIDMS_column_int_writable(OBIDMS_column_int):
+
+cdef class OBIDMS_column_int_writable(OBIDMS_column_int):     
+    cpdef set_line(self, size_t line_nb, object value)
+    cpdef close(self)
+
+cdef class OBIDMS_column_int_multi_elts(OBIDMS_column_int):
+    cpdef object get_item(self, size_t line_nb, str element_name)
+    cpdef object get_line(self, size_t line_nb)
     cpdef set_item(self, size_t line_nb, str element_name, obiint_t value)
+    cpdef set_line(self, size_t line_nb, object values)
+
+cdef class OBIDMS_column_int_multi_elts_writable(OBIDMS_column_int_multi_elts):
+    cpdef set_item(self, size_t line_nb, str element_name, obiint_t value)
+    cpdef set_line(self, size_t line_nb, object values)
     cpdef close(self)

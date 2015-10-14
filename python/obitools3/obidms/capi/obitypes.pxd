@@ -2,6 +2,7 @@
 
 
 from libc.stdint cimport int32_t
+from posix.types cimport time_t
 
 
 cdef extern from *:

@@ -25,15 +25,15 @@ def create_test_column(dms, data_type_code, multiple_elements_per_line=False):
     data_types = DATA_TYPES
     data_type_code = data_type_code
     data_type_str = data_types[data_type_code-1]
-    col_name = "test_col"+data_type_str
+    col_name = "test_col_"+data_type_str
     
     if multiple_elements_per_line :
-        elts_names = elements_names().split(";")
+        elts_names = elements_names()
         col = dms.open_column(col_name, 
                               create=True, 
                               data_type=data_type_code, 
                               nb_elements_per_line=NB_ELEMENTS_PER_LINE,
-                              elements_names=elements_names())
+                              elements_names=elts_names)
         return (col, col_name, elts_names, data_type_str)
 
     else :
@@ -44,10 +44,8 @@ def create_test_column(dms, data_type_code, multiple_elements_per_line=False):
     
 
 def elements_names():
-    names = ""
-    for i in range(NB_ELEMENTS_PER_LINE):
-        names = names + str(i) + ";" 
-    return names[:-1]
+    names = [str(i) for i in range(NB_ELEMENTS_PER_LINE)]
+    return names
 
 
 def random_obivalue(data_type):
@@ -94,26 +92,36 @@ class OBIDMS_Column_TestCase(unittest.TestCase):
 
 class OBIDMS_Column_multiple_elements_TestCase(OBIDMS_Column_TestCase):
     def test_OBIDMS_column_cloning(self):
+        pass
         for i in range(SMALLER_LINE_COUNT_FOR_TEST_COLUMN):
-            for e in range(NB_ELEMENTS_PER_LINE) :
-                self.col.set_item(i, self.elts_names[e], random_obivalue(self.data_type_str))
+            v = {}
+            for e in self.elts_names :
+                v[e] = random_obivalue(self.data_type_str)
+            self.col[i] = v
         self.col.close()
         clone = self.dms.open_column(self.col_name, clone=True)
         self.col = self.dms.open_column(self.col_name)
         assert clone.get_nb_lines_used() == self.col.get_nb_lines_used(), "Cloned column doesn't have the same number of lines used"
         i=0
         for i in range(SMALLER_LINE_COUNT_FOR_TEST_COLUMN):
-            for e in range(NB_ELEMENTS_PER_LINE) :
-                assert clone.get_item(i, self.elts_names[e]) == self.col.get_item(i, self.elts_names[e]), "Different value in original column and cloned column"
-                assert clone.get_item(i, self.elts_names[e]) is not None, "None value"
+            assert self.col[i] == clone[i], "Different value in original column and cloned column"
+            assert self.col[i] is not None, "None value"
         clone.close()
-    def test_OBIDMS_column_set_and_get(self):
+    def test_OBIDMS_column_set_and_get_with_elements_names(self):
         for i in range(SMALLER_LINE_COUNT_FOR_TEST_COLUMN):
             for e in range(NB_ELEMENTS_PER_LINE) :
                 v = random_obivalue(self.data_type_str)
                 self.col.set_item(i, self.elts_names[e], v)
                 assert self.col.get_item(i, self.elts_names[e]) == v, "Different value than the set value"
                 assert self.col.get_item(i, self.elts_names[e]) is not None, "None value"
+    def test_OBIDMS_column_set_and_get(self):
+        for i in range(SMALLER_LINE_COUNT_FOR_TEST_COLUMN):
+            v = {}
+            for e in self.elts_names :
+                v[e] = random_obivalue(self.data_type_str)
+            self.col[i] = v
+            assert self.col[i] == v, "Different value than the set value"
+            assert self.col[i] is not None, "None value"
 
 
 class OBIDMS_Column_OBI_INT_TestCase(OBIDMS_Column_TestCase):
