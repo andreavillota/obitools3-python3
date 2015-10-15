@@ -1317,31 +1317,7 @@ void obi_ini_to_NA_values(OBIDMS_column_p column,
 }
 
 
-void obi_column_make_unwritable(OBIDMS_column_p column)	// TODO this might be irrelevant
-{
-	column->writable = false;
-}
-
-
-size_t obi_column_get_line_count(OBIDMS_column_p column)
-{
-	return (column->header)->line_count;
-}
-
-
-size_t obi_column_get_nb_lines_used(OBIDMS_column_p column)
-{
-	return (column->header)->lines_used;
-}
-
-
-OBIType_t obi_column_get_data_type(OBIDMS_column_p column)
-{
-	return (column->header)->data_type;
-}
-
-
-OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, const char* column_name)
+OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, const char* column_name)	// ADD VERSION ARGUMENT
 {
 	OBIDMS_column_header_p 		header;
 	OBIDMS_column_directory_p	column_directory;
@@ -1436,12 +1412,6 @@ int obi_unmap_header(OBIDMS_column_header_p header)
 }
 
 
-const char* obi_column_get_elements_names(OBIDMS_column_p column)
-{
-	return (column->header)->elements_names;
-}
-
-
 // TODO to be rewritten in an optimized and safe way
 size_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char* element_name)
 {
@@ -1483,146 +1453,28 @@ size_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char
 }
 
 
-size_t obi_column_get_nb_elements_per_line(OBIDMS_column_p column)
-{
-	// TODO check that column is not NULL?
-	return (column->header)->nb_elements_per_line;
-}
-
-
-char* obi_column_get_formatted_creation_date(OBIDMS_column_p column)	// TODO
+char* obi_column_format_date(time_t date)
 {
 	char* formatted_time;
 	struct tm* tmp;
 
 	formatted_time = (char*) malloc(FORMATTED_TIME_LENGTH*sizeof(char));
 
-	tmp = localtime(&((column->header)->creation_date));
+	tmp = localtime(&date);
 	if (tmp == NULL)
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError formatting the creation date of a column");
+		obidebug(1, "\nError formatting a date");
 		return NULL;
 	}
 
 	if (strftime(formatted_time, FORMATTED_TIME_LENGTH, "%c", tmp) == 0)
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError formatting the creation date of a column");
+		obidebug(1, "\nError formatting a date");
 		return NULL;
 	}
 
 	return formatted_time;
 }
 
-
-char* obi_column_get_formatted_creation_date_from_name(OBIDMS_p dms, const char* column_name)	// TODO
-{
-	OBIDMS_column_header_p 		header;
-	OBIDMS_column_directory_p	column_directory;
-	char* 						column_file_name;
-	int 						column_file_descriptor;
-	int							column_dir_file_descriptor;
-	size_t 						header_size;
-	obiversion_t	   			version_number;
-	char*         		        formatted_time;
-	struct tm*					tmp;
-
-	// Get the column directory structure associated to the column
-	column_directory = obi_open_column_directory(dms, column_name);
-	if (column_directory == NULL)
-	{
-		obidebug(1, "\nError opening a column directory structure");
-		return NULL;
-	}
-
-	// Get the file descriptor associated to the column directory
-	column_dir_file_descriptor = dirfd(column_directory->directory);
-	if (column_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBICOLDIR_UNKNOWN_ERROR);
-		obidebug(1, "\nError getting the file descriptor of a column directory");
-		obi_close_column_directory(column_directory);
-		return NULL;
-	}
-
-	// Calculate the header size
-	header_size = obi_get_platform_header_size();
-
-	// Get the latest version number
-	version_number = obi_get_latest_version_number(column_directory);
-	if (version_number < 0)
-	{
-		obidebug(1, "\nError getting the latest version number in a column directory");
-		return NULL;
-	}
-
-	// Get the column file name
-	column_file_name = build_column_file_name(column_name, version_number);
-	if (column_file_name == NULL)
-	{
-		return NULL;
-	}
-
-	// Open the column file (READ-ONLY)
-	column_file_descriptor = openat(column_dir_file_descriptor, column_file_name, O_RDONLY);
-	if (column_file_descriptor < 0)
-	{
-		obidebug(1, "\nError opening a column file");
-		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		free(column_file_name);
-		return NULL;
-	}
-
-	// Fill the header structure
-	header = mmap(NULL,
-			 header_size,
-			 PROT_READ,
-			 MAP_SHARED,
-			 column_file_descriptor,
-			 0
-			 );
-
-	if (header == MAP_FAILED)
-	{
-		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError mmapping the header of a column");
-		close(column_file_descriptor);
-		free(column_file_name);
-		return NULL;
-	}
-
-	// TODO Check endianness?
-
-	// Format time
-	formatted_time = (char*) malloc(FORMATTED_TIME_LENGTH*sizeof(char));
-	tmp = localtime(&(header->creation_date));
-	if (tmp == NULL)
-	{
-		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError formatting the creation date of a column");
-		close(column_file_descriptor);
-		free(column_file_name);
-		return NULL;
-	}
-	if (strftime(formatted_time, FORMATTED_TIME_LENGTH, "%c", tmp) == 0)
-	{
-		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError formatting the creation date of a column");
-		close(column_file_descriptor);
-		free(column_file_name);
-		return NULL;
-	}
-
-	// Munmap header
-	if (munmap(header, header->header_size) < 0)
-	{
-		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError munmapping header after getting the creation date of a column");
-	}
-
-	free(column_file_name);
-	close(column_file_descriptor);
-
-	return formatted_time;
-}

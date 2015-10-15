@@ -25,7 +25,7 @@ def create_test_column(dms, data_type_code, multiple_elements_per_line=False):
     data_types = DATA_TYPES
     data_type_code = data_type_code
     data_type_str = data_types[data_type_code-1]
-    col_name = "test_col_"+data_type_str
+    col_name = "unit_test_"+data_type_str
     
     if multiple_elements_per_line :
         elts_names = elements_names()

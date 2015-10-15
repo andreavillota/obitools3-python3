@@ -13,11 +13,6 @@ from ..capi.obitypes cimport const_char_p, \
 
 
 cdef extern from "obidmscolumn.h" nogil:
-
-    struct OBIDMS_column_t:
-        pass
-
-    ctypedef OBIDMS_column_t* OBIDMS_column_p
     
     struct OBIDMS_column_header_t:
         bint            little_endian
@@ -35,25 +30,22 @@ cdef extern from "obidmscolumn.h" nogil:
     
     ctypedef OBIDMS_column_header_t* OBIDMS_column_header_p
 
+    struct OBIDMS_column_t:
+        OBIDMS_column_header_p header
+
+    ctypedef OBIDMS_column_t* OBIDMS_column_p
+
     OBIDMS_column_p obi_create_column(OBIDMS_p dms, 
                                       const_char_p column_name, 
                                       OBIType_t type, 
                                       size_t nb_lines, 
                                       size_t nb_elements_per_line, 
                                       const_char_p elements_names)
-    
-    size_t obi_column_get_nb_lines_used(OBIDMS_column_p column)
-    
-    const_char_p obi_column_get_elements_names(OBIDMS_column_p column)
-    
-    void obi_column_make_unwritable(OBIDMS_column_p column)
-    
+                
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 
                                     const_char_p column_name, 
                                     obiversion_t version_number)
-    
-    OBIType_t obi_column_get_type(OBIDMS_column_p column)
-    
+        
     int obi_close_column(OBIDMS_column_p column)
         
     OBIDMS_column_p obi_clone_column(OBIDMS_p dms, 
@@ -70,12 +62,9 @@ cdef extern from "obidmscolumn.h" nogil:
                                                            const_char_p column_name)
     
     int obi_unmap_header(OBIDMS_column_header_p header)
-    
-#    char* obi_column_get_formatted_creation_date(OBIDMS_column_p column)
-    
-#    char* obi_column_get_formatted_creation_date_from_name(OBIDMS_p dms, 
-#                                                         const_char_p column_name)
-    
+        
+    char* obi_column_format_date(time_t date)
+
     
 cdef extern from "obidmscolumn_int.h" nogil:
     int obi_column_set_obiint_with_elt_name(OBIDMS_column_p column, 

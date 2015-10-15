@@ -41,6 +41,6 @@ cdef class OBIDMS_column:
     cpdef list   get_elements_names(self)
     cpdef str    get_data_type(self)
     cpdef size_t get_nb_lines_used(self)
-#    cpdef str    get_creation_date(self)
+    cpdef str    get_creation_date(self)
     cpdef        close(self)
 
