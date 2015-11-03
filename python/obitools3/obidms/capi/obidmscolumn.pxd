@@ -8,7 +8,6 @@ from ..capi.obitypes cimport const_char_p, \
                              obibool_t, \
                              obichar_t, \
                              obifloat_t, \
-                             obiidx_t, \
                              time_t
 
 
@@ -26,6 +25,7 @@ cdef extern from "obidmscolumn.h" nogil:
         obiversion_t    version
         obiversion_t    cloned_from
         const_char_p    name
+        const_char_p    array_name
         const_char_p    comments
     
     ctypedef OBIDMS_column_header_t* OBIDMS_column_header_p
@@ -40,7 +40,8 @@ cdef extern from "obidmscolumn.h" nogil:
                                       OBIType_t type, 
                                       size_t nb_lines, 
                                       size_t nb_elements_per_line, 
-                                      const_char_p elements_names)
+                                      const_char_p elements_names,
+                                      const_char_p array_name)
                 
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 
                                     const_char_p column_name, 
@@ -146,23 +147,23 @@ cdef extern from "obidmscolumn_float.h" nogil:
                                                     size_t line_nb, 
                                                     size_t element_idx)
 
-cdef extern from "obidmscolumn_idx.h" nogil:
+cdef extern from "obidmscolumn_str.h" nogil:
 
-    int obi_column_set_obiidx_with_elt_name(OBIDMS_column_p column, 
+    int obi_column_set_obistr_with_elt_name(OBIDMS_column_p column, 
                                             size_t line_nb, 
                                             const_char_p element_name, 
-                                            obiidx_t value)
+                                            char* value)
     
-    int obi_column_set_obiidx_with_elt_idx(OBIDMS_column_p column, 
+    int obi_column_set_obistr_with_elt_idx(OBIDMS_column_p column, 
                                            size_t line_nb, 
                                            size_t element_idx, 
-                                           obiidx_t value)
+                                           char* value)
     
-    obiidx_t obi_column_get_obiidx_with_elt_name(OBIDMS_column_p column, 
-                                                 size_t line_nb, 
-                                                 const_char_p element_name)
+    const_char_p obi_column_get_obistr_with_elt_name(OBIDMS_column_p column, 
+                                              size_t line_nb, 
+                                              const_char_p element_name)
     
-    obiidx_t obi_column_get_obiidx_with_elt_idx(OBIDMS_column_p column, 
-                                                size_t line_nb, 
-                                                size_t element_idx)
+    const_char_p obi_column_get_obistr_with_elt_idx(OBIDMS_column_p column, 
+                                             size_t line_nb, 
+                                             size_t element_idx)
 

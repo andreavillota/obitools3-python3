@@ -24,8 +24,10 @@
 #include "obierrno.h"
 
 
-#define OBIDMS_MAX_NAME (2048) /**< The maximum length of an OBIDMS name
-                                */
+#define OBIDMS_MAX_NAME (2048) 	   /**< The maximum length of an OBIDMS name.
+                                	*/
+#define ARRAY_DIR_NAME "arrays"	   /**< The name of the arrays directory.
+                                	*/
 
 
 /**
@@ -40,6 +42,9 @@ typedef struct OBIDMS {
 	                                     	 	 */
 	DIR*	directory;							/**< A directory entry usable to
 										 	 	 *   refer and scan the database directory.
+										 	 	 */
+	DIR*	array_directory;					/**< A directory entry usable to
+										 	 	 *   refer and scan the array directory.
 										 	 	 */
 } OBIDMS_t, *OBIDMS_p;
 

@@ -98,6 +98,8 @@ extern int obi_errno;
                                     	 	 */
 #define OBICOL_ACCESS_ERROR    		(19) 	/**< Permission error trying to access an OBIDSM column directory
                                     		 */
+#define OBI_ARRAY_ERROR				(20)    /** Error while handling a heap
+											 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */

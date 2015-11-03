@@ -23,7 +23,8 @@ cdef class OBIDMS:
                                     OBIType_t data_type=*,
                                     size_t nb_lines=*, 
                                     size_t nb_elements_per_line=*, 
-                                    list elements_names=*)
+                                    list elements_names=*,
+                                    str array_name=*)
 
 
 cdef class OBIDMS_column:
