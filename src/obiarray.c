@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include <time.h>
 #include <sys/mman.h>
 #include <fcntl.h>
@@ -20,7 +21,9 @@
 
 #include "obiarray.h"
 #include "obierrno.h"
+#include "obitypes.h"
 #include "obidebug.h"
+#include "private_at_functions.h"
 
 
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
@@ -37,7 +40,7 @@
  *
  * @warning The returned pointer has to be freed by the caller.
  *
- * @param name The name of the array.
+ * @param array_name The name of the array.
  *
  * @returns A pointer to the array file name.
  * @retval NULL if an error occurred.
@@ -53,7 +56,7 @@ static char* build_array_file_name(const char* array_name);
  *
  * @warning The returned pointer has to be freed by the caller.
  *
- * @param name The name of the array.
+ * @param array_name The name of the array.
  *
  * @returns A pointer to the array data file name.
  * @retval NULL if an error occurred.
@@ -65,62 +68,121 @@ static char* build_array_data_file_name(const char* array_name);
 
 
 /**
- * PRIVATE
- */
-static char* build_array_file_path(OBIDMS_p dms, const char* array_name);
-
-
-/**
- * PRIVATE
+ * @brief Internal function returning the size of an array header on this platform.
+ *
+ * @returns The size of an array header in bytes.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 size_t get_array_header_size();
 
 
 /**
- * PRIVATE
+ * @brief Internal function returning the initial size of an array on this platform.
+ *
+ * @returns The initial size of an array in bytes.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 size_t get_initial_array_size();
 
 
 /**
- * PRIVATE
+ * @brief Internal function returning the size of a data array header on this platform.
+ *
+ * @returns The size of a data array header in bytes.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 size_t get_array_data_header_size();
 
 
 /**
- * PRIVATE
+ * @brief Internal function returning the initial size of a data array on this platform.
+ *
+ * @returns The initial size of a data array in bytes.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 size_t get_initial_array_data_size();
 
 
 /**
- * PRIVATE
+ * @brief Internal function closing a data array structure.
+ *
+ * @param array_data A pointer to the data array.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int close_array_data(OBIDMS_array_data_p array_data);
 
 
 /**
- * PRIVATE
+ * @brief Internal function enlarging an array.
+ *
+ * @param array A pointer to the array structure.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int grow_array(OBIDMS_array_p array);
 
 
 /**
- * PRIVATE
+ * @brief Internal function enlarging a data array.
+ *
+ * @param array A pointer to the array structure.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int grow_array_data(OBIDMS_array_p array);
 
 
 /**
- * PRIVATE
+ * @brief Internal function comparing two byte arrays.
+ *
+ * The encoding is compared first, then the length of the
+ * values, then the values themselves.
+ *
+ * @param value_1 A pointer to the first byte array.
+ * @param value_2 A pointer to the second byte array.
+ *
+ * @returns A value < 0 if value_1 < value_2,
+ * 			a value > 0 if value_1 > value_2,
+ * 			and 0 if value_1 == value_2.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int array_compare(byte_t* value_1, byte_t* value_2);
 
+
 /**
- * PRIVATE
+ * @brief Internal function calculating the size in bytes of a byte array.
+ *
+ * @param value A pointer to the byte array.
+ *
+ * @returns The size of the byte array in bytes.
+ *
+ * @since October 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int32_t array_sizeof(byte_t* value); 	// TODO not sure about type
+size_t array_sizeof(byte_t* value); 	// TODO not sure about type
 
 
 /************************************************************************
@@ -167,33 +229,6 @@ static char* build_array_data_file_name(const char* array_name)
 	}
 
 	return file_name;
-}
-
-
-static char* build_array_file_path(OBIDMS_p dms, const char* array_name)		// TODO store DIR in dms structure
-{
-	char* array_file_path;
-	char* array_file_name;
-
-	// Build the array file name
-	array_file_name = build_array_file_name(array_name);
-	if (array_file_name == NULL)
-		return NULL;
-
-	// TODO use get_full_path(int directory_file_descriptor, const char* path_name)
-	array_file_path = (char*) malloc((strlen(dms->directory_name) + strlen("/arrays/") + strlen(array_file_name) + 1) * sizeof(char));
-	if (array_file_path == NULL)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError building an array file path");
-		return NULL;
-	}
-
-	strcpy(array_file_path, dms->directory_name);
-	strcat(array_file_path, "/arrays/");
-	strcat(array_file_path, array_file_name);
-
-	return array_file_path;
 }
 
 
@@ -272,7 +307,7 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 		return -1;
 	}
 
-	// Open the array data file
+	// Open the array file
 	array_file_descriptor = openat(array_dir_file_descriptor, array_file_name, O_RDWR);
 	if (array_file_descriptor < 0)
 	{
@@ -285,7 +320,7 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	free(array_file_name);
 
 	// Calculate the new file size
-	old_data_size = ((array->header)->nb_items_max) * sizeof(index_t);
+	old_data_size = (array->header)->array_size;
 	new_data_size = old_data_size * ARRAY_GROWTH_FACTOR;
 	header_size = (array->header)->header_size;
 	file_size = header_size + new_data_size;
@@ -331,8 +366,11 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	// Set new maximum number of items
 	(array->header)->nb_items_max = ceil(((double) new_data_size) / ((double) sizeof(index_t)));
 
+	// Set the new array size
+	(array->header)->array_size = new_data_size;
+
 	// Initialize new data to 0
-	memset((array->first)+old_data_size, 0, new_data_size - old_data_size);
+	memset(((uint8_t*)(array->first))+old_data_size, 0, (new_data_size-old_data_size));
 
 	close(array_file_descriptor);
 
@@ -343,8 +381,8 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 {
 	size_t file_size;
-	size_t old_data_size;
-	size_t new_data_size;
+	index_t old_data_size;
+	index_t new_data_size;
 	size_t header_size;
 	int array_dir_file_descriptor;
 	int array_data_file_descriptor;
@@ -444,7 +482,7 @@ int array_compare(byte_t* value_1, byte_t* value_2)
 	int32_t len_2;
 	int32_t b;
 
-	obidebug(1, "\nCOMPARING 1=%d,%.*s; 2=%d,%.*s", (int32_t) *(value_1+1), (int32_t) *(value_1+1), value_1+5, (int32_t) *(value_2+1), (int32_t) *(value_2+1), value_2+5);
+	//obidebug(1, "\nCOMPARING 1=%d,%.*s; 2=%d,%.*s", *((int32_t*)(value_1+1)), *((int32_t*)(value_1+1)), value_1+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_2+1)), *((int32_t*)(value_2+1)), value_2+BYTE_ARRAY_HEADER_SIZE);
 
 	size_1 = (uint8_t) *(value_1);
 	size_2 = (uint8_t) *(value_2);
@@ -452,31 +490,26 @@ int array_compare(byte_t* value_1, byte_t* value_2)
 	if (size_1 != size_2)
 		return (size_1 - size_2);
 
-	len_1 = (int32_t) *(value_1+1);
-	len_2 = (int32_t) *(value_2+1);
-
-	obidebug(1, "\ncomp length = %d - %d = %d", len_1, len_2, (len_1 - len_2));
+	len_1 = *((int32_t*)(value_1+1));
+	len_2 = *((int32_t*)(value_2+1));
 
 	if (len_1 != len_2)
 		return (len_1 - len_2);
 
-	b = 0;
+	b = BYTE_ARRAY_HEADER_SIZE;
 	comp = 0;
-	while (!comp && (b < len_1))
+	while (!comp && (b < len_1+BYTE_ARRAY_HEADER_SIZE))
 	{
 		comp = *(value_1+b) - *(value_2+b);
 		b++;
 	}
-
-	obidebug(1, "\ncomp = %d", comp);
-
 	return comp;
 }
 
 
-int32_t array_sizeof(byte_t* value)
+size_t array_sizeof(byte_t* value)
 {
-	return (6 + (int32_t) *(value+1));
+	return (BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)) + 1);
 }
 
 
@@ -490,14 +523,39 @@ int obi_array_exists(OBIDMS_p dms, const char* array_name)
 {
 	struct stat buffer;
 	char* array_file_path;
+	char* array_file_name;
 	int check_dir;
+	int array_dir_file_descriptor;
+
+	// Get the file descriptor of the array directory
+	array_dir_file_descriptor = dirfd(dms->array_directory);
+	if (array_dir_file_descriptor < 0)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError getting the file descriptor for an array directory");
+		return -1;
+	}
+
+	// Build file name
+	array_file_name = build_array_file_name(array_name);
+	if (array_file_name == NULL)
+	{
+		close(array_dir_file_descriptor);
+		return -1;
+	}
 
 	// Build the array file path
-	array_file_path = build_array_file_path(dms, array_name);
+	array_file_path = get_full_path(array_dir_file_descriptor, array_file_name);
+	if (array_file_path == NULL)
+	{
+		obidebug(1, "\nError getting the file path for an array file");
+		return -1;
+	}
 
 	check_dir = stat(array_file_path, &buffer);
 
 	free(array_file_path);
+	free(array_file_name);
 
 	if (check_dir == 0)
 		return 1;
@@ -549,8 +607,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
-	obidebug(1, "\nboom");
-
 		// Build file name
 	array_data_file_name = build_array_data_file_name(array_name);
 	if (array_data_file_name == NULL)
@@ -558,8 +614,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 		close(array_dir_file_descriptor);
 		return NULL;
 	}
-
-	obidebug(1, "\nboom");
 
 		// Create file
 	array_data_file_descriptor = openat(array_dir_file_descriptor, array_data_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
@@ -719,7 +773,7 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
-	array->first   = mmap(NULL,
+	array->first  = mmap(NULL,
 			             data_size,
 			             PROT_READ | PROT_WRITE,
 			             MAP_SHARED,
@@ -742,6 +796,7 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	array->directory = dms->array_directory;
 
 	(array->header)->header_size 	= header_size;
+	(array->header)->array_size 	= data_size;
 	(array->header)->nb_items	 	= 0;
 	(array->header)->nb_items_max	= (index_t) ceil(((double) get_initial_array_size()) / ((double) sizeof(index_t)));
 	(array->header)->creation_date 	= time(NULL);
@@ -751,7 +806,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	memset(array->first, 0, data_size);
 
 	close(array_file_descriptor);
-	//close(array_dir_file_descriptor); TODO
 
 	return array;
 }
@@ -929,7 +983,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	array->directory = dms->array_directory;
 
 	close(array_file_descriptor);
-	//close(array_dir_file_descriptor);	TODO
 
 	return array;
 }
@@ -961,29 +1014,17 @@ int obi_close_array(OBIDMS_array_p array)
 }
 
 
-//int obi_delete_array(const char* array_name)
-//{
-//
-//}
-
-
 index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 {
-	index_t idx;
-	index_t nb_items;
-	index_t nb_items_max;
-	index_t* a;
-	byte_t* data;
-	int64_t data_size_used;
-	int64_t* data_size_max_p;
-	int32_t value_size;
-
-	obidebug(1, "\n");
+	index_t  idx;
+	index_t  nb_items;
+	index_t  nb_items_max;
+	index_t  data_size_used;
+	index_t* data_size_max_p;
+	size_t   value_size;
 
 	nb_items = (array->header)->nb_items;
 	nb_items_max = (array->header)->nb_items_max;
-	a = array->first;
-	data = (array->data)->data;
 	data_size_used = ((array->data)->header)->data_size_used;
 	data_size_max_p = &(((array->data)->header)->data_size_max);
 
@@ -999,8 +1040,6 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 	else	// First item
 		idx = 0;
 
-	obidebug(1, "\n");
-
 	// Grow the array if needed
 	if (nb_items == nb_items_max)
 	{
@@ -1008,37 +1047,22 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 			return -1;
 	}
 
-	obidebug(1, "\n");
-
 	// Grow the data if needed
 	value_size = array_sizeof(value);
-	while (*data_size_max_p < (data_size_used + value_size))
+	while (*data_size_max_p < (data_size_used + value_size))	// TODO problem with types
 	{
 		if (grow_array_data(array) < 0)
 			return -1;
 	}
 
-	obidebug(1, "\nidx = %d", idx);
+	// Store the index of the value in the array
 
-	// Add the index of the value in the array
-	memmove((a+idx+1), (a+idx), ((nb_items - idx) * sizeof(index_t)));
-	a[idx] = data_size_used;
-
-	int i;
-	for (i=0; i<nb_items; i++)
-		fprintf(stderr, "\narray[%d] = %d\n", i, a[i]);
-
-	//fprintf(stderr, "\nBEFORE COPY DATA+5=%.5s, DATA+14=%.5s\n", data+5, data+14);
-	//fprintf(stderr, "\nBEFORE COPY DATA+8=%s\n", data+8);
-
-	fprintf(stderr, "\ndata size used = %lld, value size = %d", data_size_used, value_size);
+	if (nb_items > 0)
+		memmove(((array->first)+idx+1), ((array->first)+idx), ((nb_items - idx) * sizeof(index_t)));
+	(array->first)[idx] = data_size_used;
 
 	// Store the value itself at the end of the data
-	memcpy((data+data_size_used), value, value_size);
-
-	//fprintf(stderr, "\nAFTER COPY DATA+8=%s\n", data+8);
-
-	//fprintf(stderr, "\nAFTER COPY DATA+5=%.4s, DATA+14=%.5s\n", data+5, data+14);
+	memcpy((((array->data)->data)+data_size_used), value, value_size);
 
 	// Update the data size
 	((array->data)->header)->data_size_used = data_size_used + value_size;
@@ -1047,18 +1071,18 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 	((array->header)->nb_items)++;
 	(((array->data)->header)->nb_items)++;
 
-	//obidebug(1, "\nSHOULD ++ : %d", (array->header)->nb_items);
+	// PRINT ARRAY
+//	fprintf(stderr, "\nARRAY:");
+//	int i;
+//	for (i=0; i<=nb_items; i++)
+//		fprintf(stderr, "\narray[%d] = %d -> %s", i, a[i], data+a[i]+BYTE_ARRAY_HEADER_SIZE);
 
-	for (i=0; i<(array->header)->nb_items; i++)
-		fprintf(stderr, "\narray[%d] = %d\n", i, a[i]);
-
-	fprintf(stderr, "\nreturning %lld\n", data_size_used);
-
+	// Return the data index of the value
 	return data_size_used;
 }
 
 
-byte_t* obi_array_get(OBIDMS_array_p array, index_t idx)	// TODO copy?
+byte_t* obi_array_get(OBIDMS_array_p array, index_t idx)
 {
 	return (((array->data)->data)+idx);
 }
@@ -1080,48 +1104,37 @@ index_t obi_array_search(OBIDMS_array_p array, byte_t* value)
 	data = (array->data)->data;
 	a = array->first;
 
-	obidebug(1, "\nnb items = %d", nb_items);
-
 	if (nb_items == 0)
-		return 0;
+		return -1;
 
-	idx_max = nb_items;
+	idx_max = nb_items-1;
 	idx_min = 0;
 
-	obidebug(1, "\n");
-
-	while (idx_min < idx_max)
+	while (idx_min <= idx_max)
 	{
-		idx_mid = nb_items/2;
-
-		obidebug(1, "\ncomparing with idx = %d, data idx %d", idx_mid, a[idx_mid]);
-		//fprintf(stderr, "\ndata+14=%.5s\n", data+14);
-
+		idx_mid = (idx_min+idx_max)/2;
 		to_compare = obi_array_get(array, a[idx_mid]);
-
-		//fprintf(stderr, "\nto_compare=%.5s\n", to_compare+5);
-
 		comp = array_compare(to_compare, value);
-
-		obidebug(1, "\nCOMP = %d", comp);
-
 		if (!comp)
+		{
+			// Found
 			return a[idx_mid];
+		}
 		else if (comp < 0)
 		{
-			idx = idx_mid + 1;
 			// Search in upper half
+			idx = idx_mid + 1;
 			idx_min = idx_mid + 1;
 		}
 		else
-			idx = idx_mid;
+		{
 			// Search in lower half
+			idx = idx_mid;
 			idx_max = idx_mid - 1;
+		}
 	}
 
-	obidebug(1, "\nNOT FOUND, idx=%d", idx);
-
-	// Not found: return where the value should be
+	// Not found: return where the value should be in the array
 	return -(idx+1);
 }
 
@@ -1134,7 +1147,7 @@ byte_t* obi_str_to_obibytes(char* value)
 
 	size = 8;
 	length = strlen(value);
-	value_b = (byte_t*) malloc(length + 6);
+	value_b = (byte_t*) malloc(length + BYTE_ARRAY_HEADER_SIZE + 1);
 	if (value_b == NULL)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
@@ -1143,11 +1156,10 @@ byte_t* obi_str_to_obibytes(char* value)
 	}
 
 	*(value_b) = size;
-	*(value_b+1) = length;
 
-	strcpy(value_b+5, value);
+	*((int32_t*)(value_b+1)) = length;
 
-	// TODO 5 as macro
+	strcpy(value_b+BYTE_ARRAY_HEADER_SIZE, value);
 
 	return value_b;
 }
@@ -1157,17 +1169,8 @@ const char* obi_obibytes_to_str(byte_t* value_b)
 {
 	const char* value;
 
-	value = value_b+5;
-
-	obidebug(1, "\nvalue = %s", value);
-
-	// TODO 5 as macro
+	value = value_b+BYTE_ARRAY_HEADER_SIZE;
 
 	return value;
 }
-
-
-
-
-
 

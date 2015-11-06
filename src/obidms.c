@@ -163,8 +163,6 @@ OBIDMS_p obi_create_dms(const char* dms_name)
 		return NULL;
 	}
 
-	// TODO close file descriptor?
-
 	free(directory_name);
 
 	return obi_open_dms(dms_name);
@@ -246,8 +244,6 @@ OBIDMS_p obi_open_dms(const char* dms_name)
 	}
 
 	free(directory_name);
-
-	// TODO test if close file descriptor
 
 	return dms;
 }

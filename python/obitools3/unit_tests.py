@@ -2,16 +2,17 @@ import os
 import sys
 import shutil
 import unittest
-from random import randint, uniform
+from random import randint, uniform, choice
+import string
 
 from obitools3.obidms._obidms import OBIDMS
 
 
-LINE_COUNT_FOR_TEST_COLUMN = 100000         # TODO randomize?
-SMALLER_LINE_COUNT_FOR_TEST_COLUMN = 10000  # TODO randomize?
-NB_ELEMENTS_PER_LINE = 50                   # TODO randomize?
+LINE_COUNT_FOR_TEST_COLUMN = 10000         # TODO randomize?
+SMALLER_LINE_COUNT_FOR_TEST_COLUMN = 1000  # TODO randomize?
+NB_ELEMENTS_PER_LINE = 20                  # TODO randomize?
 DMS_NAME = "unit_test_dms"
-DATA_TYPES = ['OBI_INT', 'OBI_FLOAT', 'OBI_BOOL', 'OBI_CHAR']
+DATA_TYPES = ['OBI_INT', 'OBI_FLOAT', 'OBI_BOOL', 'OBI_CHAR', 'OBI_IDX']
 
 
 def create_test_obidms():
@@ -26,7 +27,7 @@ def create_test_column(dms, data_type_code, multiple_elements_per_line=False):
     data_type_code = data_type_code
     data_type_str = data_types[data_type_code-1]
     col_name = "unit_test_"+data_type_str
-    
+        
     if multiple_elements_per_line :
         elts_names = elements_names()
         col = dms.open_column(col_name, 
@@ -41,7 +42,7 @@ def create_test_column(dms, data_type_code, multiple_elements_per_line=False):
                               create=True, 
                               data_type=data_type_code)
         return (col, col_name, data_type_str)
-    
+
 
 def elements_names():
     names = [str(i) for i in range(NB_ELEMENTS_PER_LINE)]
@@ -60,8 +61,9 @@ def random_obivalue(data_type):
         nucs = 'atgc'
         return bytes(nucs[randint(0,3)], 'utf-8')
     elif data_type == "OBI_IDX" :
-        return randint(0,r)
-
+        length = randint(1,500)
+        randoms = ''.join(choice(string.ascii_lowercase) for i in range(length))
+        return randoms
 
 class OBIDMS_Column_TestCase(unittest.TestCase):
     def tearDown(self):
@@ -228,14 +230,42 @@ class OBIDMS_Column_OBI_CHAR_multiple_elements_TestCase(OBIDMS_Column_multiple_e
                                                 multiple_elements_per_line=True)
 
 
+class OBIDMS_Column_OBI_STR_TestCase(OBIDMS_Column_TestCase):
+    def setUp(self):
+        self.data_type_code = 5
+        self.dms, \
+        self.dms_name, \
+        self.dms_dir_name = create_test_obidms()
+        self.col, \
+        self.col_name, \
+        self.data_type_str = create_test_column(self.dms, 
+                                                self.data_type_code)
+       
+
+class OBIDMS_Column_OBI_STR_multiple_elements_TestCase(OBIDMS_Column_multiple_elements_TestCase):
+    def setUp(self):
+        self.data_type_code = 5
+        self.dms, \
+        self.dms_name, \
+        self.dms_dir_name = create_test_obidms()
+        self.col, \
+        self.col_name, \
+        self.elts_names, \
+        self.data_type_str = create_test_column(self.dms, 
+                                                self.data_type_code,
+                                                multiple_elements_per_line=True)
+
+
 if __name__ == '__main__': 
-    unittest.main(verbosity=2, defaultTest=["OBIDMS_Column_OBI_INT_TestCase",
-                                            "OBIDMS_Column_OBI_INT_multiple_elements_TestCase",
-                                            "OBIDMS_Column_OBI_FLOAT_TestCase",
-                                            "OBIDMS_Column_OBI_FLOAT_multiple_elements_TestCase",
-                                            "OBIDMS_Column_OBI_BOOL_TestCase",
-                                            "OBIDMS_Column_OBI_BOOL_multiple_elements_TestCase",
-                                            "OBIDMS_Column_OBI_CHAR_TestCase",
-                                            "OBIDMS_Column_OBI_CHAR_multiple_elements_TestCase"])
+     unittest.main(verbosity=2, defaultTest=["OBIDMS_Column_OBI_INT_TestCase",
+                                             "OBIDMS_Column_OBI_INT_multiple_elements_TestCase",
+                                             "OBIDMS_Column_OBI_FLOAT_TestCase",
+                                             "OBIDMS_Column_OBI_FLOAT_multiple_elements_TestCase",
+                                             "OBIDMS_Column_OBI_BOOL_TestCase",
+                                             "OBIDMS_Column_OBI_BOOL_multiple_elements_TestCase",
+                                             "OBIDMS_Column_OBI_CHAR_TestCase",
+                                             "OBIDMS_Column_OBI_CHAR_multiple_elements_TestCase",
+                                             "OBIDMS_Column_OBI_STR_TestCase",
+                                             "OBIDMS_Column_OBI_STR_multiple_elements_TestCase"])
 
 

@@ -40,7 +40,7 @@ size_t obi_sizeof(OBIType_t type)
 	case OBI_CHAR:  size = sizeof(obichar_t);
 					break;
 
-	case OBI_IDX:   size = sizeof(obiidx_t);
+	case OBI_IDX:   size = sizeof(index_t);
 					break;
 
 	default:        size = 0;
@@ -50,7 +50,7 @@ size_t obi_sizeof(OBIType_t type)
 }
 
 
-size_t obi_array_sizeof(OBIType_t type, size_t nb_lines, size_t nb_elements_per_line)
+size_t obi_array_sizeof(OBIType_t type, index_t nb_lines, index_t nb_elements_per_line)
 {
 	size_t size;
 	size_t rsize;

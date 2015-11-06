@@ -28,7 +28,7 @@
  *
  **********************************************************************/
 
-int obi_column_set_obifloat_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx, obifloat_t value)
+int obi_column_set_obifloat_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx, obifloat_t value)
 {
 	// Check that the line number is not greater than the maximum allowed
 	if (line_nb >= MAXIMUM_LINE_COUNT)
@@ -57,7 +57,7 @@ int obi_column_set_obifloat_with_elt_idx(OBIDMS_column_p column, size_t line_nb,
 }
 
 
-obifloat_t obi_column_get_obifloat_with_elt_idx(OBIDMS_column_p column, size_t line_nb, size_t element_idx)
+obifloat_t obi_column_get_obifloat_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx)
 {
 	if ((line_nb+1) > (column->header)->lines_used)
 	{
@@ -69,23 +69,23 @@ obifloat_t obi_column_get_obifloat_with_elt_idx(OBIDMS_column_p column, size_t l
 }
 
 
-int obi_column_set_obifloat_with_elt_name(OBIDMS_column_p column, size_t line_nb, const char* element_name, obifloat_t value)
+int obi_column_set_obifloat_with_elt_name(OBIDMS_column_p column, index_t line_nb, const char* element_name, obifloat_t value)
 {
-	size_t element_idx;
+	index_t element_idx;
 	element_idx = obi_column_get_element_index_from_name(column, element_name);
-	if (element_idx == SIZE_MAX)	//TODO
+	if (element_idx == OBIIdx_NA)
 		return -1;
 	obi_column_set_obifloat_with_elt_idx(column, line_nb, element_idx, value);
 	return 0;
 }
 
 
-obifloat_t obi_column_get_obifloat_with_elt_name(OBIDMS_column_p column, size_t line_nb, const char* element_name)
+obifloat_t obi_column_get_obifloat_with_elt_name(OBIDMS_column_p column, index_t line_nb, const char* element_name)
 {
-	size_t element_idx;
+	index_t element_idx;
 
 	element_idx = obi_column_get_element_index_from_name(column, element_name);
-	if (element_idx == SIZE_MAX)	//TODO
+	if (element_idx == OBIIdx_NA)
 		return OBIFloat_NA;
 	return obi_column_get_obifloat_with_elt_idx(column, line_nb, element_idx);
 }

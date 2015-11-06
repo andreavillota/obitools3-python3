@@ -1,7 +1,7 @@
 #cython: language_level=3
 
 
-from libc.stdint cimport int32_t
+from libc.stdint cimport int32_t, int64_t
 from posix.types cimport time_t
 
 
@@ -33,10 +33,10 @@ cdef extern from "obitypes.h" nogil:
     ctypedef int32_t obiint_t
     ctypedef double obifloat_t
     ctypedef char obichar_t  
-    ctypedef size_t obiidx_t
+    ctypedef int64_t index_t
 
     extern obiint_t   OBIInt_NA
-    extern obiidx_t   OBIIdx_NA
+    extern index_t    OBIIdx_NA
     extern obifloat_t OBIFloat_NA
     extern obichar_t  OBIChar_NA
     extern obibool_t  OBIBool_NA
