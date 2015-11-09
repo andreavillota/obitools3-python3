@@ -16,7 +16,8 @@ cdef extern from "obidmscolumn.h" nogil:
     
     struct OBIDMS_column_header_t:
         bint            little_endian
-        int             header_size
+        size_t          header_size
+        size_t          data_size
         index_t         line_count
         index_t         lines_used
         index_t         nb_elements_per_line
