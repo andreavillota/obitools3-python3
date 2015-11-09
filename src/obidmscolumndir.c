@@ -97,25 +97,14 @@ int obi_column_directory_exists(OBIDMS_p dms, const char* column_name)
 	char* 	column_directory_name;
 	char* 	full_path;
     int 	check_dir;
-	int 	dms_file_descriptor;
 
 	// Build and check the directory name
     column_directory_name = build_column_directory_name(column_name);
 	if (column_directory_name == NULL)
 		return -1;
 
-	// Get the file descriptor for the dms
-	dms_file_descriptor = dirfd(dms->directory);
-	if (dms_file_descriptor < 0)
-	{
-		obi_set_errno(OBIDMS_UNKNOWN_ERROR);
-		obidebug(1, "\nError getting a file descriptor for an OBIDMS directory");
-		free(column_directory_name);
-		return -1;
-	}
-
 	// Get the full path for the column directory
-	full_path = get_full_path(dms_file_descriptor, column_directory_name);
+	full_path = get_full_path(dms->dir_fd, column_directory_name);
 	if (full_path == NULL)
 	{
 		obi_set_errno(OBICOLDIR_UNKNOWN_ERROR);
@@ -139,7 +128,6 @@ int obi_column_directory_exists(OBIDMS_p dms, const char* column_name)
 OBIDMS_column_directory_p obi_create_column_directory(OBIDMS_p dms, const char* column_name)
 {
 	char* 	column_directory_name;
-	int 	dms_file_descriptor;
 
 	// Build and check the directory name
 	column_directory_name = build_column_directory_name(column_name);
@@ -149,18 +137,8 @@ OBIDMS_column_directory_p obi_create_column_directory(OBIDMS_p dms, const char* 
 		return NULL;
 	}
 
-	// Get the file descriptor for the dms
-	dms_file_descriptor = dirfd(dms->directory);
-	if (dms_file_descriptor < 0)
-	{
-		obi_set_errno(OBIDMS_UNKNOWN_ERROR);
-		obidebug(1, "\nError getting a file descriptor for an OBIDMS directory");
-		free(column_directory_name);
-		return NULL;
-	}
-
 	// Try to create the directory
-	if (mkdirat(dms_file_descriptor, column_directory_name, 00777) < 0)
+	if (mkdirat(dms->dir_fd, column_directory_name, 00777) < 0)
 	{
 		if (errno == EEXIST)
 			obi_set_errno(OBICOLDIR_EXIST_ERROR);
@@ -182,7 +160,6 @@ OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* co
 	OBIDMS_column_directory_p	column_directory;
 	char*	 					column_directory_name;
 	DIR*						directory;
-	int 						dms_file_descriptor;
 
 	column_directory = NULL;
 
@@ -191,18 +168,8 @@ OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* co
 	if (column_directory_name == NULL)
 		return NULL;
 
-	// Get the file descriptor for the dms
-	dms_file_descriptor = dirfd(dms->directory);
-	if (dms_file_descriptor < 0)
-	{
-		obi_set_errno(OBIDMS_UNKNOWN_ERROR);
-		obidebug(1, "\nError getting a file descriptor for an OBIDMS directory");
-		free(column_directory_name);
-		return NULL;
-	}
-
 	// Try to open the column directory
-	directory = private_opendirat(dms_file_descriptor, column_directory_name);
+	directory = private_opendirat(dms->dir_fd, column_directory_name);
 	if (directory == NULL) {
 		switch (errno)
 		{
@@ -240,6 +207,15 @@ OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* co
 	strcpy(column_directory->directory_name, column_directory_name);
 	strcpy(column_directory->column_name, column_name);
 	column_directory->directory = directory;
+
+	column_directory->dir_fd = dirfd(directory);
+	if (column_directory->dir_fd < 0)
+	{
+		obi_set_errno(OBICOLDIR_MEMORY_ERROR);
+		obidebug(1, "\nError allocating the memory for an OBIDMS column directory structure");
+		free(column_directory_name);
+		free(column_directory);
+	}
 
 	free(column_directory_name);
 

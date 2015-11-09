@@ -33,16 +33,19 @@
  */
 typedef struct OBIDMS_column_directory {
 	OBIDMS_p	dms;	 										 /**< A pointer to a DMS instance.
-     	 	 	 	 	 	 	 	 	 	 	 	 		 	 */
+     	 	 	 	 	 	 	 	 	 	 	 	 		 	  */
 	char 		column_name[OBIDMS_COLUMN_MAX_NAME+1];		     /**< The name of the column
-																 *    contained in the directory.
-																 */
+																  *    contained in the directory.
+																  */
 	char		directory_name[OBIDMS_COLUMN_MAX_NAME+1];	     /**< The name of the directory
-	                                     	 	 	 	 	 	 *    containing the column.
-	                                     	 	 	 	 	 	 */
+	                                     	 	 	 	 	 	  *    containing the column.
+	                                     	 	 	 	 	 	  */
 	DIR*		directory;										 /**< A directory entry usable to
-										 	 	 	 	 	 	 *    refer and scan the database directory.
-										 	 	 	 	 	 	 */
+										 	 	 	 	 	 	  *    refer and scan the column directory.
+										 	 	 	 	 	 	  */
+	int			dir_fd;											 /**< The file descriptor of the directory entry
+																  *   usable to refer and scan the column directory.
+																  */
 } OBIDMS_column_directory_t, *OBIDMS_column_directory_p;
 
 

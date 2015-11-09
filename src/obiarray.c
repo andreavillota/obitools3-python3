@@ -282,38 +282,24 @@ int close_array_data(OBIDMS_array_data_p array_data)
 
 int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 {
-	size_t file_size;
-	size_t old_data_size;
-	size_t new_data_size;
-	size_t header_size;
-	int array_dir_file_descriptor;
-	int array_file_descriptor;
-	char* array_file_name;
-
-	// Get the file descriptor associated to the array directory
-	array_dir_file_descriptor = dirfd(array->directory);
-	if (array_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError getting the file descriptor for an array directory");
-		return -1;
-	}
+	size_t	file_size;
+	size_t 	old_data_size;
+	size_t 	new_data_size;
+	size_t 	header_size;
+	int 	array_file_descriptor;
+	char* 	array_file_name;
 
 	// Get the array file name
 	array_file_name = build_array_file_name((array->header)->array_name);
 	if (array_file_name == NULL)
-	{
-		close(array_dir_file_descriptor);
 		return -1;
-	}
 
 	// Open the array file
-	array_file_descriptor = openat(array_dir_file_descriptor, array_file_name, O_RDWR);
+	array_file_descriptor = openat(array->dir_fd, array_file_name, O_RDWR);
 	if (array_file_descriptor < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError opening an array file");
-		close(array_dir_file_descriptor);
 		free(array_file_name);
 		return -1;
 	}
@@ -330,7 +316,6 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError enlarging an array file");
-		close(array_dir_file_descriptor);
 		close(array_file_descriptor);
 		return -1;
 	}
@@ -341,7 +326,6 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError munmapping the array of an array file before enlarging");
-		close(array_dir_file_descriptor);
 		close(array_file_descriptor);
 		return -1;
 	}
@@ -358,7 +342,6 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError re-mmapping the array of an array file after enlarging the file");
-		close(array_dir_file_descriptor);
 		close(array_file_descriptor);
 		return -1;
 	}
@@ -380,38 +363,24 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 
 int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 {
-	size_t file_size;
+	size_t 	file_size;
 	index_t old_data_size;
 	index_t new_data_size;
-	size_t header_size;
-	int array_dir_file_descriptor;
-	int array_data_file_descriptor;
-	char* array_data_file_name;
-
-	// Get the file descriptor associated to the array directory
-	array_dir_file_descriptor = dirfd(array->directory);
-	if (array_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError getting the file descriptor for an array directory");
-		return -1;
-	}
+	size_t 	header_size;
+	int 	array_data_file_descriptor;
+	char* 	array_data_file_name;
 
 	// Get the array data file name
 	array_data_file_name = build_array_data_file_name((array->header)->array_name);
 	if (array_data_file_name == NULL)
-	{
-		close(array_dir_file_descriptor);
 		return -1;
-	}
 
 	// Open the array data file
-	array_data_file_descriptor = openat(array_dir_file_descriptor, array_data_file_name, O_RDWR);
+	array_data_file_descriptor = openat(array->dir_fd, array_data_file_name, O_RDWR);
 	if (array_data_file_descriptor < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError opening an array data file");
-		close(array_dir_file_descriptor);
 		free(array_data_file_name);
 		return -1;
 	}
@@ -428,7 +397,6 @@ int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError enlarging an array data file");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return -1;
 	}
@@ -439,7 +407,6 @@ int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError munmapping the data of an array data file before enlarging");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return -1;
 	}
@@ -456,7 +423,6 @@ int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError re-mmapping the data of an array data file after enlarging the file");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return -1;
 	}
@@ -475,7 +441,7 @@ int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 
 int array_compare(byte_t* value_1, byte_t* value_2)
 {
-	int comp;
+	int 	comp;
 	uint8_t size_1;
 	uint8_t size_2;
 	int32_t len_1;
@@ -521,31 +487,18 @@ size_t array_sizeof(byte_t* value)
 
 int obi_array_exists(OBIDMS_p dms, const char* array_name)
 {
-	struct stat buffer;
-	char* array_file_path;
-	char* array_file_name;
-	int check_dir;
-	int array_dir_file_descriptor;
-
-	// Get the file descriptor of the array directory
-	array_dir_file_descriptor = dirfd(dms->array_directory);
-	if (array_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError getting the file descriptor for an array directory");
-		return -1;
-	}
+	struct 	stat buffer;
+	char* 	array_file_path;
+	char* 	array_file_name;
+	int 	check_dir;
 
 	// Build file name
 	array_file_name = build_array_file_name(array_name);
 	if (array_file_name == NULL)
-	{
-		close(array_dir_file_descriptor);
 		return -1;
-	}
 
 	// Build the array file path
-	array_file_path = get_full_path(array_dir_file_descriptor, array_file_name);
+	array_file_path = get_full_path(dms->array_dir_fd, array_file_name);
 	if (array_file_path == NULL)
 	{
 		obidebug(1, "\nError getting the file path for an array file");
@@ -585,8 +538,8 @@ OBIDMS_array_p obi_array(OBIDMS_p dms, const char* array_name)
 
 OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 {
-	char* 		array_file_name;
-	char* 		array_data_file_name;
+	char* 				array_file_name;
+	char* 				array_data_file_name;
 	size_t				header_size;
 	size_t				data_size;
 	size_t				file_size;
@@ -598,22 +551,13 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 
 	// Create the data file
 
-		// Get the file descriptor of the array directory
-	array_dir_file_descriptor = dirfd(dms->array_directory);
-	if (array_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError getting the file descriptor for an array directory");
-		return NULL;
-	}
-
 		// Build file name
 	array_data_file_name = build_array_data_file_name(array_name);
 	if (array_data_file_name == NULL)
-	{
-		close(array_dir_file_descriptor);
 		return NULL;
-	}
+
+		// Get the file descriptor of the array directory
+	array_dir_file_descriptor = dms->array_dir_fd;
 
 		// Create file
 	array_data_file_descriptor = openat(array_dir_file_descriptor, array_data_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
@@ -621,7 +565,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError creating an array data file");
-		close(array_dir_file_descriptor);
 		free(array_data_file_name);
 		return NULL;
 	}
@@ -637,7 +580,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError truncating an array data file to the right size");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return NULL;
 	}
@@ -648,7 +590,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError allocating the memory for the array data structure");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return NULL;
 	}
@@ -665,7 +606,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the header of an array data file");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		free(array_data);
 		return NULL;
@@ -683,7 +623,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the data of an array data file");
 		munmap(array_data->header, header_size);
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		free(array_data);
 		return NULL;
@@ -708,7 +647,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	array_file_name = build_array_file_name(array_name);
 	if (array_file_name == NULL)
 	{
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		return NULL;
 	}
@@ -724,7 +662,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError creating an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		free(array_file_name);
 		return NULL;
@@ -736,7 +673,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError truncating an array file to the right size");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		close(array_file_descriptor);
 		return NULL;
@@ -748,7 +684,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError allocating the memory for the array structure");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		close(array_file_descriptor);
 		return NULL;
@@ -766,7 +701,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the header of an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		close(array_file_descriptor);
 		free(array);
@@ -784,7 +718,6 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the data of an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		munmap(array->header, header_size);
 		close(array_file_descriptor);
@@ -794,6 +727,7 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 
 	array->data = array_data;
 	array->directory = dms->array_directory;
+	array->dir_fd = array_dir_file_descriptor;
 
 	(array->header)->header_size 	= header_size;
 	(array->header)->array_size 	= data_size;
@@ -825,21 +759,12 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	// Open the data file
 
 		// Get the file descriptor of the array directory
-	array_dir_file_descriptor = dirfd(dms->array_directory);
-	if (array_dir_file_descriptor < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError getting the file descriptor for an array directory");
-		return NULL;
-	}
+	array_dir_file_descriptor = dms->array_dir_fd;
 
 		// Build file name
 	array_data_file_name = build_array_data_file_name(array_name);
 	if (array_data_file_name == NULL)
-	{
-		close(array_dir_file_descriptor);
 		return NULL;
-	}
 
 		// Open file
 	array_data_file_descriptor = openat(array_dir_file_descriptor, array_data_file_name, O_RDWR, 0777);
@@ -847,7 +772,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError opening an array data file");
-		close(array_dir_file_descriptor);
 		free(array_data_file_name);
 		return NULL;
 	}
@@ -859,7 +783,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError allocating the memory for the array data structure");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		return NULL;
 	}
@@ -877,7 +800,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the header of an array data file");
-		close(array_dir_file_descriptor);
 		close(array_data_file_descriptor);
 		free(array_data);
 		return NULL;
@@ -894,7 +816,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the data of an array data file");
-		close(array_dir_file_descriptor);
 		munmap(array_data->header, header_size);
 		close(array_data_file_descriptor);
 		free(array_data);
@@ -910,7 +831,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	array_file_name = build_array_file_name(array_name);
 	if (array_file_name == NULL)
 	{
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		return NULL;
 	}
@@ -921,7 +841,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError opening an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		free(array_file_name);
 		return NULL;
@@ -934,7 +853,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError allocating the memory for the array structure");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		close(array_file_descriptor);
 		return NULL;
@@ -953,7 +871,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the header of an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		close(array_file_descriptor);
 		free(array);
@@ -971,7 +888,6 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError mmapping the data of an array file");
-		close(array_dir_file_descriptor);
 		close_array_data(array_data);
 		munmap(array->header, header_size);
 		close(array_file_descriptor);
@@ -981,6 +897,7 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 
 	array->data = array_data;
 	array->directory = dms->array_directory;
+	array->dir_fd = array_dir_file_descriptor;
 
 	close(array_file_descriptor);
 
@@ -1090,15 +1007,15 @@ byte_t* obi_array_get(OBIDMS_array_p array, index_t idx)
 
 index_t obi_array_search(OBIDMS_array_p array, byte_t* value)
 {
-	index_t idx_min;
-	index_t idx_max;
-	index_t idx_mid;
-	index_t idx;
-	index_t* a;
-	byte_t* data;
-	byte_t* to_compare;
-	index_t nb_items;
-	int comp;
+	index_t	  idx_min;
+	index_t   idx_max;
+	index_t   idx_mid;
+	index_t   idx;
+	index_t*  a;
+	byte_t*   data;
+	byte_t*   to_compare;
+	index_t   nb_items;
+	int 	  comp;
 
 	nb_items = (array->header)->nb_items;
 	data = (array->data)->data;
