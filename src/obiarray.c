@@ -988,7 +988,7 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 }
 
 
-int obi_close_array(OBIDMS_array_p array)
+int obi_close_array(OBIDMS_array_p array)	// TODO when do we call it? (as multiple threads can be using the same array)
 {
 	int ret_val = 0;
 
