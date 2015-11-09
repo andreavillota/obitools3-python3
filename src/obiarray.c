@@ -787,8 +787,16 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
+	// Read the header size
+	if (read(array_data_file_descriptor, &header_size, sizeof(size_t)) < sizeof(size_t))
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError reading the header size to open a data array");
+		close(array_data_file_descriptor);
+		return NULL;
+	}
+
 		// Fill the array data structure
-	header_size = get_array_data_header_size();	// TODO should be read?
 	array_data->header = mmap(NULL,
 			                  header_size,
 			                  PROT_READ | PROT_WRITE,
@@ -858,8 +866,16 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
+		// Read the header size
+	if (read(array_file_descriptor, &header_size, sizeof(size_t)) < sizeof(size_t))
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError reading the header size to open an array");
+		close(array_file_descriptor);
+		return NULL;
+	}
+
 		// Fill the array structure
-	header_size = get_array_header_size();	// TODO should be read?
 	array->header = mmap(NULL,
 			             header_size,
 			             PROT_READ | PROT_WRITE,
@@ -911,17 +927,17 @@ int obi_close_array(OBIDMS_array_p array)	// TODO when do we call it? (as multip
 
 	ret_val = close_array_data(array->data);
 
-	if (munmap(array->header, (array->header)->header_size) < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError munmapping the header of an array file");
-		ret_val = -1;
-	}
-
 	if (munmap(array->first, (((array->header)->nb_items_max) * sizeof(index_t))) < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError munmapping the array of an array file");
+		ret_val = -1;
+	}
+
+	if (munmap(array->header, (array->header)->header_size) < 0)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError munmapping the header of an array file");
 		ret_val = -1;
 	}
 
