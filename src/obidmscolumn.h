@@ -169,6 +169,7 @@ size_t obi_get_platform_header_size();
  * @param nb_elements_per_line The number of elements per line.
  * @param elements_names The names of the elements with ';' as separator.
  * @param array_name The name of the array if there is one associated with the column.
+ * @param comments Optional comments associated with the column.
  *
  * @returns A pointer on the newly created column structure.
  * @retval NULL if an error occurred.
@@ -287,7 +288,7 @@ int obi_truncate_and_close_column(OBIDMS_column_p column);
  * @since August 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-void obi_ini_to_NA_values(OBIDMS_column_p column, index_t first_line_nb, index_t nb_lines);	// TO make private?
+void obi_ini_to_NA_values(OBIDMS_column_p column, index_t first_line_nb, index_t nb_lines);	// TODO make private?
 
 
 /**
@@ -297,6 +298,8 @@ void obi_ini_to_NA_values(OBIDMS_column_p column, index_t first_line_nb, index_t
  *
  * @param dms A pointer on an OBIDMS.
  * @param column_name The name of an OBIDMS column.
+ * @param version_number The version of the column from which the header should be
+ *        retrieved (-1: latest version).
  *
  * @returns A pointer on the mmapped header of the column.
  * @retval NULL if an error occurred.
@@ -304,7 +307,7 @@ void obi_ini_to_NA_values(OBIDMS_column_p column, index_t first_line_nb, index_t
  * @since October 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, const char* column_name);
+OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, const char* column_name, obiversion_t version_number);
 
 
 /**

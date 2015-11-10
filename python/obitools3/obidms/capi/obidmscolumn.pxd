@@ -63,7 +63,8 @@ cdef extern from "obidmscolumn.h" nogil:
                                                          const_char_p column_name)
         
     OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, 
-                                                           const_char_p column_name)
+                                                           const_char_p column_name,
+                                                           obiversion_t version_number)
     
     int obi_unmap_header(OBIDMS_column_header_p header)
         
