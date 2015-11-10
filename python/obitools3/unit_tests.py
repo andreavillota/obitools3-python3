@@ -59,7 +59,7 @@ def random_obivalue(data_type):
         return randint(0,1)
     elif data_type == "OBI_CHAR" :
         nucs = 'atgc'
-        return bytes(nucs[randint(0,3)], 'utf-8')
+        return nucs[randint(0,3)]
     elif data_type == "OBI_IDX" :
         length = randint(1,500)
         randoms = ''.join(choice(string.ascii_lowercase) for i in range(length))

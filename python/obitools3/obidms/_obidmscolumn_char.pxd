@@ -16,10 +16,10 @@ cdef class OBIDMS_column_char_writable(OBIDMS_column_char):
 cdef class OBIDMS_column_char_multi_elts(OBIDMS_column_char):
     cpdef object get_item(self, index_t line_nb, str element_name)
     cpdef object get_line(self, index_t line_nb)
-    cpdef set_item(self, index_t line_nb, str element_name, bytes value)
+    cpdef set_item(self, index_t line_nb, str element_name, str value)
     cpdef set_line(self, index_t line_nb, object values)
 
 cdef class OBIDMS_column_char_multi_elts_writable(OBIDMS_column_char_multi_elts):
-    cpdef set_item(self, index_t line_nb, str element_name, bytes value)
+    cpdef set_item(self, index_t line_nb, str element_name, str value)
     cpdef set_line(self, index_t line_nb, object values)
     cpdef close(self)
