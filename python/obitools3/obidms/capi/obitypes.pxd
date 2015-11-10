@@ -16,13 +16,8 @@ cdef extern from "obidmscolumn.h" nogil:
 
 cdef extern from "obitypes.h" nogil:
 
-    enum OBIType:       # TODO je sais pas si ça sert de declarer le contenu de l'enum
-        OBI_VOID = 0,
-        OBI_INT,
-        OBI_FLOAT,
-        OBI_BOOL,
-        OBI_CHAR,
-        OBI_IDX
+    enum OBIType:
+        pass
     
     ctypedef OBIType OBIType_t
     

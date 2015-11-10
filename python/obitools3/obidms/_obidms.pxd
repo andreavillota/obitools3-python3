@@ -32,7 +32,7 @@ cdef class OBIDMS_column:
 
     cdef OBIDMS_column_p    pointer
     cdef OBIDMS             dms
-    cdef str                data_type   # TODO keep as OBIType_t? both?
+    cdef str                data_type
     cdef str                dms_name
     cdef str                column_name
     cdef index_t            nb_elements_per_line

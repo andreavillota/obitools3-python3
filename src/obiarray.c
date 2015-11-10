@@ -182,7 +182,7 @@ int array_compare(byte_t* value_1, byte_t* value_2);
  * @since October 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t array_sizeof(byte_t* value); 	// TODO not sure about type
+size_t array_sizeof(byte_t* value);
 
 
 /************************************************************************
@@ -311,7 +311,7 @@ int grow_array(OBIDMS_array_p array)		// TODO Lock when needed
 	header_size = (array->header)->header_size;
 	file_size = header_size + new_data_size;
 
-	// Enlarge the file // TODO isn't it possible that this makes the file "move"?
+	// Enlarge the file
 	if (ftruncate(array_file_descriptor, file_size) < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
@@ -392,7 +392,7 @@ int grow_array_data(OBIDMS_array_p array)		// TODO Lock when needed
 	header_size = ((array->data)->header)->header_size;
 	file_size = header_size + new_data_size;
 
-	// Enlarge the file // TODO isn't it possible that this makes the file "move"?
+	// Enlarge the file
 	if (ftruncate(array_data_file_descriptor, file_size) < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
@@ -788,7 +788,7 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	}
 
 	// Read the header size
-	if (read(array_data_file_descriptor, &header_size, sizeof(size_t)) < sizeof(size_t))
+	if (read(array_data_file_descriptor, &header_size, sizeof(size_t)) < ((ssize_t) sizeof(size_t)))
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError reading the header size to open a data array");
@@ -867,7 +867,7 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	}
 
 		// Read the header size
-	if (read(array_file_descriptor, &header_size, sizeof(size_t)) < sizeof(size_t))
+	if (read(array_file_descriptor, &header_size, sizeof(size_t)) < ((ssize_t) sizeof(size_t)))
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError reading the header size to open an array");
@@ -982,7 +982,7 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 
 	// Grow the data if needed
 	value_size = array_sizeof(value);
-	while (*data_size_max_p < (data_size_used + value_size))	// TODO problem with types
+	while (*data_size_max_p < (data_size_used + (int64_t) value_size))
 	{
 		if (grow_array_data(array) < 0)
 			return -1;
