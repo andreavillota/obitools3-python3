@@ -24,7 +24,8 @@ cdef class OBIDMS:
                                     index_t nb_lines=*, 
                                     index_t nb_elements_per_line=*, 
                                     list elements_names=*,
-                                    str array_name=*)
+                                    str array_name=*,
+                                    str comments=*)
 
 
 cdef class OBIDMS_column:
@@ -34,7 +35,7 @@ cdef class OBIDMS_column:
     cdef str                data_type   # TODO keep as OBIType_t? both?
     cdef str                dms_name
     cdef str                column_name
-    cdef index_t             nb_elements_per_line
+    cdef index_t            nb_elements_per_line
     cdef list               elements_names
 
 #    cpdef object get_item(self, index_t line_nb, str element_name)                  TODO can't declare because not the same in all subclasses
@@ -43,5 +44,6 @@ cdef class OBIDMS_column:
     cpdef str     get_data_type(self)
     cpdef index_t get_nb_lines_used(self)
     cpdef str     get_creation_date(self)
+    cpdef str     get_comments(self)
     cpdef         close(self)
 

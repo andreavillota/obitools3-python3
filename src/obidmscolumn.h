@@ -36,9 +36,10 @@
                                 	   	 */
 #define MAXIMUM_LINE_COUNT (1000000)    /**< The maximum line count for the data of a column. //TODO
                                 	     */
-#define FORMATTED_TIME_LENGTH (1024)    /**< The length allocated for the character string containing a formatted date
+#define FORMATTED_TIME_LENGTH (1024)    /**< The length allocated for the character string containing a formatted date.
  	 	 	 	 	 	 	 	 	     */
-
+#define COMMENTS_MAX_LENGTH (2048)      /**< The maximum length for comments.
+ 	 	 	 	 	 	 	 	 	     */
 
 typedef int32_t obiversion_t; 	/**< Used to store the column version number
                                  */
@@ -75,8 +76,7 @@ typedef struct OBIDMS_column_header {
 	                                             	 	 	 */
 	char            array_name[ARRAY_MAX_NAME+1]; 	    	/**< If there is one, the obi_array name as a NULL terminated string.
 	                                             	 	 	 */
-	char 			comments[1];							/**< Comments stored as a classical zero end C string.
-												 	 	 	 *	 The size of the comment is only limited by the header size.
+	char 			comments[COMMENTS_MAX_LENGTH+1];		/**< Comments stored as a classical zero end C string.
 												 	 	 	 */
 } OBIDMS_column_header_t, *OBIDMS_column_header_p;
 
@@ -182,7 +182,8 @@ OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 								  index_t nb_lines,
 								  index_t nb_elements_per_line,
 								  const char* elements_names,
-								  const char* array_name);
+								  const char* array_name,
+								  const char* comments);
 
 
 /**

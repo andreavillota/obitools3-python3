@@ -21,7 +21,7 @@
 #include "obidms.h"
 
 
-#define OBIDMS_COLUMN_MAX_NAME (2048) /**< The maximum length of an OBIDMS column name.
+#define OBIDMS_COLUMN_MAX_NAME (1024) /**< The maximum length of an OBIDMS column name.
                                        */
 
 
