@@ -26,7 +26,7 @@
 
 #define OBIDMS_MAX_NAME (2048) 	   /**< The maximum length of an OBIDMS name.
                                 	*/
-#define ARRAY_DIR_NAME "arrays"	   /**< The name of the arrays directory.
+#define ARRAYS_DIR_NAME "arrays"   /**< The name of the arrays directory.
                                 	*/
 
 

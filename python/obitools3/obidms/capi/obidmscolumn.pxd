@@ -15,7 +15,6 @@ from ..capi.obitypes cimport const_char_p, \
 cdef extern from "obidmscolumn.h" nogil:
     
     struct OBIDMS_column_header_t:
-        bint            little_endian
         size_t          header_size
         size_t          data_size
         index_t         line_count
