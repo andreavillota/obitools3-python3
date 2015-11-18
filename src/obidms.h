@@ -20,6 +20,7 @@
 #include <dirent.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdbool.h>
 
 #include "obierrno.h"
 
@@ -51,6 +52,8 @@ typedef struct OBIDMS {
 										 	 	 */
 	int		array_dir_fd;						/**< The file descriptor of the directory entry
 												 *   usable to refer and scan the array directory.
+												 */
+	bool	little_endian;						/**< Endianness of the database.
 												 */
 } OBIDMS_t, *OBIDMS_p;
 

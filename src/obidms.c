@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/types.h>
@@ -386,6 +387,8 @@ OBIDMS_p obi_open_dms(const char* dms_name)
 	}
 
 	close(infos_file_descriptor);
+
+	dms->little_endian = little_endian_dms;
 
 	// Open the arrays directory
 	dms->array_directory = private_opendirat(dms->dir_fd, ARRAYS_DIR_NAME);
