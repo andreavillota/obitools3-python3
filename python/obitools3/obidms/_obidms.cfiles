@@ -14,3 +14,5 @@
 ../../../src/private_at_functions.c
 ../../../src/obiarray.h
 ../../../src/obiarray.c
+../../../src/encode.h
+../../../src/encode.c

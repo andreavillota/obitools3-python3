@@ -24,6 +24,7 @@
 #include "obitypes.h"
 #include "obidebug.h"
 #include "private_at_functions.h"
+#include "encode.h"
 
 
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
@@ -446,6 +447,8 @@ int array_compare(byte_t* value_1, byte_t* value_2)
 	uint8_t size_2;
 	int32_t len_1;
 	int32_t len_2;
+	int32_t ini_len_1;
+	int32_t ini_len_2;
 	int32_t b;
 
 	//obidebug(1, "\nCOMPARING 1=%d,%.*s; 2=%d,%.*s", *((int32_t*)(value_1+1)), *((int32_t*)(value_1+1)), value_1+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_2+1)), *((int32_t*)(value_2+1)), value_2+BYTE_ARRAY_HEADER_SIZE);
@@ -462,6 +465,15 @@ int array_compare(byte_t* value_1, byte_t* value_2)
 	if (len_1 != len_2)
 		return (len_1 - len_2);
 
+	if (size_1 != 8)
+	{
+		ini_len_1 = *((int32_t*)(value_1+5));
+		ini_len_2 = *((int32_t*)(value_2+5));
+
+		if (ini_len_1 != ini_len_2)
+			return (ini_len_1 - ini_len_2);
+	}
+
 	b = BYTE_ARRAY_HEADER_SIZE;
 	comp = 0;
 	while (!comp && (b < len_1+BYTE_ARRAY_HEADER_SIZE))
@@ -475,7 +487,7 @@ int array_compare(byte_t* value_1, byte_t* value_2)
 
 size_t array_sizeof(byte_t* value)
 {
-	return (BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)) + 1);
+	return (BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)));
 }
 
 
@@ -995,6 +1007,8 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 	(array->first)[idx] = data_size_used;
 
 	// Store the value itself at the end of the data
+//	fprintf(stderr, "\nMEMCOPYING TO STORE, with size %ld :", value_size);
+//	printBits(value_size, value);
 	memcpy((((array->data)->data)+data_size_used), value, value_size);
 
 	// Update the data size
@@ -1079,8 +1093,8 @@ byte_t* obi_str_to_obibytes(char* value)
 	uint8_t size;
 
 	size = 8;
-	length = strlen(value);
-	value_b = (byte_t*) malloc(length + BYTE_ARRAY_HEADER_SIZE + 1);
+	length = strlen(value) + 1;		// +1 to store \0 at the end (makes retrieving faster)
+	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
 	if (value_b == NULL)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
@@ -1090,7 +1104,8 @@ byte_t* obi_str_to_obibytes(char* value)
 
 	*(value_b) = size;
 
-	*((int32_t*)(value_b+1)) = length;
+	*((int32_t*)(value_b+1)) = length;	// TODO comment
+	*((int32_t*)(value_b+5)) = length;
 
 	strcpy(value_b+BYTE_ARRAY_HEADER_SIZE, value);
 
@@ -1103,6 +1118,76 @@ const char* obi_obibytes_to_str(byte_t* value_b)
 	const char* value;
 
 	value = value_b+BYTE_ARRAY_HEADER_SIZE;
+
+	return value;
+}
+
+
+byte_t* obi_seq_to_obibytes(char* seq)
+{
+	byte_t*  value_b;
+	int32_t  length;	   // length of the value (without the header) in bytes
+	uint8_t  size;	  	   // size of one element in bits
+	int32_t  seq_length;
+	byte_t*  encoded_seq;
+
+	// Check if just ATGC and set size of a nucleotide accordingly (2 bits or 4 bits)
+	//fprintf(stderr, "\nonly ATGC = %d", only_ATGC(seq));
+	if (only_ATGC(seq))
+		size = 2;
+	else
+		size = 4;
+
+	// Set length
+	seq_length = strlen(seq);
+	if (size == 2)
+		length = ceil((double) seq_length / (double) 4.0);
+	else	// size == 4
+		length = ceil((double) seq_length / (double) 2.0);
+
+	// Encode
+	if (size == 2)
+		encoded_seq = encode_seq_on_2_bits(seq, seq_length);
+	else	// size == 4
+		return NULL;
+		//		encoded_seq = encode_seq_on_4_bits(seq, seq_length);
+
+	// Set the values in the byte array
+	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
+
+	*(value_b) = size;
+	*((int32_t*)(value_b+1)) = length;
+	*((int32_t*)(value_b+5)) = seq_length;
+
+	//fprintf(stderr, "\nstored seq length : %d\n", *((int32_t*)(value_b+5)));
+
+	memcpy(value_b+BYTE_ARRAY_HEADER_SIZE, encoded_seq, length);
+
+	//obidebug(1, "\n\nENCODED VALUE_B = ");
+	//printBits(((*((int32_t*)(value_b+1)))+BYTE_ARRAY_HEADER_SIZE), value_b);
+
+	free(encoded_seq);
+
+	return value_b;
+}
+
+
+const char* obi_obibytes_to_seq(byte_t* value_b)
+{
+	const char* value;
+	uint8_t size;	    // size of one element in bits
+
+	//obidebug(1, "\n\nGONNA DECODE VALUE_B = ");
+	//printBits(((*((int32_t*)(value_b+1)))+BYTE_ARRAY_HEADER_SIZE), value_b);
+
+	size = *(value_b);
+
+	// Decode
+	if (size == 2)
+		value = decode_seq_on_2_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
+	else
+		return NULL;
+//		value = decode_seq_on_4_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
 
 	return value;
 }

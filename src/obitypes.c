@@ -40,7 +40,10 @@ size_t obi_sizeof(OBIType_t type)
 	case OBI_CHAR:  size = sizeof(obichar_t);
 					break;
 
-	case OBI_IDX:   size = sizeof(index_t);
+	case OBI_STR:   size = sizeof(index_t);
+					break;
+
+	case OBI_SEQ:   size = sizeof(index_t);
 					break;
 
 	default:        size = 0;
@@ -90,7 +93,10 @@ char* name_data_type(int data_type)
 		case OBI_CHAR:  name = strdup("OBI_CHAR");
 						break;
 
-		case OBI_IDX:   name = strdup("OBI_IDX");
+		case OBI_STR:   name = strdup("OBI_STR");
+						break;
+
+		case OBI_SEQ:   name = strdup("OBI_SEQ");
 						break;
 	}
 

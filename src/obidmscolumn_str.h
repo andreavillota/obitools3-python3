@@ -97,5 +97,5 @@ int obi_column_set_obistr_with_elt_name(OBIDMS_column_p column, index_t line_nb,
 const char* obi_column_get_obistr_with_elt_name(OBIDMS_column_p column, index_t line_nb, const char* element_name);
 
 
-#endif /* OBIDMSCOLUMN_IDX_H_ */
+#endif /* OBIDMSCOLUMN_STR_H_ */
 
