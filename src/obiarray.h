@@ -306,6 +306,7 @@ byte_t* obi_seq_to_obibytes(char* seq);
  * @param value_b The byte array to convert.
  *
  * @returns A pointer to the DNA sequence contained in the byte array.
+ * @retval NULL if an error occurred.
  *
  * @since November 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)

@@ -1007,8 +1007,6 @@ index_t obi_array_add(OBIDMS_array_p array, byte_t* value)
 	(array->first)[idx] = data_size_used;
 
 	// Store the value itself at the end of the data
-//	fprintf(stderr, "\nMEMCOPYING TO STORE, with size %ld :", value_size);
-//	printBits(value_size, value);
 	memcpy((((array->data)->data)+data_size_used), value, value_size);
 
 	// Update the data size
@@ -1090,10 +1088,11 @@ byte_t* obi_str_to_obibytes(char* value)
 {
 	byte_t* value_b;
 	int32_t length;
-	uint8_t size;
 
-	size = 8;
+	// Compute the number of bytes on which the value will be encoded
 	length = strlen(value) + 1;		// +1 to store \0 at the end (makes retrieving faster)
+
+	// Allocate the memory for the encoded value
 	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
 	if (value_b == NULL)
 	{
@@ -1102,11 +1101,16 @@ byte_t* obi_str_to_obibytes(char* value)
 		return NULL;
 	}
 
-	*(value_b) = size;
+	// Store the number of bits on which each element is encoded
+	*(value_b) = 8;
 
-	*((int32_t*)(value_b+1)) = length;	// TODO comment
+	// Store the length (in bytes) of the encoded value (same as decoded for character strings)
+	*((int32_t*)(value_b+1)) = length;
+
+	// Store the initial length (in bytes) of the decoded value (same as encoded for character strings)
 	*((int32_t*)(value_b+5)) = length;
 
+	// Store the character string
 	strcpy(value_b+BYTE_ARRAY_HEADER_SIZE, value);
 
 	return value_b;
@@ -1132,13 +1136,12 @@ byte_t* obi_seq_to_obibytes(char* seq)
 	byte_t*  encoded_seq;
 
 	// Check if just ATGC and set size of a nucleotide accordingly (2 bits or 4 bits)
-	//fprintf(stderr, "\nonly ATGC = %d", only_ATGC(seq));
 	if (only_ATGC(seq))
 		size = 2;
 	else
 		size = 4;
 
-	// Set length
+	// Compute the length (in bytes) of the encoded sequence
 	seq_length = strlen(seq);
 	if (size == 2)
 		length = ceil((double) seq_length / (double) 4.0);
@@ -1149,22 +1152,34 @@ byte_t* obi_seq_to_obibytes(char* seq)
 	if (size == 2)
 		encoded_seq = encode_seq_on_2_bits(seq, seq_length);
 	else	// size == 4
+		encoded_seq = encode_seq_on_4_bits(seq, seq_length);
+	if (encoded_seq == NULL)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError encoding a DNA sequence");
 		return NULL;
-		//		encoded_seq = encode_seq_on_4_bits(seq, seq_length);
+	}
 
-	// Set the values in the byte array
+	// Allocate the memory for the encoded value
 	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
+	if (value_b == NULL)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError allocating memory for a byte array");
+		return NULL;
+	}
 
+	// Store the number of bits on which each nucleotide is encoded
 	*(value_b) = size;
+
+	// Store the length (in bytes) of the encoded sequence
 	*((int32_t*)(value_b+1)) = length;
+
+	// Store the length (in bytes) of the initial sequence (necessary for decoding)
 	*((int32_t*)(value_b+5)) = seq_length;
 
-	//fprintf(stderr, "\nstored seq length : %d\n", *((int32_t*)(value_b+5)));
-
+	// Store the encoded sequence
 	memcpy(value_b+BYTE_ARRAY_HEADER_SIZE, encoded_seq, length);
-
-	//obidebug(1, "\n\nENCODED VALUE_B = ");
-	//printBits(((*((int32_t*)(value_b+1)))+BYTE_ARRAY_HEADER_SIZE), value_b);
 
 	free(encoded_seq);
 
@@ -1177,17 +1192,21 @@ const char* obi_obibytes_to_seq(byte_t* value_b)
 	const char* value;
 	uint8_t size;	    // size of one element in bits
 
-	//obidebug(1, "\n\nGONNA DECODE VALUE_B = ");
-	//printBits(((*((int32_t*)(value_b+1)))+BYTE_ARRAY_HEADER_SIZE), value_b);
-
+	// Check the encoding (each nucleotide on 2 bits or 4 bits)
 	size = *(value_b);
 
 	// Decode
 	if (size == 2)
 		value = decode_seq_on_2_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
 	else
+		value = decode_seq_on_4_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
+
+	if (value == NULL)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError decoding a DNA sequence");
 		return NULL;
-//		value = decode_seq_on_4_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
+	}
 
 	return value;
 }
