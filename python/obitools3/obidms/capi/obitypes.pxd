@@ -17,7 +17,14 @@ cdef extern from "obidmscolumn.h" nogil:
 cdef extern from "obitypes.h" nogil:
 
     enum OBIType:
-        pass
+        OBI_VOID,
+        OBI_INT,
+        OBI_FLOAT,
+        OBI_BOOL,
+        OBI_CHAR,
+        OBI_STR,
+        OBI_SEQ
+
     
     ctypedef OBIType OBIType_t
     

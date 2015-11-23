@@ -20,7 +20,7 @@ cdef class OBIDMS:
                                     bint create=*, 
                                     bint clone=*, bint clone_data=*,
                                     obiversion_t version_number=*, 
-                                    OBIType_t data_type=*,
+                                    str type=*,
                                     index_t nb_lines=*, 
                                     index_t nb_elements_per_line=*, 
                                     list elements_names=*,
