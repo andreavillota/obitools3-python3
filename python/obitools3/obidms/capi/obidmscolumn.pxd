@@ -19,12 +19,16 @@ cdef extern from "obidmscolumn.h" nogil:
         size_t          data_size
         index_t         line_count
         index_t         lines_used
-        index_t         nb_elements_per_line
+        index_t         returned_nb_elements_per_line
+        index_t         stored_nb_elements_per_line
         const_char_p    elements_names
-        OBIType_t       data_type
+        OBIType_t       returned_data_type
+        OBIType_t       stored_data_type
         time_t          creation_date
         obiversion_t    version
         obiversion_t    cloned_from
+        bint            referring
+        obiversion_t    referred_column_version
         const_char_p    name
         const_char_p    array_name
         const_char_p    comments
@@ -33,6 +37,7 @@ cdef extern from "obidmscolumn.h" nogil:
 
     struct OBIDMS_column_t:
         OBIDMS_column_header_p header
+        OBIDMS_column_t*       referred_column 
 
     ctypedef OBIDMS_column_t* OBIDMS_column_p
 
@@ -43,7 +48,8 @@ cdef extern from "obidmscolumn.h" nogil:
                                       index_t nb_elements_per_line, 
                                       const_char_p elements_names,
                                       const_char_p array_name,
-                                      const_char_p comments)
+                                      const_char_p comments,
+                                      bint referring)
                 
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 
                                     const_char_p column_name, 
@@ -54,6 +60,7 @@ cdef extern from "obidmscolumn.h" nogil:
     OBIDMS_column_p obi_clone_column(OBIDMS_p dms, 
                                      const_char_p column_name, 
                                      obiversion_t version_number, 
+                                     bint referring,
                                      bint clone_data)
     
     int obi_truncate_and_close_column(OBIDMS_column_p column)
@@ -68,6 +75,8 @@ cdef extern from "obidmscolumn.h" nogil:
     int obi_unmap_header(OBIDMS_column_header_p header)
         
     char* obi_column_format_date(time_t date)
+
+    int obi_grep_line(OBIDMS_column_p referring_column, index_t line_to_grep)
 
     
 cdef extern from "obidmscolumn_int.h" nogil:

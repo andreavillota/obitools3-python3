@@ -30,6 +30,14 @@
 
 int obi_column_set_obiint_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx, obiint_t value)
 {
+	// Check that the column is not referring another
+	if ((column->header)->referring)
+	{
+		obi_set_errno(OBICOL_UNKNOWN_ERROR);
+		obidebug(1, "\nError: Setting a value from a referring column is not allowed. The referred column must be cloned to be modified");
+	  	return -1;
+	}
+
 	// Check that the line number is not greater than the maximum allowed
 	if (line_nb >= MAXIMUM_LINE_COUNT)
 	{
@@ -51,7 +59,7 @@ int obi_column_set_obiint_with_elt_idx(OBIDMS_column_p column, index_t line_nb, 
 		(column->header)->lines_used = line_nb+1;
 
 	// Set the value
-	*(((obiint_t*) (column->data)) + (line_nb * ((column->header)->nb_elements_per_line)) + element_idx) = value;
+	*(((obiint_t*) (column->data)) + (line_nb * ((column->header)->stored_nb_elements_per_line)) + element_idx) = value;
 
 	return 0;
 }
@@ -59,13 +67,22 @@ int obi_column_set_obiint_with_elt_idx(OBIDMS_column_p column, index_t line_nb, 
 
 obiint_t obi_column_get_obiint_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx)
 {
+	index_t referring_idx;
+
 	if ((line_nb+1) > (column->header)->lines_used)
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
 		obidebug(1, "\nError trying to get a value that is beyond the current number of lines used");
 		return OBIInt_NA;
 	}
-	return *(((obiint_t*) (column->data)) + (line_nb * ((column->header)->nb_elements_per_line)) + element_idx);
+
+	if ((column->header)->referring)
+	{
+		referring_idx = *(((index_t*) (column->data)) + line_nb);
+		return *(((obiint_t*) ((column->referred_column)->data)) + (referring_idx * ((column->header)->returned_nb_elements_per_line)) + element_idx);
+	}
+	else
+		return *(((obiint_t*) (column->data)) + (line_nb * ((column->header)->stored_nb_elements_per_line)) + element_idx);
 }
 
 

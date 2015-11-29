@@ -23,7 +23,8 @@ cdef extern from "obitypes.h" nogil:
         OBI_BOOL,
         OBI_CHAR,
         OBI_STR,
-        OBI_SEQ
+        OBI_SEQ,
+        OBI_IDX
 
     
     ctypedef OBIType OBIType_t

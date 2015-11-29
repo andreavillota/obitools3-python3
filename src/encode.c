@@ -320,9 +320,9 @@ char* decode_seq_on_4_bits(byte_t* seq_b, int32_t length_seq)
 }
 
 
-////////// FOR DEBUGGING ///////////
+///////////////////// FOR DEBUGGING ///////////////////////////
+//NOTE: The first byte is printed the first (at the left-most).
 
-// little endian
 void print_bits(void* ptr, int32_t size)
 {
 	uint8_t* b = (uint8_t*) ptr;
