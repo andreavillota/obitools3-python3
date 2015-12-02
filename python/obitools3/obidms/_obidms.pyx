@@ -79,7 +79,6 @@ cdef class OBIDMS :
 
 
     cpdef close(self) :
-        #TODO close all columns (needs to be discussed)
         if (obi_close_dms(self.pointer)) < 0 :
             raise Exception("Problem closing an OBIDMS")
 

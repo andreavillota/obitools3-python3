@@ -91,6 +91,8 @@ typedef struct OBIDMS_array_header {
  * @brief OBIDMS array structure.
  */
 typedef struct OBIDMS_array {
+	OBIDMS_p                	dms;			 	/**< A pointer to the OBIDMS structure to which the array belongs.
+	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	OBIDMS_array_header_p		header; 		 	/**< A pointer to the header of the array.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	index_t*                 	first;   		 	/**< A pointer to the beginning of the array itself.
@@ -103,6 +105,8 @@ typedef struct OBIDMS_array {
 										 	 	 	 */
 	int							dir_fd;				/**< The file descriptor of the directory entry
 													 *    usable to refer and scan the array directory.
+													 */
+	size_t						counter;			/**< Indicates by how many threads/programs (TODO) the array is used.
 													 */
 } OBIDMS_array_t, *OBIDMS_array_p;
 

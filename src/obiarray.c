@@ -233,9 +233,20 @@ static char* build_array_data_file_name(const char* array_name)
 }
 
 
+
 size_t get_array_header_size()
 {
-	return getpagesize() * 1;
+	size_t header_size;
+	size_t rounded_header_size;
+	double multiple;
+
+	header_size = sizeof(OBIDMS_array_header_t);
+
+	multiple = 	ceil((double) header_size / (double) getpagesize());
+
+	rounded_header_size = multiple * getpagesize();
+
+	return rounded_header_size;
 }
 
 
@@ -247,7 +258,17 @@ size_t get_initial_array_size()
 
 size_t get_array_data_header_size()
 {
-	return getpagesize() * 1;
+	size_t header_size;
+	size_t rounded_header_size;
+	double multiple;
+
+	header_size = sizeof(OBIDMS_array_data_header_t);
+
+	multiple = 	ceil((double) header_size / (double) getpagesize());
+
+	rounded_header_size = multiple * getpagesize();
+
+	return rounded_header_size;
 }
 
 
@@ -261,17 +282,17 @@ int close_array_data(OBIDMS_array_data_p array_data)
 {
 	int ret_val = 0;
 
-	if (munmap(array_data->header, (array_data->header)->header_size) < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError munmapping the header of an array data file");
-		ret_val = -1;
-	}
-
 	if (munmap(array_data->data, (array_data->header)->data_size_max) < 0)
 	{
 		obi_set_errno(OBI_ARRAY_ERROR);
 		obidebug(1, "\nError munmapping the data of an array data file");
+		ret_val = -1;
+	}
+
+	if (munmap(array_data->header, (array_data->header)->header_size) < 0)
+	{
+		obi_set_errno(OBI_ARRAY_ERROR);
+		obidebug(1, "\nError munmapping the header of an array data file");
 		ret_val = -1;
 	}
 
@@ -737,6 +758,7 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
+	array->dms = dms;
 	array->data = array_data;
 	array->directory = dms->array_directory;
 	array->dir_fd = array_dir_file_descriptor;
@@ -753,6 +775,11 @@ OBIDMS_array_p obi_create_array(OBIDMS_p dms, const char* array_name)
 
 	close(array_file_descriptor);
 
+	// Add in the list of opened arrays
+	*(((dms->opened_arrays)->arrays)+((dms->opened_arrays)->nb_opened_arrays)) = array;
+	((dms->opened_arrays)->nb_opened_arrays)++;
+	array->counter = 1;
+
 	return array;
 }
 
@@ -767,6 +794,17 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 	int					array_dir_file_descriptor;
 	OBIDMS_array_data_p array_data;
 	OBIDMS_array_p		array;
+	size_t i;
+
+	// Check if the array is already in the list of opened arrays
+	for (i=0; i < ((dms->opened_arrays)->nb_opened_arrays); i++)
+	{
+		if (!strcmp(((*(((dms->opened_arrays)->arrays)+i))->header)->array_name, array_name))
+		{	// Found the array already opened
+			((*(((dms->opened_arrays)->arrays)+i))->counter)++;
+			return *(((dms->opened_arrays)->arrays)+i);
+		}
+	}
 
 	// Open the data file
 
@@ -923,37 +961,65 @@ OBIDMS_array_p obi_open_array(OBIDMS_p dms, const char* array_name)
 		return NULL;
 	}
 
+	array->dms = dms;
 	array->data = array_data;
 	array->directory = dms->array_directory;
 	array->dir_fd = array_dir_file_descriptor;
 
 	close(array_file_descriptor);
 
+	// Add in the list of opened arrays
+	*(((dms->opened_arrays)->arrays)+((dms->opened_arrays)->nb_opened_arrays)) = array;
+	((dms->opened_arrays)->nb_opened_arrays)++;
+	array->counter = 1;
+
 	return array;
 }
 
 
-int obi_close_array(OBIDMS_array_p array)	// TODO when do we call it? (as multiple threads can be using the same array)
+int obi_close_array(OBIDMS_array_p array)
 {
 	int ret_val = 0;
+	size_t i;
+	Opened_arrays_list_p arrays_list;
+	OBIDMS_p dms;
 
-	ret_val = close_array_data(array->data);
+	dms = array->dms;
 
-	if (munmap(array->first, (((array->header)->nb_items_max) * sizeof(index_t))) < 0)
+	arrays_list = dms->opened_arrays;
+
+	(array->counter)--;
+
+	if (array->counter == 0)
 	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError munmapping the array of an array file");
-		ret_val = -1;
-	}
+		// Delete from the list of opened arrays
+		for (i=0; i < (arrays_list->nb_opened_arrays); i++)
+		{
+			if (!strcmp(((*((arrays_list->arrays)+i))->header)->array_name, (array->header)->array_name))
+			{	// Found the array. Rearrange list
+				(arrays_list->nb_opened_arrays)--;
+				(arrays_list->arrays)[i] = (arrays_list->arrays)[arrays_list->nb_opened_arrays];
+			}
+		}
 
-	if (munmap(array->header, (array->header)->header_size) < 0)
-	{
-		obi_set_errno(OBI_ARRAY_ERROR);
-		obidebug(1, "\nError munmapping the header of an array file");
-		ret_val = -1;
-	}
+		ret_val = close_array_data(array->data);
 
-	free(array);
+		if (munmap(array->first, (((array->header)->nb_items_max) * sizeof(index_t))) < 0)
+		{
+			obi_set_errno(OBI_ARRAY_ERROR);
+			obidebug(1, "\nError munmapping the array of an array file");
+			ret_val = -1;
+		}
+
+		if (munmap(array->header, (array->header)->header_size) < 0)
+		{
+			obi_set_errno(OBI_ARRAY_ERROR);
+			obidebug(1, "\nError munmapping the header of an array file");
+			ret_val = -1;
+		}
+
+		free(array);
+	}
 
 	return ret_val;
 }
