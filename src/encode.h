@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "obiarray.h"
+#include "obitypes.h"
 
 
 #define NUC_MASK_2B 0x3   /**< Binary: 11 to use when decoding 2 bits sequences */

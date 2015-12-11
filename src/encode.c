@@ -16,7 +16,8 @@
 #include <math.h>
 
 #include "encode.h"
-#include "obiarray.h"
+#include "obierrno.h"
+#include "obitypes.h"	// For byte_t type
 #include "obidebug.h"
 
 

@@ -25,7 +25,7 @@
 #include "obierrno.h"
 #include "obilittlebigman.h"
 #include "obidmscolumndir.h"
-#include "obiarray.h"
+#include "obiavl.h"
 
 
 #define ONE_IF_ZERO(x) (((x)==0)?1:(x))	/**< If x is equal to 0, x takes the value 1.
@@ -86,7 +86,7 @@ typedef struct OBIDMS_column_header {
 															 */
 	char            name[OBIDMS_COLUMN_MAX_NAME+1]; 	    /**< The column name as a NULL terminated string.
 	                                             	 	 	 */
-	char            array_name[ARRAY_MAX_NAME+1]; 	    	/**< If there is one, the obi_array name as a NULL terminated string.
+	char            avl_name[AVL_MAX_NAME+1]; 	    		/**< If there is one, the AVL tree name as a NULL terminated string.
 	                                             	 	 	 */
 	char 			comments[COMMENTS_MAX_LENGTH+1];		/**< Comments stored as a classical zero end C string.
 												 	 	 	 */
@@ -106,7 +106,7 @@ typedef struct OBIDMS_column {
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	OBIDMS_column_header_p		header; 		 	/**< A pointer to the header of the column.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_array_p 				array;				/**< A pointer to the array associated with the column if there is one.
+	OBIDMS_avl_p 				avl;				/**< A pointer to the AVL tree associated with the column if there is one.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	struct OBIDMS_column*       referred_column;    /**< A pointer to the referred column if the column is referring.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
@@ -174,7 +174,7 @@ size_t obi_get_platform_header_size();
  * @brief Creates a column.
  *
  * The minimum data size allocated is one memory page, and the data is initialized to the NA value of the OBIType.
- * If there is an array associated with the column, it is opened or created if it does not already exist.
+ * If there is an AVL tree associated with the column, it is opened or created if it does not already exist.
  *
  * @warning If there is one element per line, elements_names should be equal to column_name.	// TODO change this condition?
  *
@@ -182,9 +182,9 @@ size_t obi_get_platform_header_size();
  * @param column_name The name of the new column.
  * @param data_type The OBIType code of the data.
  * @param nb_lines The number of lines to be stored.
- * @param nb_elements_per_line The number of elements per line.
+ * @param nb_elements_per_line The number of elements per line.								// TODO talk about default values
  * @param elements_names The names of the elements with ';' as separator.
- * @param array_name The name of the array if there is one associated with the column.
+ * @param avl_name The name of the AVL tree if there is one associated with the column.
  * @param comments Optional comments associated with the column.
  * @param referring
  *
@@ -200,7 +200,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 								  index_t nb_lines,
 								  index_t nb_elements_per_line,
 								  const char* elements_names,
-								  const char* array_name,
+								  const char* avl_name,
 								  const char* comments,
 								  bool referring);
 

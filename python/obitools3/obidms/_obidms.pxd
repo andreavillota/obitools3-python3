@@ -25,7 +25,7 @@ cdef class OBIDMS:
                                     index_t nb_lines=*, 
                                     index_t nb_elements_per_line=*, 
                                     list elements_names=*,
-                                    str array_name=*,
+                                    str avl_name=*,
                                     str comments=*)
 
 

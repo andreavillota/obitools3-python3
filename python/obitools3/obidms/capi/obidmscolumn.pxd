@@ -30,7 +30,7 @@ cdef extern from "obidmscolumn.h" nogil:
         bint            referring
         obiversion_t    referred_column_version
         const_char_p    name
-        const_char_p    array_name
+        const_char_p    avl_name
         const_char_p    comments
     
     ctypedef OBIDMS_column_header_t* OBIDMS_column_header_p
@@ -47,7 +47,7 @@ cdef extern from "obidmscolumn.h" nogil:
                                       index_t nb_lines, 
                                       index_t nb_elements_per_line, 
                                       const_char_p elements_names,
-                                      const_char_p array_name,
+                                      const_char_p avl_name,
                                       const_char_p comments,
                                       bint referring)
                 

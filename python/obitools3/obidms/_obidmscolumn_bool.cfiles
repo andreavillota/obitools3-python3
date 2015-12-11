@@ -14,5 +14,5 @@
 ../../../src/obitypes.c
 ../../../src/private_at_functions.h
 ../../../src/private_at_functions.c
-../../../src/obiarray.h
-../../../src/obiarray.c
+../../../src/obiavl.h
+../../../src/obiavl.c
