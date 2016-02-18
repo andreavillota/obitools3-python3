@@ -39,7 +39,7 @@ struct OBIDMS_column;		// TODO
 
 typedef struct Opened_columns_list {
 	size_t	 		 		nb_opened_columns;
-	struct OBIDMS_column** 	columns;
+	struct OBIDMS_column** 	columns;				// TODO allocate array size here
 } Opened_columns_list_t, *Opened_columns_list_p;
 
 

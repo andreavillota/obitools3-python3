@@ -202,8 +202,8 @@ int create_dms_infos_file(int dms_file_descriptor, const char* dms_name)
 int obi_dms_exists(const char* dms_name)
 {
     struct stat buffer;
-	char *directory_name;
-    int check_dir;
+	char*       directory_name;
+    int 		check_dir;
 
 	// Build and check the directory name
     directory_name = build_directory_name(dms_name);

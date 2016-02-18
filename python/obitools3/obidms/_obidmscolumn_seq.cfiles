@@ -1,5 +1,7 @@
 ../../../src/obidmscolumn_seq.c
 ../../../src/obidmscolumn_seq.h
+../../../src/obiview.h
+../../../src/obiview.c
 ../../../src/obidmscolumn.h
 ../../../src/obidmscolumn.c
 ../../../src/obidmscolumndir.h

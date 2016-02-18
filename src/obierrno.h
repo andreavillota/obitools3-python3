@@ -100,6 +100,8 @@ extern int obi_errno;
                                     		 */
 #define OBI_AVL_ERROR				(20)    /** Error while handling an AVL tree
 											 */
+#define OBIVIEW_ERROR				(21)    /** Error while handling an OBIView
+											 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */
