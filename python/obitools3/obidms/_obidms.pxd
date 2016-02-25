@@ -64,6 +64,15 @@ cdef class OBIView:
     cpdef save_and_close(self)
 
 
+cdef class OBIView_NUC_SEQS(OBIView):
+
+    cdef OBIDMS_column ids
+    cdef OBIDMS_column sequences
+    cdef OBIDMS_column descriptions
+    
+    cpdef delete_column(self, str column_name)
+    
+
 cdef class OBIView_line :
 
     cdef index_t index
@@ -77,5 +86,7 @@ cdef class OBIDMS:
     
     cpdef close(self)
     cpdef OBIView open_view(self, str view_name)
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*)
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*)
+    cpdef dict read_view_infos(self, str view_name)
+    cpdef dict read_views(self)
 
