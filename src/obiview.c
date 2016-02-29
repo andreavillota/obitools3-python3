@@ -111,7 +111,7 @@ size_t get_platform_header_size()
 }
 
 
-size_t get_platform_views_size(nb_of_views)
+size_t get_platform_views_size(int nb_of_views)
 {
 	size_t obiview_size;
 	size_t rounded_obiview_size;
