@@ -30,7 +30,7 @@
                               	  	 	 	 	 	 	 	 */
 #define AVL_GROWTH_FACTOR (2)								/**< The growth factor when an AVL tree is enlarged.
                                 	 	 	 	 	 	 	 */
-#define AVL_MAX_DEPTH (50)									/**< The maximum depth of an AVL tree.
+#define AVL_MAX_DEPTH (1000)								/**< The maximum depth of an AVL tree.
                                 	 	 	 	 	 	 	 */
 #define LEFT_CHILD(node)	(avl->tree)+(node->left_child)  /**< Pointer to the left child of a node in an AVL tree.
 															 */
