@@ -33,6 +33,7 @@ cdef extern from "obiview.h" nogil:
         Column_reference_t  line_selection_reference
         index_t             line_count
         int                 column_count
+        const_char_p        comments
 
     ctypedef Obiview_t* Obiview_p
 
@@ -48,6 +49,7 @@ cdef extern from "obiview.h" nogil:
         Column_reference_t  line_selection
         Column_reference_p  column_references
         const_char_p        view_type
+        const_char_p        comments
 
     ctypedef Obiview_infos_t* Obiview_infos_p
 
@@ -67,13 +69,13 @@ cdef extern from "obiview.h" nogil:
     ctypedef Obiviews_infos_all_t* Obiviews_infos_all_p
 
 
-    Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection)
+    Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments)
 
-    Obiview_p obi_new_view(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection)
+    Obiview_p obi_new_view(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments)
     
-    Obiview_p obi_new_view_cloned_from_name(OBIDMS_p dms, const_char_p view_name, const_char_p view_to_clone_name, index_t* line_selection)
+    Obiview_p obi_new_view_cloned_from_name(OBIDMS_p dms, const_char_p view_name, const_char_p view_to_clone_name, index_t* line_selection, const_char_p comments)
 
-    Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const_char_p view_name, const_char_p view_to_clone_name, index_t* line_selection)
+    Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const_char_p view_name, const_char_p view_to_clone_name, index_t* line_selection, const_char_p comments)
               
     Obiview_p obi_open_view(OBIDMS_p dms, const_char_p view_name)
     

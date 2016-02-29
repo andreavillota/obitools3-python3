@@ -43,6 +43,7 @@ cdef class OBIView:
     
     cdef Obiview_p pointer
     cdef str       name
+    cdef str       comments
     cdef dict      columns
     cdef dict      columns_pp    # TODO this dict might be unnecessary
     cdef OBIDMS    dms
@@ -86,7 +87,7 @@ cdef class OBIDMS:
     
     cpdef close(self)
     cpdef OBIView open_view(self, str view_name)
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*)
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*)
     cpdef dict read_view_infos(self, str view_name)
     cpdef dict read_views(self)
 

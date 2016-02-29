@@ -16,3 +16,7 @@
 ../../../src/private_at_functions.c
 ../../../src/obiavl.h
 ../../../src/obiavl.c
+../../../src/encode.h
+../../../src/encode.c
+../../../src/obidmscolumn_idx.h
+../../../src/obidmscolumn_idx.c

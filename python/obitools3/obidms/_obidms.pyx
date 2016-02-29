@@ -231,7 +231,7 @@ cdef class OBIDMS_column_line :
 
 cdef class OBIView :
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None): 
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments=""): 
         
         cdef Obiview_p view = NULL
         cdef int i
@@ -256,11 +256,11 @@ cdef class OBIView :
         if new :
             if view_to_clone is not None :
                 if type(view_to_clone) == str :
-                    view = obi_new_view_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p)
+                    view = obi_new_view_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p, str2bytes(comments))
                 else :
-                    view = obi_new_view(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p)
+                    view = obi_new_view(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p, str2bytes(comments))
             elif view_to_clone is None :
-                view = obi_new_view(dms.pointer, str2bytes(view_name), NULL, line_selection_p)
+                view = obi_new_view(dms.pointer, str2bytes(view_name), NULL, line_selection_p, str2bytes(comments))
         elif not new :
             if view_name is not None :
                 view = obi_open_view(dms.pointer, str2bytes(view_name))
@@ -300,7 +300,7 @@ cdef class OBIView :
         cdef OBIDMS_column_p column_p
         
         s = self.name
-        s = s + ", " + str(self.pointer.line_count) + " lines" 
+        s = s + ", " + self.comments + ", " + str(self.pointer.line_count) + " lines" 
         for column_name in self.columns :   # TODO make function in OBIDMS_column class
             column = self.columns[column_name]
             column_p = (column.pointer)[0]
@@ -461,7 +461,7 @@ cdef class OBIView :
 
 cdef class OBIView_NUC_SEQS(OBIView):
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None): 
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments=""): 
         
         cdef Obiview_p view = NULL
         cdef int i
@@ -486,11 +486,11 @@ cdef class OBIView_NUC_SEQS(OBIView):
         if new :
             if view_to_clone is not None :
                 if type(view_to_clone) == str :
-                    view = obi_new_view_nuc_seqs_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p)
+                    view = obi_new_view_nuc_seqs_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p, str2bytes(comments))
                 else :
-                    view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p)
+                    view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p, str2bytes(comments))
             elif view_to_clone is None :
-                view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), NULL, line_selection_p)
+                view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), NULL, line_selection_p, str2bytes(comments))
         elif not new :
             if view_name is not None :
                 view = obi_open_view(dms.pointer, str2bytes(view_name))
@@ -502,6 +502,7 @@ cdef class OBIView_NUC_SEQS(OBIView):
 
         self.pointer = view
         self.name = bytes2str(view.name)
+        self.comments = bytes2str(view.comments)
         
         # go through columns to build list and open python object (TODO make separate function?)
         self.columns = {}
@@ -663,7 +664,7 @@ cdef class OBIDMS :
         return view_class(self, view_name)
     
 
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, list line_selection=None, str view_type=None) :
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, list line_selection=None, str view_type=None, str comments="") :
         
         cdef object view_class
         
@@ -673,7 +674,7 @@ cdef class OBIDMS :
         else :
             view_class = OBIView
         
-        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, line_selection=line_selection)
+        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, line_selection=line_selection, comments=comments)
 
 
     cpdef dict read_view_infos(self, str view_name) :
@@ -700,6 +701,7 @@ cdef class OBIDMS :
             view_p = (<Obiview_infos_p> (all_views_p.view_infos)) + i
             view_name = bytes2str(view_p.name)
             views[view_name] = {}
+            views[view_name]["comments"] = bytes2str(view_p.comments)
             views[view_name]["view_type"] = bytes2str(view_p.view_type)
             views[view_name]["column_count"] = <int> view_p.column_count
             views[view_name]["line_count"] = <int> view_p.line_count

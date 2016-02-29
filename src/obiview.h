@@ -26,8 +26,10 @@
 #include "obierrno.h"
 
 
-#define OBIVIEW_NAME_MAX_LENGTH (10239)   /**< The maximum length of an OBIDMS view name.
-                                	 	   */
+#define OBIVIEW_NAME_MAX_LENGTH (1000)   /**< The maximum length of an OBIDMS view name.
+                                	 	  */
+#define OBIVIEW_COMMENTS_MAX_LENGTH (10000)
+
 #define OBIVIEW_FILE_NAME "obiviews"
 
 #define VIEW_TYPE_MAX_NAME (1024)
@@ -84,6 +86,8 @@ typedef struct Obiview {
 
 	char				view_type[VIEW_TYPE_MAX_NAME+1];
 
+	char 				comments[OBIVIEW_COMMENTS_MAX_LENGTH+1];
+
 } Obiview_t, *Obiview_p;
 
 
@@ -111,6 +115,8 @@ typedef struct Obiview_infos {
 
 	char				view_type[VIEW_TYPE_MAX_NAME+1];
 
+	char 				comments[OBIVIEW_COMMENTS_MAX_LENGTH+1];
+
 } Obiview_infos_t, *Obiview_infos_p;
 
 
@@ -135,13 +141,13 @@ typedef struct Obiviews_infos_all {
 } Obiviews_infos_all_t, *Obiviews_infos_all_p;
 
 
-Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p view_to_clone, index_t* line_selection);
+Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p view_to_clone, index_t* line_selection, const char* comments);
 
-Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_clone, index_t* line_selection);
+Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_clone, index_t* line_selection, const char* comments);
 
-Obiview_p obi_new_view_cloned_from_name(OBIDMS_p dms, const char* view_name, const char* view_to_clone_name, index_t* line_selection);
+Obiview_p obi_new_view_cloned_from_name(OBIDMS_p dms, const char* view_name, const char* view_to_clone_name, index_t* line_selection, const char* comments);
 
-Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_name, const char* view_to_clone_name, index_t* line_selection);
+Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_name, const char* view_to_clone_name, index_t* line_selection, const char* comments);
 
 Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
 
