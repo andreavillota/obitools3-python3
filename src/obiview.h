@@ -153,6 +153,8 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
 
 Obiviews_infos_all_p obi_read_views(OBIDMS_p dms);
 
+int obi_unmap_read_views(Obiviews_infos_all_p views);
+
 int obi_view_add_column(Obiview_p view,
 						const char* column_name,
 						obiversion_t version_number,

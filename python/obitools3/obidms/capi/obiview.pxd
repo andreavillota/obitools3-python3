@@ -81,6 +81,8 @@ cdef extern from "obiview.h" nogil:
     
     Obiviews_infos_all_p obi_read_views(OBIDMS_p dms)
 
+    int obi_unmap_read_views(Obiviews_infos_all_p views)
+
     int obi_view_add_column(Obiview_p view,
                             const_char_p column_name,
                             obiversion_t version_number,
