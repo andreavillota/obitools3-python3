@@ -20,3 +20,5 @@
 ../../../src/encode.c
 ../../../src/obidmscolumn_idx.h
 ../../../src/obidmscolumn_idx.c
+../../../src/obidms_taxonomy.c
+../../../src/obidms_taxonomy.h

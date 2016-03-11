@@ -4,7 +4,7 @@ from .capi.obidms       cimport OBIDMS_p
 from .capi.obidmscolumn cimport OBIDMS_column_p
 from .capi.obiview      cimport Obiview_p
 from .capi.obitypes     cimport obiversion_t, OBIType_t, index_t
-
+from ._obitaxo          cimport OBI_Taxonomy
 
 cdef class OBIDMS_column:
 
@@ -86,6 +86,7 @@ cdef class OBIDMS:
     cdef str dms_name
     
     cpdef close(self)
+    cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
     cpdef OBIView open_view(self, str view_name)
     cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*)
     cpdef dict read_view_infos(self, str view_name)

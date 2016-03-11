@@ -29,6 +29,8 @@
                                 	 	 	 */
 #define AVL_TREES_DIR_NAME "AVL_trees"    	/**< The name of the AVL trees directory.
                                 	 	 	 */
+#define TAXONOMY_DIR_NAME "TAXONOMY"    	/**< The name of the taxonomy directory.
+                                	 	 	 */
 #define MAX_NB_OPENED_COLUMNS (100) 		/**< The maximum number of columns open at the same time.
                                 	 	 	 */
 #define MAX_NB_OPENED_AVL_TREES (100)  		/**< The maximum number of AVL trees open at the same time.

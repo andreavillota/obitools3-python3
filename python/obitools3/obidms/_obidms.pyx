@@ -26,6 +26,8 @@ from ._obidms cimport OBIDMS, \
                       OBIView, \
                       OBIView_line
 
+from ._obitaxo cimport OBI_Taxonomy
+
 from ._obiseq cimport OBI_Nuc_Seq, OBI_Nuc_Seq_Stored
 
 from ._obidmscolumn_int cimport OBIDMS_column_int, \
@@ -243,7 +245,8 @@ cdef class OBIView :
         cdef OBIDMS_column_p* column_pp
         cdef OBIDMS_column_header_p header
         cdef index_t* line_selection_p
-                
+        cdef object col_capsule
+        
         self.dms = dms
         
         if line_selection is not None :
@@ -649,6 +652,10 @@ cdef class OBIDMS :
         if (obi_close_dms(self.pointer)) < 0 :
             raise Exception("Problem closing an OBIDMS")
 
+    
+    cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name) :
+        return OBI_Taxonomy(self, taxo_name)
+    
 
     cpdef OBIView open_view(self, str view_name) :
         

@@ -102,6 +102,8 @@ extern int obi_errno;
 											 */
 #define OBIVIEW_ERROR				(21)    /** Error while handling an OBIView
 											 */
+#define OBI_TAXONOMY_ERROR			(22)    /** Error while handling binary taxonomy files
+ 	 	 	 	 	 	 	 	 	 	 	 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */
