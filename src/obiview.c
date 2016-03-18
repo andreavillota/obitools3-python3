@@ -227,6 +227,7 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
 	if (view== NULL)
 		return NULL;
 
+	fprintf(stderr, "\nmmmm\n");
 	strcpy(view->view_type, VIEW_TYPE_NUC_SEQS);
 
 	if (view_to_clone == NULL)
