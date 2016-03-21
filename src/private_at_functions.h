@@ -16,6 +16,7 @@
 
 #include <sys/stat.h>
 
+#include "obidms.h"
 
 #define MAX_PATH_LEN 4096	/**< Maximum length for the character string defining a
  	 	 	 	 	 	 	 	 file or directory path */
@@ -37,7 +38,7 @@
  * @since June 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* get_full_path(int directory_file_descriptor, const char* path_name);
+char* get_full_path(OBIDMS_p dms, const char* path_name);
 
 
 /**
@@ -52,7 +53,7 @@ char* get_full_path(int directory_file_descriptor, const char* path_name);
  * @since June 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-DIR* private_opendirat(int directory_file_descriptor, const char* path_name);
+DIR* opendir_in_dms(OBIDMS_p dms, const char* path_name);
 
 
 #endif /* PRIVATEOPENAT_H_ */
