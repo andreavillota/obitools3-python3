@@ -27,7 +27,7 @@
 
 #include "bloom.h"
 
-#define NODE_COUNT_PER_AVL (2000000)
+#define NODE_COUNT_PER_AVL (10000000)
 
 #define BLOOM_FILTER_ERROR_RATE (0.001)
 
