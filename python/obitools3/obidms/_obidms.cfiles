@@ -26,3 +26,5 @@
 ../../../src/bloom.h
 ../../../src/MurmurHash2.c
 ../../../src/murmurhash2.h
+../../../src/crc64.c
+../../../src/crc64.h
