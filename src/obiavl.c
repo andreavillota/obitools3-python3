@@ -1528,6 +1528,18 @@ int obi_close_avl(OBIDMS_avl_p avl)
 }
 
 
+byte_t* obi_avl_group_get(OBIDMS_avl_group_p avl_group, index_t idx)
+{
+	int32_t avl_idx;
+	index_t idx_in_avl;
+
+	avl_idx = (int32_t) (idx >> 32);
+	idx_in_avl = idx & 0x00000000FFFFFFFF;
+
+	return obi_avl_get((avl_group->sub_avls)[avl_idx], idx_in_avl);
+}
+
+
 byte_t* obi_avl_get(OBIDMS_avl_p avl, index_t idx)
 {
 	return (((avl->data)->data)+idx);
@@ -1540,45 +1552,57 @@ int maybe_in_avl(OBIDMS_avl_p avl, byte_t* value)
 }
 
 
-index_t insert_in_avl_group(OBIDMS_avl_group_p avl_group, byte_t* value)	// TODO won't be index_t
+int64_t insert_in_avl_group(OBIDMS_avl_group_p avl_group, byte_t* value)	// TODO won't be index_t
 {
-	index_t index_if_already_in;
-	int i;
+	int32_t index_in_avl;
+	int64_t index_with_avl;
+	int     i;
 
 	if (maybe_in_avl((avl_group->sub_avls)[avl_group->current_avl_idx], value))
 	{
-		//fprintf(stderr, "\nyah maybe");
-		index_if_already_in = obi_avl_find((avl_group->sub_avls)[avl_group->current_avl_idx], value);
-		if (index_if_already_in >= 0)
-			return index_if_already_in;
+		index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[avl_group->current_avl_idx], value);
+		if (index_in_avl >= 0)
+		{
+			index_with_avl = avl_group->current_avl_idx;
+			index_with_avl = index_with_avl << 32;
+			index_with_avl = index_with_avl + index_in_avl;
+			return index_with_avl;
+		}
 	}
-//	else
-//		fprintf(stderr, "\nnah");
 	for (i=0; i < (avl_group->current_avl_idx); i++)
 	{
 		if (maybe_in_avl((avl_group->sub_avls)[i], value))
 		{
-			//fprintf(stderr, "\nyah maybe");
 			if (remap_an_avl((avl_group->sub_avls)[i]) < 0)
 				return -1;
-			index_if_already_in = obi_avl_find((avl_group->sub_avls)[i], value);
+			index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[i], value);
 			if (unmap_an_avl((avl_group->sub_avls)[i]) < 0)
 				return -1;
-			if (index_if_already_in >= 0)
-				return index_if_already_in;
+			if (index_in_avl >= 0)
+			{
+				index_with_avl = i;
+				index_with_avl = index_with_avl << 32;
+				index_with_avl = index_with_avl + index_in_avl;
+				return index_with_avl;
+			}
 		}
-//		else
-//			fprintf(stderr, "\nnah");
 	}
 
-	// not found in any avl: add in current
-	// first, check if make new one
+	// Not found in any AVL: add in current
+	// First, check if make new AVL
 	if ((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->nb_items == NODE_COUNT_PER_AVL)		// TODO add condition with data size
 		obi_add_new_avl_in_group(avl_group);
 
+	// Add in the current AVL
 	bloom_add(&((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->bloom_filter), value, BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)));
 
-	return obi_avl_add((avl_group->sub_avls)[avl_group->current_avl_idx], value);
+	// Build the index containing the AVL index
+	index_in_avl = (int32_t) obi_avl_add((avl_group->sub_avls)[avl_group->current_avl_idx], value);
+	index_with_avl = avl_group->current_avl_idx;
+	index_with_avl = index_with_avl << 32;
+	index_with_avl = index_with_avl + index_in_avl;
+
+	return index_with_avl;
 }
 
 

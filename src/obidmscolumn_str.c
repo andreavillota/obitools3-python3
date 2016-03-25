@@ -129,7 +129,8 @@ const char* obi_column_get_obistr_with_elt_idx(OBIDMS_column_p column, index_t l
 	if (idx == OBIIdx_NA)
 		return OBIStr_NA;
 
-	//value_b = obi_avl_get(column->avl, idx);
+	value_b = obi_avl_group_get(column->avl, idx);
+
 	return obi_obibytes_to_str(value_b);
 }
 

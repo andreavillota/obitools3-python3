@@ -135,7 +135,8 @@ const char* obi_column_get_obiseq_with_elt_idx(OBIDMS_column_p column, index_t l
 	if (idx == OBIIdx_NA)
 		return OBISeq_NA;
 
-	//value_b = obi_avl_get((column->avl)[crc(value)], idx);
+	value_b = obi_avl_group_get(column->avl, idx);
+
 	return obi_obibytes_to_seq(value_b);
 }
 
