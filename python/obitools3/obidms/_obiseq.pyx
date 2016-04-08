@@ -26,7 +26,7 @@ cdef class OBI_Seq(dict) :
         self[bytes2str(DESCRIPTION_COLUMN)] = description
         
     cpdef get_description(self) :
-        return self.description
+        return self.description     # TODO no
         
     cpdef get_sequence(self) :
         return self.sequence
@@ -48,28 +48,25 @@ cdef class OBI_Nuc_Seq(OBI_Seq) :
 cdef class OBI_Nuc_Seq_Stored(OBIView_line) :
 
     cpdef set_id(self, str id) :
-        self.id = id
         self[bytes2str(ID_COLUMN)] = id
         
     cpdef get_id(self) :
-        return self.id
+        return self[bytes2str(ID_COLUMN)]
             
     cpdef set_description(self, str description) :
-        self.description = description
         self[bytes2str(DESCRIPTION_COLUMN)] = description
 
     cpdef get_description(self) :
-        return self.description
+        return self[bytes2str(DESCRIPTION_COLUMN)]
 
     cpdef set_sequence(self, str sequence) :
-        self.sequence = sequence
         self[bytes2str(NUC_SEQUENCE_COLUMN)] = sequence
 
     cpdef get_sequence(self) :
-        return self.sequence
+        return self[bytes2str(NUC_SEQUENCE_COLUMN)]
     
     def __str__(self) :
-        return self.sequence    # or not
+        return self[bytes2str(NUC_SEQUENCE_COLUMN)]    # or not
     
 #    cpdef str reverse_complement(self) :    TODO in C ?
 #        pass

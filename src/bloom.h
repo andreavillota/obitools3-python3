@@ -9,6 +9,10 @@
 #define _BLOOM_H
 
 
+// TODO
+#define BLOOM_FILTER_ERROR_RATE (0.001)
+
+
 /** ***************************************************************************
  * On Linux, the code attempts to compute a bucket size based on CPU cache
  * size info, if available. If that fails for any reason, this fallback size
@@ -60,9 +64,16 @@ struct bloom
   unsigned bucket_bits_fast_mod_operand;
 
   double bpe;
-  unsigned char * bf;
   int ready;
+
+  unsigned char bf[];
 };
+
+typedef struct bloom bloom_t;
+
+
+// TODO
+int bloom_filter_size(int entries, double error);
 
 
 /** ***************************************************************************
@@ -91,7 +102,7 @@ struct bloom
  *     1 - on failure
  *
  */
-int bloom_init(struct bloom * bloom, int entries, double error);
+int bloom_init(struct bloom * bloom, int entries); //, double error);
 
 
 /** ***************************************************************************

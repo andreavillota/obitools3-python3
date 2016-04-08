@@ -20,7 +20,7 @@
 
 #include "obidmscolumndir.h"
 #include "obidms.h"
-#include "private_at_functions.h"
+#include "utils.h"
 #include "obierrno.h"
 #include "obidebug.h"
 

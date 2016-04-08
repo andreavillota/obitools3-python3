@@ -12,8 +12,8 @@
 ../../../src/obilittlebigman.c
 ../../../src/obitypes.h
 ../../../src/obitypes.c
-../../../src/private_at_functions.h
-../../../src/private_at_functions.c
+../../../src/utils.c
+../../../src/utils.h
 ../../../src/obiavl.h
 ../../../src/obiavl.c
 ../../../src/encode.h

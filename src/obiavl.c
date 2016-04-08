@@ -25,8 +25,8 @@
 #include "obierrno.h"
 #include "obitypes.h"
 #include "obidebug.h"
-#include "private_at_functions.h"
 #include "encode.h"
+#include "utils.h"
 
 
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
@@ -38,6 +38,41 @@
  * D E C L A R A T I O N   O F   T H E   P R I V A T E   F U N C T I O N S
  *
  **************************************************************************/
+
+
+/**
+ * @brief Internal function building the complete AVL name for an AVL with an associated index (for AVL groups).
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param avl_name The base name of the AVL tree.
+ * @param avl_idx The index associated with that AVL.
+ *
+ * @returns A pointer to the complete name of the AVL.
+ * @retval NULL if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+static char* build_avl_name_with_idx(const char* avl_name, int avl_idx);
+
+
+/**
+ * @brief Internal function building the full path of an AVL directory containing an AVL or an AVL group.
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param dms A pointer to the OBIDMS to which the AVL tree belongs.
+ * @param avl_name The name of the AVL tree or the base name of the AVL tree group.
+ *
+ * @returns A pointer to the full path of the AVL directory.
+ * @retval NULL if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* get_full_path_of_avl_dir(OBIDMS_p dms, const char* avl_name);
+
 
 /**
  * @brief Internal function building the file name for an AVL tree file.
@@ -118,17 +153,31 @@ size_t get_initial_avl_data_size();
 
 
 /**
- * @brief Internal function closing an AVL data structure where the data referred to by an AVL tree is stored.
+ * @brief Internal function truncating an AVL tree file to the minimum size that is a multiple of the page size.
  *
- * @param avl_data A pointer to the data structure referred to by an AVL tree.
+ * @param avl A pointer to the AVL tree structure.
  *
  * @retval 0 if the operation was successfully completed.
  * @retval -1 if an error occurred.
  *
- * @since December 2015
+ * @since April 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int close_avl_data(OBIDMS_avl_data_p avl_data);
+int truncate_avl_to_size_used(OBIDMS_avl_p avl);
+
+
+/**
+ * @brief Internal function truncating an AVL tree data file to the minimum size that is a multiple of the page size.
+ *
+ * @param avl A pointer to the the data structure referred to by an AVL tree.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int truncate_avl_data_to_size_used(OBIDMS_avl_data_p avl_data);
 
 
 /**
@@ -156,22 +205,80 @@ int grow_avl(OBIDMS_avl_p avl);
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int grow_avl_data(OBIDMS_avl_p avl);
+int grow_avl_data(OBIDMS_avl_data_p avl_data);
 
 
 /**
- * @brief Internal function storing a value (byte array) in the data array referred to by an AVL tree.
+ * @brief Internal function closing an AVL data structure where the data referred to by an AVL tree is stored.
  *
- * @param avl A pointer to the AVL tree structure.
- * @param value A pointer to the value (byte array).
+ * @param avl_data A pointer to the data structure referred to by an AVL tree.
  *
- * @returns The index of the stored value.
+ * @retval 0 if the operation was successfully completed.
  * @retval -1 if an error occurred.
  *
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, byte_t* value);
+int close_avl_data(OBIDMS_avl_data_p avl_data);
+
+
+/**
+ * @brief Internal function unmapping the tree and data parts of an AVL tree structure.
+ *
+ * @param avl A pointer to the AVL tree structure.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int unmap_an_avl(OBIDMS_avl_p avl);
+
+
+/**
+ * @brief Internal function (re)mapping the tree and data parts of an AVL tree structure.
+ *
+ * @param avl A pointer to the AVL tree structure.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int remap_an_avl(OBIDMS_avl_p avl);
+
+
+/**
+ * @brief Internal function (re)mapping the tree and data parts of an AVL tree structure.
+ *
+ * @param avl A pointer to the AVL tree group structure.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int add_new_avl_in_group(OBIDMS_avl_group_p avl_group);
+
+
+/**
+ * @brief Internal function testing if a value might already be stored in an AVL tree.
+ *
+ * The function checks a bloom filter. No false negatives, possible false positives.
+ *
+ * @param avl A pointer to the AVL tree structure.
+ * @param value A pointer to the byte array structure.
+ *
+ * @retval 0 if the value is definitely not already stored in the AVL tree.
+ * @retval 1 if the value might already be stored in the AVL tree.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int maybe_in_avl(OBIDMS_avl_p avl, Obi_byte_array_p value);
 
 
 /**
@@ -180,8 +287,8 @@ index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, byte_t* value);
  * The encoding is compared first, then the length of the
  * values, then the values themselves.
  *
- * @param value_1 A pointer to the first byte array.
- * @param value_2 A pointer to the second byte array.
+ * @param value_1 A pointer to the first byte array structure.
+ * @param value_2 A pointer to the second byte array structure.
  *
  * @returns A value < 0 if value_1 < value_2,
  * 			a value > 0 if value_1 > value_2,
@@ -190,20 +297,35 @@ index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, byte_t* value);
  * @since October 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int byte_array_compare(byte_t* value_1, byte_t* value_2);
+int byte_array_compare(Obi_byte_array_p value_1, Obi_byte_array_p value_2);
 
 
 /**
  * @brief Internal function calculating the size in bytes of a byte array.
  *
- * @param value A pointer to the byte array.
+ * @param value A pointer to the byte array structure.
  *
  * @returns The size of the byte array in bytes.
  *
  * @since October 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t byte_array_sizeof(byte_t* value);
+int32_t byte_array_sizeof(Obi_byte_array_p value);
+
+
+/**
+ * @brief Internal function storing a value (byte array) in the data array referred to by an AVL tree.
+ *
+ * @param avl A pointer to the AVL tree structure.
+ * @param value A pointer to the value (byte array structure).
+ *
+ * @returns The index of the stored value.
+ * @retval -1 if an error occurred.
+ *
+ * @since December 2015
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, Obi_byte_array_p value);
 
 
 /**
@@ -352,24 +474,78 @@ void avl_print(OBIDMS_avl_p avl);
  *
  ************************************************************************/
 
+static char* build_avl_name_with_idx(const char* avl_name, int avl_idx)
+{
+	char* avl_name_with_idx;
+	int   avl_idx_length;
+
+	if (avl_idx < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError building an AVL tree name with index: index < 0");
+		return NULL;
+	}
+
+	avl_idx_length = avl_idx == 0 ? 1 : (int)(log10(avl_idx)+1);
+	avl_name_with_idx = malloc((strlen(avl_name) + avl_idx_length + 2)*sizeof(char));
+	if (avl_name_with_idx == NULL)
+	{
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating memory for an AVL name");
+		return NULL;
+	}
+	if (sprintf(avl_name_with_idx, "%s_%u", avl_name, avl_idx) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError building an AVL tree name with index");
+		return NULL;
+	}
+
+	return avl_name_with_idx;
+}
+
+
+char* get_full_path_of_avl_dir(OBIDMS_p dms, const char* avl_name)
+{
+	char* avl_dir_name;
+
+	avl_dir_name = get_full_path(dms, AVL_TREES_DIR_NAME);
+	if (avl_dir_name == NULL)
+	{
+		obidebug(1, "\nError getting path for the DMS AVL directory");
+		return NULL;
+	}
+	strcat(avl_dir_name, "/");
+	strcat(avl_dir_name, avl_name);
+
+	return avl_dir_name;
+}
+
+
 static char* build_avl_file_name(const char* avl_name)
 {
 	char* file_name;
 
+	// Test if the AVL name is not too long
+	if (strlen(avl_name) >= AVL_MAX_NAME)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError due to AVL tree name too long");
+		return NULL;
+	}
+
 	// Build the file name
 	file_name = (char*) malloc((strlen(avl_name) + 5)*sizeof(char));
+	if (file_name == NULL)
+	{
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating memory for an AVL file name");
+		return NULL;
+	}
 	if (sprintf(file_name,"%s.oda", avl_name) < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError building an AVL tree file name");
-		return NULL;
-	}
-
-	// Test if the avl name is not too long
-	if (strlen(file_name) >= AVL_MAX_NAME)
-	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError due to AVL tree name too long");
 		free(file_name);
 		return NULL;
 	}
@@ -384,6 +560,12 @@ static char* build_avl_data_file_name(const char* avl_name)
 
 	// Build the file name
 	file_name = (char*) malloc((strlen(avl_name) + 5)*sizeof(char));
+	if (file_name == NULL)
+	{
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating memory for an AVL data file name");
+		return NULL;
+	}
 	if (sprintf(file_name,"%s.odd", avl_name) < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
@@ -401,7 +583,7 @@ size_t get_avl_header_size()
 	size_t rounded_header_size;
 	double multiple;
 
-	header_size = sizeof(OBIDMS_avl_header_t);
+	header_size = sizeof(OBIDMS_avl_header_t) + bloom_filter_size(MAX_NODE_COUNT_PER_AVL, BLOOM_FILTER_ERROR_RATE);
 
 	multiple = 	ceil((double) header_size / (double) getpagesize());
 
@@ -451,27 +633,120 @@ size_t get_initial_avl_data_size()
 }
 
 
-int close_avl_data(OBIDMS_avl_data_p avl_data)
+int truncate_avl_to_size_used(OBIDMS_avl_p avl)	// TODO is it necessary to unmap/remap?
 {
-	int ret_val = 0;
+	size_t  			file_size;
+	size_t  			new_data_size;
+	double  			multiple;
+	int 				file_descriptor;
 
+	// Compute the new size: used size rounded to the nearest greater multiple of page size greater than 0
+	multiple = ceil((double) (ONE_IF_ZERO((avl->header)->nb_items * sizeof(AVL_node_t))) / (double) getpagesize());
+	new_data_size = ((int) multiple) * getpagesize();
+
+	// Check that it is actually greater than the current size of the file, otherwise no need to truncate
+	if ((avl->header)->avl_size == new_data_size)
+		return 0;
+
+	// Get the file descriptor
+	file_descriptor = avl->avl_fd;
+
+	// Unmap the tree before truncating the file
+	if (munmap(avl->tree, (avl->header)->avl_size) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError munmapping the tree of an AVL before truncating");
+		return -1;
+	}
+
+	// Truncate the file
+	file_size = (avl->header)->header_size + new_data_size;
+	if (ftruncate(file_descriptor, file_size) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError truncating an AVL file");
+		return -1;
+	}
+
+	// Remap the data
+	avl->tree = mmap(NULL,
+			         new_data_size,
+					 PROT_READ | PROT_WRITE,
+					 MAP_SHARED,
+					 file_descriptor,
+					 (avl->header)->header_size
+					);
+
+	if (avl->tree == MAP_FAILED)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError re-mmapping the tree of an AVL after truncating");
+		return -1;
+	}
+
+	// Set new data size and new max node count
+	(avl->header)->avl_size     = new_data_size;
+	(avl->header)->nb_items_max = floor(new_data_size / sizeof(AVL_node_t));
+
+	return 0;
+}
+
+
+int truncate_avl_data_to_size_used(OBIDMS_avl_data_p avl_data)	// TODO is it necessary to unmap/remap?
+{
+	size_t  			file_size;
+	index_t  			new_data_size;
+	double  			multiple;
+	int 				file_descriptor;
+
+	// Compute the new size: used size rounded to the nearest greater multiple of page size greater than 0
+	multiple = ceil((double) (ONE_IF_ZERO((avl_data->header)->data_size_used)) / (double) getpagesize());
+	new_data_size = ((int) multiple) * getpagesize();
+
+	// Check that it is actually greater than the current size of the file, otherwise no need to truncate
+	if ((avl_data->header)->data_size_max == new_data_size)
+		return 0;
+
+	// Get the file descriptor
+	file_descriptor = avl_data->data_fd;
+
+	// Unmap the data before truncating the file
 	if (munmap(avl_data->data, (avl_data->header)->data_size_max) < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError munmapping the data of an AVL tree data file");
-		ret_val = -1;
+		obidebug(1, "\nError munmapping the data of an AVL before truncating");
+		return -1;
 	}
 
-	if (munmap(avl_data->header, (avl_data->header)->header_size) < 0)
+	// Truncate the file
+	file_size = (avl_data->header)->header_size + new_data_size;
+	if (ftruncate(file_descriptor, file_size) < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError munmapping the header of an AVL tree data file");
-		ret_val = -1;
+		obidebug(1, "\nError truncating an AVL data file");
+		return -1;
 	}
 
-	free(avl_data);
+	// Remap the data
+	avl_data->data = mmap(NULL,
+					      new_data_size,
+						  PROT_READ | PROT_WRITE,
+						  MAP_SHARED,
+						  file_descriptor,
+						  (avl_data->header)->header_size
+					     );
 
-	return ret_val;
+	if (avl_data->data == MAP_FAILED)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError re-mmapping the data of an AVL after truncating");
+		return -1;
+	}
+
+	// Set new data size
+	(avl_data->header)->data_size_max = new_data_size;
+
+	return 0;
 }
 
 
@@ -532,13 +807,11 @@ int grow_avl(OBIDMS_avl_p avl)		// TODO Lock when needed
 	// Set the new avl size
 	(avl->header)->avl_size = new_data_size;
 
-	//close(avl_file_descriptor);
-
 	return 0;
 }
 
 
-int grow_avl_data(OBIDMS_avl_p avl)		// TODO Lock when needed
+int grow_avl_data(OBIDMS_avl_data_p avl_data)		// TODO Lock when needed
 {
 	size_t 	file_size;
 	index_t old_data_size;
@@ -546,12 +819,12 @@ int grow_avl_data(OBIDMS_avl_p avl)		// TODO Lock when needed
 	size_t 	header_size;
 	int 	avl_data_file_descriptor;
 
-	avl_data_file_descriptor = avl->data_fd;
+	avl_data_file_descriptor = avl_data->data_fd;
 
 	// Calculate the new file size
-	old_data_size = ((avl->data)->header)->data_size_max;
+	old_data_size = (avl_data->header)->data_size_max;
 	new_data_size = old_data_size * AVL_GROWTH_FACTOR;
-	header_size = ((avl->data)->header)->header_size;
+	header_size = (avl_data->header)->header_size;
 	file_size = header_size + new_data_size;
 
 	// Enlarge the file
@@ -565,7 +838,7 @@ int grow_avl_data(OBIDMS_avl_p avl)		// TODO Lock when needed
 
 	// Unmap and re-map the data
 
-	if (munmap((avl->data)->data, old_data_size) < 0)
+	if (munmap(avl_data->data, old_data_size) < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError munmapping the data of an AVL tree data file before enlarging");
@@ -573,15 +846,15 @@ int grow_avl_data(OBIDMS_avl_p avl)		// TODO Lock when needed
 		return -1;
 	}
 
-	(avl->data)->data = mmap(NULL,
-							   new_data_size,
-							   PROT_READ | PROT_WRITE,
-							   MAP_SHARED,
-							   avl_data_file_descriptor,
-							   header_size
-							  );
+	avl_data->data = mmap(NULL,
+						  new_data_size,
+						  PROT_READ | PROT_WRITE,
+						  MAP_SHARED,
+						  avl_data_file_descriptor,
+						  header_size
+						 );
 
-	if ((avl->data)->data == MAP_FAILED)
+	if (avl_data->data == MAP_FAILED)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError re-mmapping the data of an AVL tree data file after enlarging the file");
@@ -590,31 +863,175 @@ int grow_avl_data(OBIDMS_avl_p avl)		// TODO Lock when needed
 	}
 
 	// Set new data size
-	((avl->data)->header)->data_size_max = new_data_size;
-
-	//fprintf(stderr, "\nGrowing AVL, new data size = %lld, count = %ld\n", new_data_size, (avl->header)->nb_items);
+	(avl_data->header)->data_size_max = new_data_size;
 
 	// Initialize new data to 0
-	memset(((avl->data)->data)+old_data_size, 0, new_data_size - old_data_size);
-
-	//close(avl_data_file_descriptor);
+	memset((avl_data->data)+old_data_size, 0, new_data_size - old_data_size);
 
 	return 0;
 }
 
 
-index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, byte_t* value)
+int close_avl_data(OBIDMS_avl_data_p avl_data)
+{
+	int ret_val = 0;
+
+	ret_val = truncate_avl_data_to_size_used(avl_data);
+
+	if (munmap(avl_data->data, (avl_data->header)->data_size_max) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError munmapping the data of an AVL tree data file");
+		ret_val = -1;
+	}
+
+	if (munmap(avl_data->header, (avl_data->header)->header_size) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError munmapping the header of an AVL tree data file");
+		ret_val = -1;
+	}
+
+	close(avl_data->data_fd);
+
+	free(avl_data);
+
+	return ret_val;
+}
+
+
+int unmap_an_avl(OBIDMS_avl_p avl)
+{
+	if (munmap((avl->data)->data, ((avl->data)->header)->data_size_max) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError unmapping the data of an AVL tree");
+		return -1;
+	}
+	if (munmap(avl->tree, (((avl->header)->nb_items_max) * sizeof(AVL_node_t))) < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError unmapping the tree of an AVL tree");
+		return -1;
+	}
+	return 0;
+}
+
+
+int remap_an_avl(OBIDMS_avl_p avl)
+{
+	(avl->data)->data = mmap(NULL,
+							 ((avl->data)->header)->data_size_max,
+							 PROT_READ,
+							 MAP_SHARED,
+							 (avl->data)->data_fd,
+							 ((avl->data)->header)->header_size);
+	if ((avl->data)->data == NULL)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError mapping the data of an AVL tree");
+		return -1;
+	}
+
+	avl->tree = mmap(NULL,
+					 ((avl->header)->nb_items_max) * sizeof(AVL_node_t),
+					 PROT_READ,
+					 MAP_SHARED,
+					 avl->avl_fd,
+					 (avl->header)->header_size);
+	if (avl->tree == NULL)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError mapping the tree of an AVL tree");
+		return -1;
+	}
+
+	return 0;
+}
+
+
+int add_new_avl_in_group(OBIDMS_avl_group_p avl_group)
+{
+	// Check that maximum number of AVLs in a group was not reached
+	if (avl_group->current_avl_idx == (MAX_NB_OF_AVLS_IN_GROUP-1))
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError: Trying to add new AVL in AVL group but maximum number of AVLs in a group reached");
+		return -1;
+	}
+
+	// Unmap the previous AVL
+	if (unmap_an_avl((avl_group->sub_avls)[avl_group->current_avl_idx]) < 0)
+		return -1;
+
+	// Increment current AVL index
+	(avl_group->current_avl_idx)++;
+
+	// Create the new AVL
+	(avl_group->sub_avls)[avl_group->current_avl_idx] = obi_create_avl(avl_group->dms, avl_group->avl_name, avl_group->current_avl_idx);
+	if ((avl_group->sub_avls)[avl_group->current_avl_idx] == NULL)
+	{
+		obidebug(1, "\nError creating a new AVL tree in a group");
+		return -1;
+	}
+
+	return 0;
+}
+
+
+int maybe_in_avl(OBIDMS_avl_p avl, Obi_byte_array_p value)
+{
+	return (bloom_check(&((avl->header)->bloom_filter), value, byte_array_sizeof(value)));
+}
+
+
+int byte_array_compare(Obi_byte_array_p value_1, Obi_byte_array_p value_2)
+{
+	int 	comp;
+	int32_t b;
+
+	if (value_1->element_size != value_2->element_size)
+		return (value_1->element_size - value_2->element_size);
+
+	if (value_1->length_encoded_value != value_2->length_encoded_value)
+		return (value_1->length_encoded_value - value_2->length_encoded_value);
+
+	if (value_1->element_size != ELEMENT_SIZE_STR) // because if so, length_decoded_value == length_encoded_value
+	{
+		if (value_1->length_decoded_value != value_2->length_decoded_value)
+			return (value_1->length_decoded_value - value_2->length_decoded_value);
+	}
+
+	b = 0;
+	comp = 0;
+	while (!comp && (b < value_1->length_encoded_value))
+	{
+		//fprintf(stderr, "\ncomparing %c and %c", *((value_1->value)+b), *((value_2->value)+b));
+		comp = *((value_1->value)+b) - *((value_2->value)+b);
+		b++;
+	}
+	return comp;
+}
+
+
+int32_t byte_array_sizeof(Obi_byte_array_p value)
+{
+	return (sizeof(Obi_byte_array_t) + (value->length_encoded_value));
+}
+
+
+index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, Obi_byte_array_p value)
 {
 	index_t value_idx;
-	size_t value_size;
+	int32_t value_size;
 
 	value_idx = ((avl->data)->header)->data_size_used;
 
 	// Grow the data if needed
 	value_size = byte_array_sizeof(value);
-	while (((avl->data)->header)->data_size_max < (value_idx + (int64_t) value_size))
+	while (((avl->data)->header)->data_size_max < (value_idx + value_size))
 	{
-		if (grow_avl_data(avl) < 0)
+		if (grow_avl_data(avl->data) < 0)
 			return -1;
 	}
 
@@ -631,67 +1048,17 @@ index_t avl_add_value_in_data_array(OBIDMS_avl_p avl, byte_t* value)
 }
 
 
-int byte_array_compare(byte_t* value_1, byte_t* value_2)
-{
-	int 	comp;
-	uint8_t size_1;
-	uint8_t size_2;
-	int32_t len_1;
-	int32_t len_2;
-	int32_t ini_len_1;
-	int32_t ini_len_2;
-	int32_t b;
-
-	size_1 = (uint8_t) *(value_1);
-	size_2 = (uint8_t) *(value_2);
-
-	if (size_1 != size_2)
-		return (size_1 - size_2);
-
-	len_1 = *((int32_t*)(value_1+1));
-	len_2 = *((int32_t*)(value_2+1));
-
-	if (len_1 != len_2)
-		return (len_1 - len_2);
-
-	if (size_1 != 8)
-	{
-		ini_len_1 = *((int32_t*)(value_1+5));
-		ini_len_2 = *((int32_t*)(value_2+5));
-
-		if (ini_len_1 != ini_len_2)
-			return (ini_len_1 - ini_len_2);
-	}
-
-	b = BYTE_ARRAY_HEADER_SIZE;
-	comp = 0;
-	while (!comp && (b < len_1+BYTE_ARRAY_HEADER_SIZE))
-	{
-		comp = *(value_1+b) - *(value_2+b);
-		b++;
-	}
-	return comp;
-}
-
-
-size_t byte_array_sizeof(byte_t* value)
-{
-	return (BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)));
-}
-
-
-// Initialize a new node
 AVL_node_p avl_create_node(OBIDMS_avl_p avl, index_t node_idx)
 {
 	AVL_node_p node;
 
 	node = (avl->tree)+node_idx;
 
-	node->left_child = -1;
-	node->right_child = -1;
+	node->left_child     = -1;
+	node->right_child    = -1;
 	node->balance_factor = 0;
-	node->value = -1;
-	node->crc64 = 0; 	// TODO
+	node->value          = -1;
+	node->crc64          = 0; 	// TODO no NA value
 
 	return node;
 }
@@ -894,7 +1261,7 @@ void avl_print_node(OBIDMS_avl_p avl, AVL_node_p node, index_t node_idx, int dep
 		putchar(' ');
 
 	fprintf(stderr, "Node idx: %lld, Value idx: %lld, Left child: %lld, Right child: %lld, "
-			"Balance factor: %d\n", node_idx, node->value, node->left_child, node->right_child, node->balance_factor);
+			"Balance factor: %d, CRC: %llu\n", node_idx, node->value, node->left_child, node->right_child, node->balance_factor, node->crc64);
 
 	if (node->right_child != -1)
 		avl_print_node(avl, RIGHT_CHILD(node), node->right_child, depth+2);
@@ -918,33 +1285,34 @@ void avl_print(OBIDMS_avl_p avl)
 int obi_avl_exists(OBIDMS_p dms, const char* avl_name)
 {
 	struct stat buffer;
-	char* 	    avl_file_path;
-	char* 	    avl_file_name;
-	char*		avl_file_relative_path;
+	char* 	    avl_dir_path;
+	char*		avl_dir_relative_path;
 	int			relative_path_size;
 	int 	    check_dir;
 
 	// Build the AVL tree file path
-	avl_file_name = build_avl_file_name(avl_name);
-	if (avl_file_name == NULL)
-		return -1;
-	relative_path_size = strlen(avl_file_name) + strlen(AVL_TREES_DIR_NAME) + 2;
-	avl_file_relative_path = (char*) malloc(relative_path_size*sizeof(char));
-	strcpy(avl_file_relative_path, AVL_TREES_DIR_NAME);
-	strcat(avl_file_relative_path, "/");
-	strcat(avl_file_relative_path, avl_file_name);
-	avl_file_path = get_full_path(dms, avl_file_relative_path);
-	if (avl_file_path == NULL)
+	relative_path_size = strlen(avl_name) + strlen(AVL_TREES_DIR_NAME) + 2;
+	avl_dir_relative_path = (char*) malloc(relative_path_size*sizeof(char));
+	if (avl_dir_relative_path == NULL)
 	{
-		obidebug(1, "\nError getting the file path for an AVL tree file");
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating memory for the path to the AVL directory");
+		return -1;
+	}
+	strcpy(avl_dir_relative_path, AVL_TREES_DIR_NAME);
+	strcat(avl_dir_relative_path, "/");
+	strcat(avl_dir_relative_path, avl_name);
+	avl_dir_path = get_full_path(dms, avl_dir_relative_path);
+	if (avl_dir_path == NULL)
+	{
+		obidebug(1, "\nError getting the directory path for an AVL tree");
 		return -1;
 	}
 
-	check_dir = stat(avl_file_path, &buffer);
+	check_dir = stat(avl_dir_path, &buffer);
 
-	free(avl_file_path);
-	free(avl_file_name);
-	free(avl_file_relative_path);
+	free(avl_dir_path);
+	free(avl_dir_relative_path);
 
 	if (check_dir == 0)
 		return 1;
@@ -953,120 +1321,10 @@ int obi_avl_exists(OBIDMS_p dms, const char* avl_name)
 }
 
 
-OBIDMS_avl_p obi_avl(OBIDMS_p dms, const char* avl_name)
+OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name, int avl_idx)
 {
-	int exists;
-
-	exists = obi_avl_exists(dms, avl_name);
-
-	switch (exists)
-	{
-		case 0:
-			return obi_create_avl(dms, avl_name);
-		case 1:
-			return obi_open_avl(dms, avl_name);
-	};
-
-	obidebug(1, "\nError checking if an AVL tree already exists");
-	return NULL;
-}
-
-
-OBIDMS_avl_group_p obi_create_avl_group(OBIDMS_p dms, const char* avl_name)
-{
-	OBIDMS_avl_group_p avl_group;
-	char* avl_name_with_idx;
-
-	avl_group = (OBIDMS_avl_group_p) malloc(sizeof(OBIDMS_avl_group_t));
-
-	// Create 1st avl
-	avl_name_with_idx = malloc((strlen(avl_name) + 3)*sizeof(char));
-	if (sprintf(avl_name_with_idx, "%s_%u", avl_name, 0) < 0)
-	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError building an AVL tree file name");
-		return NULL;
-	}
-	(avl_group->sub_avls)[0] = obi_create_avl(dms, avl_name_with_idx);
-	if ((avl_group->sub_avls)[0] == NULL)
-	{
-		obidebug(1, "\nError creating the first AVL of an AVL group");
-		return NULL;
-	}
-
-	avl_group->current_avl_idx = 0;
-	strcpy(avl_group->avl_name, avl_name);
-
-	avl_group->dms = dms;
-
-	return avl_group;
-}
-
-
-int unmap_an_avl(OBIDMS_avl_p avl)
-{
-	if (munmap((avl->data)->data, ((avl->data)->header)->data_size_max) < 0)
-		return -1;
-	if (munmap(avl->tree, (((avl->header)->nb_items_max) * sizeof(AVL_node_t))) < 0)
-		return -1;
-	return 0;
-}
-
-
-int remap_an_avl(OBIDMS_avl_p avl)
-{
-	(avl->data)->data = mmap(NULL,
-							 ((avl->data)->header)->data_size_max,
-							 PROT_READ,
-							 MAP_SHARED,	// TODO test MAP_PRIVATE?
-							 avl->data_fd,
-							 ((avl->data)->header)->header_size);
-	if ((avl->data)->data == NULL)
-		return -1;
-
-	avl->tree = mmap(NULL,
-				((avl->header)->nb_items_max) * sizeof(AVL_node_t),
-				PROT_READ,
-				MAP_SHARED,	// TODO test MAP_PRIVATE?
-				avl->avl_fd,
-				(avl->header)->header_size);
-	if (avl->tree == NULL)
-		return -1;
-
-	return 0;
-}
-
-
-int obi_add_new_avl_in_group(OBIDMS_avl_group_p avl_group)	// TODO check for errors
-{
-	char* avl_name_with_idx;
-	int avl_idx_length;
-
-	// unmap older
-	unmap_an_avl((avl_group->sub_avls)[avl_group->current_avl_idx]);
-	(avl_group->current_avl_idx)++;
-	avl_idx_length = ((avl_group->current_avl_idx) == 0 ? 1 : (int)(log10(avl_group->current_avl_idx)+1));
-	avl_name_with_idx = malloc((strlen(avl_group->avl_name) + avl_idx_length + 2)*sizeof(char));
-	if (sprintf(avl_name_with_idx, "%s_%u", avl_group->avl_name, avl_group->current_avl_idx) < 0)
-	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError building an AVL tree file name");
-		return -1;
-	}
-
-	(avl_group->sub_avls)[avl_group->current_avl_idx] = obi_create_avl(avl_group->dms, avl_name_with_idx);
-	if ((avl_group->sub_avls)[avl_group->current_avl_idx] == NULL)
-	{
-		obidebug(1, "\nError creating a new AVL tree in a group");
-		return -1;
-	}
-
-	return 0;
-}
-
-
-OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
-{
+	char* 				complete_avl_name;
+	char*				avl_dir_name;
 	char* 				avl_file_name;
 	char* 				avl_data_file_name;
 	size_t				header_size;
@@ -1074,26 +1332,90 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	size_t				file_size;
 	int					avl_file_descriptor;
 	int					avl_data_file_descriptor;
-	int					avl_dir_file_descriptor;
+	int					avl_dir_fd;
 	OBIDMS_avl_data_p   avl_data;
 	OBIDMS_avl_p		avl;
+ 	DIR*				directory;
+    struct stat 		buffer;
+    int 				check_dir;
+
+	// Get complete name of AVL if index
+	if (avl_idx >= 0)
+	{
+		complete_avl_name = build_avl_name_with_idx(avl_name, avl_idx);
+		if (complete_avl_name == NULL)
+			return NULL;
+	}
+	else
+	{
+		complete_avl_name = (char*) malloc((strlen(avl_name)+1)*sizeof(char));
+		if (complete_avl_name == NULL)
+		{
+    		obi_set_errno(OBI_MALLOC_ERROR);
+    		obidebug(1, "\nError allocating memory for an AVL name");
+			return NULL;
+		}
+		strcpy(complete_avl_name, avl_name);
+	}
+
+	// Create that AVL's directory if needed
+	avl_dir_name = get_full_path_of_avl_dir(dms, avl_name);
+	if (avl_dir_name == NULL)
+		return NULL;
+	// Check if the AVL's directory already exists
+	check_dir = stat(avl_dir_name, &buffer);
+	// Create that AVL's directory if it doesn't already exist
+   	if (check_dir < 0)
+   	{
+		if (mkdirat(dms->avl_dir_fd, avl_dir_name, 00777) < 0)
+		{
+			obi_set_errno(OBI_AVL_ERROR);
+			obidebug(1, "\nError creating an AVL directory");
+			if (avl_idx >= 0)
+				free(complete_avl_name);
+			free(avl_dir_name);
+			return NULL;
+		}
+   	}
+    // Open the AVL directory
+    directory = opendir(avl_dir_name);
+	if (directory == NULL)
+	{
+		obidebug(1, "\nError opening an AVL directory");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
+		free(avl_dir_name);
+		return NULL;
+	}
+	free(avl_dir_name);
+    avl_dir_fd = dirfd(directory);
+	if (avl_dir_fd < 0)
+	{
+		obidebug(1, "\nError getting an AVL directory file descriptor");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
+		return NULL;
+	}
 
 	// Create the data file
 
 		// Build file name
-	avl_data_file_name = build_avl_data_file_name(avl_name);
+	avl_data_file_name = build_avl_data_file_name(complete_avl_name);
 	if (avl_data_file_name == NULL)
+	{
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		return NULL;
-
-		// Get the file descriptor of the avl directory
-	avl_dir_file_descriptor = dms->avl_dir_fd;
+	}
 
 		// Create file
-	avl_data_file_descriptor = openat(avl_dir_file_descriptor, avl_data_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
+	avl_data_file_descriptor = openat(avl_dir_fd, avl_data_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
 	if (avl_data_file_descriptor < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError creating an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		free(avl_data_file_name);
 		return NULL;
 	}
@@ -1109,6 +1431,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError truncating an AVL tree data file to the right size");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		return NULL;
 	}
@@ -1117,8 +1441,10 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	avl_data = (OBIDMS_avl_data_p) malloc(sizeof(OBIDMS_avl_data_t));
 	if (avl_data == NULL)
 	{
-		obi_set_errno(OBI_AVL_ERROR);
+		obi_set_errno(OBI_MALLOC_ERROR);
 		obidebug(1, "\nError allocating the memory for the AVL tree data structure");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		return NULL;
 	}
@@ -1135,6 +1461,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the header of an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		free(avl_data);
 		return NULL;
@@ -1151,6 +1479,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the data of an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		munmap(avl_data->header, header_size);
 		close(avl_data_file_descriptor);
 		free(avl_data);
@@ -1162,18 +1492,18 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	(avl_data->header)->data_size_used   = 0;
 	(avl_data->header)->nb_items	 	 = 0;
 	(avl_data->header)->creation_date    = time(NULL);
-	strcpy((avl_data->header)->avl_name, avl_name);
+	strcpy((avl_data->header)->avl_name, complete_avl_name);
+
+	avl_data->data_fd = avl_data_file_descriptor;
 
 	// Initialize all bits to 0
 	memset(avl_data->data, 0, (avl_data->header)->data_size_max);
-
-	//close(avl_data_file_descriptor);
 
 
 	// Create the AVL tree file
 
 		// Build file name
-	avl_file_name = build_avl_file_name(avl_name);
+	avl_file_name = build_avl_file_name(complete_avl_name);
 	if (avl_file_name == NULL)
 	{
 		close_avl_data(avl_data);
@@ -1186,11 +1516,13 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	file_size = header_size + data_size;
 
 		// Create file
-	avl_file_descriptor = openat(avl_dir_file_descriptor, avl_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
+	avl_file_descriptor = openat(avl_dir_fd, avl_file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
 	if (avl_file_descriptor < 0)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError creating an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		free(avl_file_name);
 		return NULL;
@@ -1202,6 +1534,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError truncating an AVL tree file to the right size");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		close(avl_file_descriptor);
 		return NULL;
@@ -1211,8 +1545,10 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	avl = (OBIDMS_avl_p) malloc(sizeof(OBIDMS_avl_t));
 	if (avl == NULL)
 	{
-		obi_set_errno(OBI_AVL_ERROR);
+		obi_set_errno(OBI_MALLOC_ERROR);
 		obidebug(1, "\nError allocating the memory for the AVL tree structure");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		close(avl_file_descriptor);
 		return NULL;
@@ -1230,6 +1566,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the header of an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		close(avl_file_descriptor);
 		free(avl);
@@ -1247,6 +1585,8 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the data of an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		munmap(avl->header, header_size);
 		close(avl_file_descriptor);
@@ -1254,65 +1594,115 @@ OBIDMS_avl_p obi_create_avl(OBIDMS_p dms, const char* avl_name)
 		return NULL;
 	}
 
-	avl->dms = dms;
-	avl->data = avl_data;
+	avl->dms       = dms;
+	avl->data      = avl_data;
 	avl->directory = dms->avl_directory;
-	avl->dir_fd = avl_dir_file_descriptor;
+	avl->dir_fd    = avl_dir_fd;
+	avl->avl_fd    = avl_file_descriptor;
 
 	(avl->header)->header_size 	 = header_size;
 	(avl->header)->avl_size 	 = data_size;
 	(avl->header)->nb_items	 	 = 0;
 	(avl->header)->nb_items_max	 = (index_t) floor(((double) get_initial_avl_size()) / ((double) sizeof(AVL_node_t)));
-	(avl->header)->root_idx = -1;
+	(avl->header)->root_idx      = -1;
 	(avl->header)->creation_date = time(NULL);
-	strcpy((avl->header)->avl_name, avl_name);
-
-	avl->avl_fd = avl_file_descriptor;
-	avl->data_fd = avl_data_file_descriptor;
+	strcpy((avl->header)->avl_name, complete_avl_name);
 
 	// Bloom filter
-	bloom_init(&((avl->header)->bloom_filter), NODE_COUNT_PER_AVL, BLOOM_FILTER_ERROR_RATE);
-
-	//close(avl_file_descriptor);
+	bloom_init(&((avl->header)->bloom_filter), MAX_NODE_COUNT_PER_AVL);
 
 	// Add in the list of opened AVL trees
 	*(((dms->opened_avls)->avls)+((dms->opened_avls)->nb_opened_avls)) = avl;
 	((dms->opened_avls)->nb_opened_avls)++;
 	avl->counter = 1;
 
+	if (avl_idx >= 0)
+		free(complete_avl_name);
+
 	return avl;
 }
 
 
-OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
+OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name, int avl_idx)
 {
 	char* 	 			avl_file_name;
+	char*				complete_avl_name;
+	char*				avl_dir_name;
 	char* 				avl_data_file_name;
+	DIR*				directory;
 	size_t				header_size;
 	int					avl_file_descriptor;
 	int					avl_data_file_descriptor;
 	int					avl_dir_file_descriptor;
 	OBIDMS_avl_data_p   avl_data;
 	OBIDMS_avl_p		avl;
-	size_t i;
+	size_t 				i;
+
+	// Get complete name of AVL if index
+	if (avl_idx >= 0)
+	{
+		complete_avl_name = build_avl_name_with_idx(avl_name, avl_idx);
+		if (complete_avl_name == NULL)
+			return NULL;
+	}
+	else
+	{
+		complete_avl_name = (char*) malloc((strlen(avl_name)+1)*sizeof(char));
+		if (complete_avl_name == NULL)
+		{
+    		obi_set_errno(OBI_MALLOC_ERROR);
+    		obidebug(1, "\nError allocating memory for an AVL name");
+			return NULL;
+		}
+		strcpy(complete_avl_name, avl_name);
+	}
 
 	// Check if the AVL tree is already in the list of opened AVL trees
 	for (i=0; i < ((dms->opened_avls)->nb_opened_avls); i++)
 	{
-		if (!strcmp(((*(((dms->opened_avls)->avls)+i))->header)->avl_name, avl_name))
+		if (!strcmp(((*(((dms->opened_avls)->avls)+i))->header)->avl_name, complete_avl_name))
 		{	// Found the AVL tree already opened
 			((*(((dms->opened_avls)->avls)+i))->counter)++;
+			if (avl_idx >= 0)
+				free(complete_avl_name);
 			return *(((dms->opened_avls)->avls)+i);
 		}
 	}
 
+    // Open the AVL directory
+	avl_dir_name = get_full_path_of_avl_dir(dms, avl_name);
+	if (avl_dir_name == NULL)
+	{
+		if (avl_idx >= 0)
+			free(complete_avl_name);
+		return NULL;
+	}
+    directory = opendir(avl_dir_name);
+	if (directory == NULL)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError opening an AVL directory");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
+		free(avl_dir_name);
+		return NULL;
+	}
+	free(avl_dir_name);
+	avl_dir_file_descriptor = dirfd(directory);
+	if (avl_dir_file_descriptor < 0)
+	{
+		obi_set_errno(OBI_AVL_ERROR);
+		obidebug(1, "\nError getting the file descriptor of an AVL directory");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
+		return NULL;
+	}
+
+
 	// Open the data file
 
-		// Get the file descriptor of the AVL trees directory
-	avl_dir_file_descriptor = dms->avl_dir_fd;
-
 		// Build file name
-	avl_data_file_name = build_avl_data_file_name(avl_name);
+	avl_data_file_name = build_avl_data_file_name(complete_avl_name);
 	if (avl_data_file_name == NULL)
 		return NULL;
 
@@ -1322,6 +1712,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError opening an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		free(avl_data_file_name);
 		return NULL;
 	}
@@ -1331,8 +1723,10 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	avl_data = (OBIDMS_avl_data_p) malloc(sizeof(OBIDMS_avl_data_t));
 	if (avl_data == NULL)
 	{
-		obi_set_errno(OBI_AVL_ERROR);
+		obi_set_errno(OBI_MALLOC_ERROR);
 		obidebug(1, "\nError allocating the memory for the AVL tree data structure");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		return NULL;
 	}
@@ -1342,6 +1736,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError reading the header size to open an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		return NULL;
 	}
@@ -1358,6 +1754,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the header of an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_data_file_descriptor);
 		free(avl_data);
 		return NULL;
@@ -1374,19 +1772,21 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the data of an AVL tree data file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		munmap(avl_data->header, header_size);
 		close(avl_data_file_descriptor);
 		free(avl_data);
 		return NULL;
 	}
 
-	//close(avl_data_file_descriptor);
+	avl_data->data_fd = avl_data_file_descriptor;
 
 
 	// Open the AVL tree file
 
 		// Build file name
-	avl_file_name = build_avl_file_name(avl_name);
+	avl_file_name = build_avl_file_name(complete_avl_name);
 	if (avl_file_name == NULL)
 	{
 		close_avl_data(avl_data);
@@ -1399,6 +1799,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError opening an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		free(avl_file_name);
 		return NULL;
@@ -1409,8 +1811,10 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	avl = (OBIDMS_avl_p) malloc(sizeof(OBIDMS_avl_t));
 	if (avl == NULL)
 	{
-		obi_set_errno(OBI_AVL_ERROR);
+		obi_set_errno(OBI_MALLOC_ERROR);
 		obidebug(1, "\nError allocating the memory for the AVL tree structure");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		close(avl_file_descriptor);
 		return NULL;
@@ -1421,6 +1825,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError reading the header size to open an AVL tree");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close(avl_file_descriptor);
 		return NULL;
 	}
@@ -1437,6 +1843,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the header of an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		close(avl_file_descriptor);
 		free(avl);
@@ -1454,6 +1862,8 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
 		obidebug(1, "\nError mmapping the data of an AVL tree file");
+		if (avl_idx >= 0)
+			free(complete_avl_name);
 		close_avl_data(avl_data);
 		munmap(avl->header, header_size);
 		close(avl_file_descriptor);
@@ -1461,31 +1871,122 @@ OBIDMS_avl_p obi_open_avl(OBIDMS_p dms, const char* avl_name)
 		return NULL;
 	}
 
-	avl->dms = dms;
-	avl->data = avl_data;
+	avl->dms       = dms;
+	avl->data      = avl_data;
 	avl->directory = dms->avl_directory;
-	avl->dir_fd = avl_dir_file_descriptor;
-
-	avl->avl_fd = avl_file_descriptor;
-	avl->data_fd = avl_data_file_descriptor;
-
-	//close(avl_file_descriptor);
+	avl->dir_fd    = avl_dir_file_descriptor;
+	avl->avl_fd    = avl_file_descriptor;
 
 	// Add in the list of opened AVL trees
 	*(((dms->opened_avls)->avls)+((dms->opened_avls)->nb_opened_avls)) = avl;
 	((dms->opened_avls)->nb_opened_avls)++;
 	avl->counter = 1;
 
+	if (avl_idx >= 0)
+		free(complete_avl_name);
+
 	return avl;
+}
+
+
+OBIDMS_avl_group_p obi_avl_group(OBIDMS_p dms, const char* avl_name)
+{
+	int exists;
+
+	exists = obi_avl_exists(dms, avl_name);
+
+	switch (exists)
+	{
+		case 0:
+			return obi_create_avl_group(dms, avl_name);
+		case 1:
+			return obi_open_avl_group(dms, avl_name);
+	};
+
+	obidebug(1, "\nError checking if an AVL tree already exists");
+	return NULL;
+}
+
+
+OBIDMS_avl_group_p obi_create_avl_group(OBIDMS_p dms, const char* avl_name)
+{
+	OBIDMS_avl_group_p avl_group;
+
+	avl_group = (OBIDMS_avl_group_p) malloc(sizeof(OBIDMS_avl_group_t));
+	if (avl_group == NULL)
+	{
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating the memory for an AVL group");
+		return NULL;
+	}
+
+	// Create 1st avl
+	(avl_group->sub_avls)[0] = obi_create_avl(dms, avl_name, 0);
+	if ((avl_group->sub_avls)[0] == NULL)
+	{
+		obidebug(1, "\nError creating the first AVL of an AVL group");
+		return NULL;
+	}
+
+	avl_group->current_avl_idx = 0;
+	strcpy(avl_group->avl_name, avl_name);
+
+	avl_group->dms = dms;
+
+	return avl_group;
+}
+
+
+OBIDMS_avl_group_p obi_open_avl_group(OBIDMS_p dms, const char* avl_name)
+{
+	OBIDMS_avl_group_p  avl_group;
+	char*				avl_dir_name;
+	int					avl_count;
+	int					i;
+
+	// TODO check that the group isn't already open
+
+	avl_group = (OBIDMS_avl_group_p) malloc(sizeof(OBIDMS_avl_group_t));
+	if (avl_group == NULL)
+	{
+		obi_set_errno(OBI_MALLOC_ERROR);
+		obidebug(1, "\nError allocating the memory for an AVL group");
+		return NULL;
+	}
+
+	// Count the AVLs
+	avl_dir_name = get_full_path_of_avl_dir(dms, avl_name);
+	if (avl_dir_name == NULL)
+		return NULL;
+	avl_count = count_dir(avl_dir_name) / 2;
+	if (avl_count < 0)
+	{
+		obidebug(1, "\nError counting the AVLs in an AVL directory: %s", avl_name);
+		return NULL;
+	}
+
+	// Open the AVLs
+	for (i=0; i<avl_count; i++)
+	{
+		(avl_group->sub_avls)[i] = obi_open_avl(dms, avl_name, i);
+		if ((avl_group->sub_avls)[i] == NULL)
+			return NULL;
+	}
+	avl_group->current_avl_idx = avl_count-1;			// TODO latest. discuss
+	strcpy(avl_group->avl_name, avl_name);
+
+	avl_group->dms = dms;
+
+	return avl_group;
 }
 
 
 int obi_close_avl(OBIDMS_avl_p avl)
 {
-	int ret_val = 0;
-	size_t i;
-	Opened_avls_list_p avls_list;
-	OBIDMS_p dms;
+	int                 ret_val = 0;
+	size_t              i;
+	Opened_avls_list_p  avls_list;
+	OBIDMS_p            dms;
 
 	dms = avl->dms;
 
@@ -1507,6 +2008,8 @@ int obi_close_avl(OBIDMS_avl_p avl)
 
 		ret_val = close_avl_data(avl->data);
 
+		ret_val = truncate_avl_to_size_used(avl);
+
 		if (munmap(avl->tree, (((avl->header)->nb_items_max) * sizeof(AVL_node_t))) < 0)
 		{
 			obi_set_errno(OBI_AVL_ERROR);
@@ -1521,6 +2024,8 @@ int obi_close_avl(OBIDMS_avl_p avl)
 			ret_val = -1;
 		}
 
+		close(avl->avl_fd);
+
 		free(avl);
 	}
 
@@ -1528,100 +2033,44 @@ int obi_close_avl(OBIDMS_avl_p avl)
 }
 
 
-byte_t* obi_avl_group_get(OBIDMS_avl_group_p avl_group, index_t idx)
+int obi_close_avl_group(OBIDMS_avl_group_p avl_group)
 {
-	int32_t avl_idx;
-	index_t idx_in_avl;
+	int i;
+	int ret_val;
 
-	avl_idx = (int32_t) (idx >> 32);
-	idx_in_avl = idx & 0x00000000FFFFFFFF;
+	ret_val = 0;
 
-	return obi_avl_get((avl_group->sub_avls)[avl_idx], idx_in_avl);
-}
-
-
-byte_t* obi_avl_get(OBIDMS_avl_p avl, index_t idx)
-{
-	return (((avl->data)->data)+idx);
-}
-
-
-int maybe_in_avl(OBIDMS_avl_p avl, byte_t* value)
-{
-	return (bloom_check(&((avl->header)->bloom_filter), value, (BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)))));
-}
-
-
-int64_t insert_in_avl_group(OBIDMS_avl_group_p avl_group, byte_t* value)	// TODO won't be index_t
-{
-	int32_t index_in_avl;
-	int64_t index_with_avl;
-	int     i;
-
-	if (maybe_in_avl((avl_group->sub_avls)[avl_group->current_avl_idx], value))
-	{
-		index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[avl_group->current_avl_idx], value);
-		if (index_in_avl >= 0)
-		{
-			index_with_avl = avl_group->current_avl_idx;
-			index_with_avl = index_with_avl << 32;
-			index_with_avl = index_with_avl + index_in_avl;
-			return index_with_avl;
-		}
-	}
 	for (i=0; i < (avl_group->current_avl_idx); i++)
-	{
-		if (maybe_in_avl((avl_group->sub_avls)[i], value))
-		{
-			if (remap_an_avl((avl_group->sub_avls)[i]) < 0)
-				return -1;
-			index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[i], value);
-			if (unmap_an_avl((avl_group->sub_avls)[i]) < 0)
-				return -1;
-			if (index_in_avl >= 0)
-			{
-				index_with_avl = i;
-				index_with_avl = index_with_avl << 32;
-				index_with_avl = index_with_avl + index_in_avl;
-				return index_with_avl;
-			}
-		}
-	}
-
-	// Not found in any AVL: add in current
-	// First, check if make new AVL
-	if ((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->nb_items == NODE_COUNT_PER_AVL)		// TODO add condition with data size
-		obi_add_new_avl_in_group(avl_group);
-
-	// Add in the current AVL
-	bloom_add(&((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->bloom_filter), value, BYTE_ARRAY_HEADER_SIZE + *((int32_t*)(value+1)));
-
-	// Build the index containing the AVL index
-	index_in_avl = (int32_t) obi_avl_add((avl_group->sub_avls)[avl_group->current_avl_idx], value);
-	index_with_avl = avl_group->current_avl_idx;
-	index_with_avl = index_with_avl << 32;
-	index_with_avl = index_with_avl + index_in_avl;
-
-	return index_with_avl;
+		if (obi_close_avl((avl_group->sub_avls)[i]) < 0)
+			ret_val = -1;
+	free(avl_group);
+	return ret_val;
 }
 
 
-// Insert a new node
-index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
+Obi_byte_array_p obi_avl_get(OBIDMS_avl_p avl, index_t idx)
 {
-	AVL_node_p node_to_add = NULL;
-	AVL_node_p current_node;
-	index_t next, parent;
-	index_t value_data_idx;
-	index_t node_idx;
-	byte_t* to_compare;
-	int comp;
-	int n = 0;
-	int depth = 0;
+	obidebug(1, "\ngetting >%s", ((Obi_byte_array_p)((avl->data)->data)+idx)->value);
+	return ((Obi_byte_array_p)((avl->data)->data)+idx);
+}
 
-	uint64_t crc;
 
-	crc = crc64(value, BYTE_ARRAY_HEADER_SIZE + ((uint64_t) (*((int32_t*)(value+1)))));	// TODO warning
+index_t obi_avl_add(OBIDMS_avl_p avl, Obi_byte_array_p value)
+{
+	AVL_node_p       node_to_add = NULL;
+	AVL_node_p       current_node;
+	index_t          next, parent;
+	index_t          value_data_idx;
+	index_t          node_idx;
+	Obi_byte_array_p to_compare;
+	int 			 comp;
+	int 			 n;
+	int 			 depth;
+	uint64_t 		 crc;
+
+	n = 0;
+	depth = 0;
+	crc = crc64((byte_t*)value, byte_array_sizeof(value));
 
 	// Check if first node
 	if (!((avl->header)->nb_items))
@@ -1662,9 +2111,7 @@ index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
 
 		parent = next;
 
-		// Compare value with value of current node
-		//to_compare = obi_avl_get(avl, current_node->value);
-		//comp = byte_array_compare(to_compare, value);
+		// Compare the crc of the value with the crc of the current node
 		comp = (current_node->crc64) - crc;
 
 		if (comp == 0)
@@ -1681,9 +2128,10 @@ index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
 			next = current_node->right_child;
 		else if (comp == 0)
 			// Value already stored
-		{
-			fprintf(stderr, "\n>>>ALREADY IN, %s, %lld\n", obi_obibytes_to_seq(value), (avl->header)->nb_items);
-			return current_node->value;	// TODO should trigger error if using bloom filters
+		{	// TODO add an option to eventually return the value index? (useful for simple AVLs (not in groups))
+			obi_set_errno(OBI_AVL_ERROR);
+			obidebug(1, "\nValue to add already in AVL");
+			return -1;
 		}
 
 		depth++;
@@ -1693,7 +2141,7 @@ index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
 	if (depth == AVL_MAX_DEPTH)
 	{
 		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nThis AVL tree has reached the maximum height (%d).", AVL_MAX_DEPTH);
+		obidebug(1, "\nThis AVL tree has reached the maximum depth (%d).", AVL_MAX_DEPTH);
 		return -1;
 	}
 
@@ -1705,7 +2153,7 @@ index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
 	}
 
 	// Initialize node at the end of the tree
-	node_idx = (avl->header)->nb_items;
+	node_idx    = (avl->header)->nb_items;
 	node_to_add = avl_create_node(avl, node_idx);
 
 	// Add the value in the data array and store its index
@@ -1743,31 +2191,31 @@ index_t obi_avl_add(OBIDMS_avl_p avl, byte_t* value)
 
 
 // Find if a value is already in an AVL tree
-index_t obi_avl_find(OBIDMS_avl_p avl, byte_t* value)
+index_t obi_avl_find(OBIDMS_avl_p avl, Obi_byte_array_p value)
 {
-	int comp;
-	index_t next;
-	byte_t* to_compare;
-	AVL_node_p current_node;
+	int              comp;
+	index_t          next;
+	Obi_byte_array_p to_compare;
+	AVL_node_p       current_node;
+	uint64_t         crc;
 
-	uint64_t crc;
-	crc = crc64(value, BYTE_ARRAY_HEADER_SIZE + ((uint64_t) (*((int32_t*)(value+1)))));	// TODO warning
+	crc = crc64((byte_t*)value, byte_array_sizeof(value));
 
 	next = (avl->header)->root_idx;
 	while (next != -1)
 	{
 		current_node = (avl->tree)+next;
 
-		// Compare value with value of current node
-		//to_compare = obi_avl_get(avl, current_node->value);
-		//comp = byte_array_compare(to_compare, value);
-
+		// Compare the crc of the value with the crc of the current node
 		comp = (current_node->crc64) - crc;
 
 		if (comp == 0)
-		{ // check if really same value
+		{ // Check if really same value
+			//fprintf(stderr, "\ngonna get\n");
 			to_compare = obi_avl_get(avl, current_node->value);
+			//fprintf(stderr, "\ngot, gonna compare\n");
 			comp = byte_array_compare(to_compare, value);
+			//fprintf(stderr, "\ncompared\n");
 		}
 
 		if (comp > 0)
@@ -1778,7 +2226,6 @@ index_t obi_avl_find(OBIDMS_avl_p avl, byte_t* value)
 			next = current_node->right_child;
 		else if (comp == 0)
 		{	// Value found
-			fprintf(stderr, "\n>>>ALREADY IN in find, %s, %lld\n", obi_obibytes_to_seq(value), (avl->header)->nb_items);
 			return current_node->value;
 		}
 	}
@@ -1787,130 +2234,84 @@ index_t obi_avl_find(OBIDMS_avl_p avl, byte_t* value)
 }
 
 
-byte_t* obi_str_to_obibytes(char* value)
+Obi_byte_array_p obi_avl_group_get(OBIDMS_avl_group_p avl_group, index_t idx)
 {
-	byte_t* value_b;
-	int32_t length;
+	int32_t avl_idx;
+	index_t idx_in_avl;
 
-	// Compute the number of bytes on which the value will be encoded
-	length = strlen(value) + 1;		// +1 to store \0 at the end (makes retrieving faster)
+	//fprintf(stderr, "\noriginal index = %lld", idx);
 
-	// Allocate the memory for the encoded value
-	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
-	if (value_b == NULL)
-	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError allocating memory for a byte array");
-		return NULL;
-	}
+	avl_idx = (int32_t) (idx >> 32);
+	idx_in_avl = idx & 0x00000000FFFFFFFF;
 
-	// Store the number of bits on which each element is encoded
-	*(value_b) = 8;
+	//fprintf(stderr, "\navl index = %d", avl_idx);
+	//fprintf(stderr, "\nindex in avl = %lld", idx_in_avl);
 
-	// Store the length (in bytes) of the encoded value (same as decoded for character strings)
-	*((int32_t*)(value_b+1)) = length;
-
-	// Store the initial length (in bytes) of the decoded value (same as encoded for character strings)
-	*((int64_t*)(value_b+5)) = length;
-
-	// Store the character string
-	strcpy(value_b+BYTE_ARRAY_HEADER_SIZE, value);
-
-	return value_b;
+	return obi_avl_get((avl_group->sub_avls)[avl_idx], idx_in_avl);
 }
 
 
-const char* obi_obibytes_to_str(byte_t* value_b)
+index_t obi_avl_group_add(OBIDMS_avl_group_p avl_group, Obi_byte_array_p value)
 {
-	const char* value;
+	int32_t index_in_avl;
+	index_t index_with_avl;
+	int     i;
 
-	value = value_b+BYTE_ARRAY_HEADER_SIZE;
+	//fprintf(stderr, "\nAdding %s", value->value);
 
-	return value;
-}
-
-
-byte_t* obi_seq_to_obibytes(char* seq)
-{
-	byte_t*  value_b;
-	int32_t  length;	   // length of the value (without the header) in bytes
-	uint8_t  size;	  	   // size of one element in bits
-	int32_t  seq_length;
-	byte_t*  encoded_seq;
-
-	// Check if just ATGC and set size of a nucleotide accordingly (2 bits or 4 bits)
-	if (only_ATGC(seq))
-		size = 2;
-	else
-		size = 4;
-
-	// Compute the length (in bytes) of the encoded sequence
-	seq_length = strlen(seq);
-	if (size == 2)
-		length = ceil((double) seq_length / (double) 4.0);
-	else	// size == 4
-		length = ceil((double) seq_length / (double) 2.0);
-
-	// Encode
-	if (size == 2)
-		encoded_seq = encode_seq_on_2_bits(seq, seq_length);
-	else	// size == 4
-		encoded_seq = encode_seq_on_4_bits(seq, seq_length);
-	if (encoded_seq == NULL)
+	if (maybe_in_avl((avl_group->sub_avls)[avl_group->current_avl_idx], value))
 	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError encoding a DNA sequence");
-		return NULL;
+		//fprintf(stderr, "\nmaybe in current AVL");
+		index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[avl_group->current_avl_idx], value);
+		//fprintf(stderr, "\nfind went fine\n");
+		if (index_in_avl >= 0)
+		{
+			index_with_avl = avl_group->current_avl_idx;
+			index_with_avl = index_with_avl << 32;
+			index_with_avl = index_with_avl + index_in_avl;
+			return index_with_avl;
+		}
+	}
+	for (i=0; i < (avl_group->current_avl_idx); i++)
+	{
+		if (maybe_in_avl((avl_group->sub_avls)[i], value))
+		{
+			//fprintf(stderr, "\nmaybe in AVL %d", i);
+			if (remap_an_avl((avl_group->sub_avls)[i]) < 0)
+				return -1;
+			index_in_avl = (int32_t) obi_avl_find((avl_group->sub_avls)[i], value);
+			if (unmap_an_avl((avl_group->sub_avls)[i]) < 0)
+				return -1;
+			if (index_in_avl >= 0)
+			{
+				index_with_avl = i;
+				index_with_avl = index_with_avl << 32;
+				index_with_avl = index_with_avl + index_in_avl;
+				return index_with_avl;
+			}
+		}
 	}
 
-	// Allocate the memory for the encoded value
-	value_b = (byte_t*) malloc(BYTE_ARRAY_HEADER_SIZE + length);
-	if (value_b == NULL)
+	// Not found in any AVL: add in current
+	// First, check if make new AVL
+	if (((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->nb_items == MAX_NODE_COUNT_PER_AVL) || (((((avl_group->sub_avls)[avl_group->current_avl_idx])->data)->header)->data_size_used >= MAX_DATA_SIZE_PER_AVL))
 	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError allocating memory for a byte array");
-		return NULL;
+		if (add_new_avl_in_group(avl_group) < 0)
+			return -1;
 	}
 
-	// Store the number of bits on which each nucleotide is encoded
-	*(value_b) = size;
+	//fprintf(stderr, "\nAdding in current AVL");
 
-	// Store the length (in bytes) of the encoded sequence
-	*((int32_t*)(value_b+1)) = length;
+	// Add in the current AVL
+	bloom_add(&((((avl_group->sub_avls)[avl_group->current_avl_idx])->header)->bloom_filter), value, byte_array_sizeof(value));
+	index_in_avl = (int32_t) obi_avl_add((avl_group->sub_avls)[avl_group->current_avl_idx], value);
 
-	// Store the length (in bytes) of the initial sequence (necessary for decoding)
-	*((int32_t*)(value_b+5)) = seq_length;
+	// Build the index containing the AVL index
+	index_with_avl = avl_group->current_avl_idx;
+	index_with_avl = index_with_avl << 32;
+	index_with_avl = index_with_avl + index_in_avl;
 
-	// Store the encoded sequence
-	memcpy(value_b+BYTE_ARRAY_HEADER_SIZE, encoded_seq, length);
-
-	free(encoded_seq);
-
-	return value_b;
+	return index_with_avl;
 }
 
-
-const char* obi_obibytes_to_seq(byte_t* value_b)
-{
-	const char* value;
-	uint8_t size;	    // size of one element in bits
-
-	// Check the encoding (each nucleotide on 2 bits or 4 bits)
-	size = *(value_b);
-
-	// Decode
-	if (size == 2)
-		value = decode_seq_on_2_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
-	else
-		value = decode_seq_on_4_bits(value_b+BYTE_ARRAY_HEADER_SIZE, *((int32_t*)(value_b+5)));
-
-	if (value == NULL)
-	{
-		obi_set_errno(OBI_AVL_ERROR);
-		obidebug(1, "\nError decoding a DNA sequence");
-		return NULL;
-	}
-
-	return value;
-}
 

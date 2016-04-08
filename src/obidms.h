@@ -33,7 +33,7 @@
                                 	 	 	 */
 #define MAX_NB_OPENED_COLUMNS (100) 		/**< The maximum number of columns open at the same time.
                                 	 	 	 */
-#define MAX_NB_OPENED_AVL_TREES (100)  		/**< The maximum number of AVL trees open at the same time.
+#define MAX_NB_OPENED_AVL_TREES (1000) 		/**< The maximum number of AVL trees open at the same time.
                                 	 	 	 */
 
 

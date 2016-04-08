@@ -32,8 +32,8 @@
 
 int obi_column_set_obistr_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx, char* value)
 {
-	byte_t* value_b;
-	index_t idx;
+	Obi_byte_array_p value_b;
+	index_t          idx;
 
 	// Check that the line number is not greater than the maximum allowed
 	if (line_nb >= MAXIMUM_LINE_COUNT)
@@ -61,7 +61,7 @@ int obi_column_set_obistr_with_elt_idx(OBIDMS_column_p column, index_t line_nb, 
 		return -1;
 
 	// Add in the AVL tree
-	idx = insert_in_avl_group(column->avl, value_b);
+	idx = obi_avl_group_add(column->avl, value_b);
 	if (idx == -1)
 		return -1;
 
@@ -113,8 +113,8 @@ int obi_column_set_obistr_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p c
 
 const char* obi_column_get_obistr_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx)
 {
-	index_t idx;
-	byte_t* value_b;
+	index_t          idx;
+	Obi_byte_array_p value_b;
 
 	if ((line_nb+1) > ((column->header)->line_count))
 	{
