@@ -12,7 +12,7 @@ from .command   import  getCommandsList
 from .logging   cimport getLogger
 from .arguments cimport buildArgumentParser
 
-from obitools3.version import version
+from ..version import version
 from _curses import version
 
 cdef dict __default_config__ = {}
@@ -57,12 +57,19 @@ cdef dict buildDefaultConfiguration(str root_config_name,
     return __default_config__
         
 
-cpdef dict getConfiguration(str root_config_name,
-                            dict  config):
+cpdef dict getConfiguration(str root_config_name="__default__",
+                            dict  config={}):
     global __default_config__
 
     if '__done__' in __default_config__:
         return __default_config__
+    
+    if root_config_name=="__default__":
+        raise RuntimeError("No root_config_name specified")
+    
+    if not config:
+        raise RuntimeError("Base configuration is empty")
+    
     
     
     config =  buildDefaultConfiguration(root_config_name,
