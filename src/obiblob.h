@@ -50,34 +50,5 @@ typedef struct Obi_blob {
 Obi_blob_p obi_blob(byte_t* encoded_value, uint8_t element_size, int32_t length_encoded_value, int32_t length_decoded_value);
 
 
-/**
- * @brief Converts a character string to a blob.
- *
- * @warning The blob must be freed by the caller.
- *
- * @param value The character string to convert.
- *
- * @returns A pointer to the blob created.
- * @retval NULL if an error occurred.
- *
- * @since October 2015
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-Obi_blob_p obi_str_to_blob(char* value);
-
-
-/**
- * @brief Converts a blob to a character string.
- *
- * @param value_b The blob to convert.
- *
- * @returns A pointer to the character string contained in the blob.
- *
- * @since October 2015
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-const char* obi_blob_to_str(Obi_blob_p value_b);
-
-
 #endif /* OBIBLOB_H_ */
 

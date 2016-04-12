@@ -1,5 +1,7 @@
 ../../../src/bloom.h
 ../../../src/bloom.c
+../../../src/char_str_indexer.h
+../../../src/char_str_indexer.c
 ../../../src/crc64.h
 ../../../src/crc64.c
 ../../../src/dna_seq_indexer.h
