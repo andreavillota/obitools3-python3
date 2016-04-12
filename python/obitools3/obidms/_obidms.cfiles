@@ -28,3 +28,7 @@
 ../../../src/crc64.h
 ../../../src/utils.c
 ../../../src/utils.h
+../../../src/obiblob.c
+../../../src/obiblob.h
+../../../src/obiblob_indexer.c
+../../../src/obiblob_indexer.h

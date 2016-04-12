@@ -27,7 +27,7 @@ cdef extern from "obidmscolumn.h" nogil:
         obiversion_t    version
         obiversion_t    cloned_from
         const_char_p    name
-        const_char_p    avl_name
+        const_char_p    indexer_name
         const_char_p    comments
     
     ctypedef OBIDMS_column_header_t* OBIDMS_column_header_p
@@ -45,7 +45,7 @@ cdef extern from "obidmscolumn.h" nogil:
                                       index_t nb_lines, 
                                       index_t nb_elements_per_line, 
                                       const_char_p elements_names,
-                                      const_char_p avl_name,
+                                      const_char_p indexer_name,
                                       const_char_p comments)
                 
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 

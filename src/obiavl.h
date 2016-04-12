@@ -127,6 +127,7 @@ typedef struct OBIDMS_avl_header {
 
 /**
  * @brief OBIDMS AVL tree structure.
+ * 		  TODO doc
  */
 typedef struct OBIDMS_avl {
 	OBIDMS_p                	dms;			 			/**< A pointer to the OBIDMS structure to which the AVL tree belongs.

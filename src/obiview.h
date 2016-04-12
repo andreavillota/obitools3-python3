@@ -37,13 +37,13 @@
 #define VIEW_TYPE_NUC_SEQS "NUC_SEQS_VIEW"
 
 #define NUC_SEQUENCE_COLUMN "NUC_SEQ"
-#define NUC_SEQUENCE_AVL "NUC_SEQ_AVL"
+#define NUC_SEQUENCE_INDEXER "NUC_SEQ_INDEXER"
 
 #define ID_COLUMN "ID"
-#define ID_AVL "ID_AVL"
+#define ID_INDEXER "ID_INDEXER"
 
 #define DESCRIPTION_COLUMN "DESCRIPTION"
-#define DESCRIPTION_AVL "DESCRIPTION_AVL"
+#define DESCRIPTION_INDEXER "DESCRIPTION_INDEXER"
 
 #define LINES_COLUMN_NAME "LINES"
 
@@ -162,7 +162,7 @@ int obi_view_add_column(Obiview_p view,
 						index_t nb_lines,
 						index_t nb_elements_per_line,
 						const char* elements_names,
-						const char* avl_name,
+						const char* indexer_name,
 						const char* comments,
 						bool create);
 

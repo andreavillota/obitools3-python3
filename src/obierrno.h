@@ -98,7 +98,7 @@ extern int obi_errno;
                                     	 	 */
 #define OBICOL_ACCESS_ERROR    		(19) 	/**< Permission error trying to access an OBIDSM column directory
                                     		 */
-#define OBI_AVL_ERROR				(20)    /** Error while handling an AVL tree
+#define OBI_AVL_ERROR				(20)    /** Error while handling an AVL tree	// TODO delete and just keep OBI_INDEXER_ERROR?
 											 */
 #define OBIVIEW_ERROR				(21)    /** Error while handling an OBIView
 											 */
@@ -112,6 +112,8 @@ extern int obi_errno;
  	 	 	 	 	 	 	 	 	 	 	 */
 #define OBI_UTILS_ERROR				(26)    /** Error in a utils function
 	 	 	 	 	 	 	 	 	 	 	 */
+#define OBI_INDEXER_ERROR			(27)    /** Error handling a blob indexer
+											 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */

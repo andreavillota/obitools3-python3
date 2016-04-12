@@ -90,7 +90,7 @@ cdef extern from "obiview.h" nogil:
                             index_t nb_lines,
                             index_t nb_elements_per_line,
                             const_char_p elements_names,
-                            const_char_p avl_name,
+                            const_char_p indexer_name,
                             const_char_p comments,
                             bint create)
 

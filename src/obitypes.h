@@ -59,8 +59,7 @@ typedef char obichar_t;
 // TODO same for obistr_t and obiseq_t ?
 
 
-typedef char byte_t;		/**< Defining byte type since the data referred to by AVL trees is stored in bits
-							 *	 and char (stored on one byte) is the smallest addressable unit.
+typedef char byte_t;		/**< Defining byte type.
  	 	 	 	 	 	 	 */
 
 
