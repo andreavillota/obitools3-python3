@@ -2,6 +2,8 @@
 ../../../src/bloom.c
 ../../../src/crc64.h
 ../../../src/crc64.c
+../../../src/dna_seq_indexer.h
+../../../src/dna_seq_indexer.c
 ../../../src/encode.h
 ../../../src/encode.c
 ../../../src/MurmurHash2.h
