@@ -26,16 +26,16 @@ if __name__ == '__main__':
     
     view = d.new_view('uniq view', view_type="NUC_SEQS_VIEW")
 
-    for i in range(35000000) :
-        if (not (i%500000)) :
-            print(str(time.time())+'\t'+str(i))
-        id = "@HWI-D00405:142:C71BAANXX:4:1101:1234:2234_CONS_SUB_SUB_"+str(i)
-        view[i].set_id(id)
-        if id != view[i]["ID"] :
-            print("nope", id, view[i]["ID"])
+#    for i in range(35000000) :
+#        if (not (i%500000)) :
+#            print(str(time.time())+'\t'+str(i))
+#        id = "@HWI-D00405:142:C71BAANXX:4:1101:1234:2234_CONS_SUB_SUB_"+str(i)
+#        view[i].set_id(id)
+#        if id != view[i]["ID"] :
+#            print("nope", id, view[i]["ID"])
     
-#    input_file = open(args.input_file, 'r')
-#    input_file_buffered = bufferedRead(input_file)
+    input_file = open(args.input_file, 'r')
+    input_file_buffered = bufferedRead(input_file)
     
 #         
 #     if args.input_file[-1:] == "a" :
@@ -113,32 +113,32 @@ if __name__ == '__main__':
 #         l = 0
 #         next = False
 #
-#    l=0
-#    i=0
+    l=0
+    i=0
 #     while (True):
 #         l+=1
 #         line = input_file.readline()
 #         if line=="":
 #             break
-#    for line in input_file_buffered :
+    for line in input_file_buffered :
 # 
-#             #if i > 1E7 :
+             #if i > 1E7 :
 #             #    print('hmm?')
 #                         
 #        if i == 6000000 :
 #            break
 #             
-#        if l%4 == 0 :
+        if l%4 == 0 :
 #                
-#            if (not (i%500000)) :
-#                print(str(time.time())+'\t'+str(i))
+            if (not (i%500000)) :
+                print(str(time.time())+'\t'+str(i))
 # # 
 # #                 #print("header", line)
 # # 
-#            id = line.split(" ", 1)[0][1:]
+            id = line.split(" ", 1)[0][1:]
 #            print(id)
 # #                 #rest = (line[:-1].split(" ", 1)[1]).split(";")
-#            view[i].set_id(id)
+            view[i].set_id(id)
 #            print(view[i]["ID"])
 # 
 #            i+=1
@@ -178,17 +178,17 @@ if __name__ == '__main__':
 # #                     description = description.strip()
 # #                     view[i].set_description(description)
 #                 
-# #            elif l%4 == 1 :
+        elif l%4 == 1 :
 # #                
-# #                seq = line[:-1]
+            seq = line[:-1]
 #                 #print("seq", seq)
-# #                view[i].set_sequence(seq)
-# #                i+=1
+            view[i].set_sequence(seq)
+            i+=1
 #                         
-#             l+=1
+        l+=1
 #     
 #     
-#    input_file.close()
+    input_file.close()
 
     #print(view)
     print(view.__repr__())

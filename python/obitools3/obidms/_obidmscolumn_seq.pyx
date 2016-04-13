@@ -1,7 +1,7 @@
 #cython: language_level=3
  
-from .capi.obidmscolumn cimport obi_truncate_and_close_column, \
-                                obi_column_get_obiseq_with_elt_name_in_view, \
+from .capi.obidmscolumn cimport obi_truncate_and_close_column
+from .capi.obiview      cimport obi_column_get_obiseq_with_elt_name_in_view, \
                                 obi_column_get_obiseq_with_elt_idx_in_view, \
                                 obi_column_set_obiseq_with_elt_name_in_view, \
                                 obi_column_set_obiseq_with_elt_idx_in_view

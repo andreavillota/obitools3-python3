@@ -344,7 +344,15 @@ int obi_unmap_header(OBIDMS_column_header_p header);
 index_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char* element_name);
 
 
-/**
+// TODO doc
+int obi_column_prepare_to_set_value(OBIDMS_column_p column, index_t line_nb);
+
+
+// TODO doc
+int obi_column_prepare_to_get_value(OBIDMS_column_p column, index_t line_nb);
+
+
+/** TODO put in utils.c
  * @brief Formats a date in a way that is easy to read.
  *
  * @warning The pointer returned must be freed by the caller.
