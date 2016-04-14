@@ -1358,7 +1358,7 @@ OBIDMS_column_header_p obi_column_get_header_from_name(OBIDMS_p dms, const char*
 }
 
 
-int obi_unmap_header(OBIDMS_column_header_p header)
+int obi_close_header(OBIDMS_column_header_p header)
 {
 	if (munmap(header, header->header_size) < 0)
 	{
@@ -1386,7 +1386,7 @@ index_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const cha
 
 	element_index = 0;
 
-	name = strtok (elements_names, ";");	// TODO not thread safe, see strtok_r maybe
+	name = strtok(elements_names, ";");	// TODO not thread safe, see strtok_r maybe
 	if (strcmp(element_name, name) == 0)
 	{
 		free(elements_names);
@@ -1396,7 +1396,7 @@ index_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const cha
 
 	while (name != NULL)
 	{
-		name = strtok (NULL, ";");			// TODO not thread safe, see strtok_r maybe
+		name = strtok(NULL, ";");			// TODO not thread safe, see strtok_r maybe
 		if (strcmp(element_name, name) == 0)
 		{
 			free(elements_names);

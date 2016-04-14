@@ -69,7 +69,7 @@ cdef extern from "obidmscolumn.h" nogil:
                                                            const_char_p column_name,
                                                            obiversion_t version_number)
     
-    int obi_unmap_header(OBIDMS_column_header_p header)
+    int obi_close_header(OBIDMS_column_header_p header)
         
     char* obi_column_format_date(time_t date)
 
