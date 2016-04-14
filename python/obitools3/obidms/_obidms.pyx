@@ -5,7 +5,7 @@ from obitools3.utils cimport bytes2str, str2bytes
 from .capi.obidms cimport obi_dms, \
                           obi_close_dms
                           
-from .capi.obidmscolumn cimport obi_truncate_and_close_column, \
+from .capi.obidmscolumn cimport obi_close_column, \
                                 obi_column_format_date, \
                                 OBIDMS_column_p, \
                                 OBIDMS_column_header_p
@@ -144,7 +144,7 @@ cdef class OBIDMS_column :
         return to_print
         
     cpdef close(self):
-        if obi_truncate_and_close_column((self.pointer)[0]) < 0 :
+        if obi_close_column((self.pointer)[0]) < 0 :
             raise Exception("Problem closing a column")
 
 
