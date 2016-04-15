@@ -152,8 +152,6 @@ typedef struct OBIDMS_avl {
 													 	 	 */
 	int							avl_fd;						/**< The file descriptor of the file containing the AVL tree.
 													 	 	 */
-	size_t						counter;					/**< Indicates by how many threads/programs (TODO) the AVL tree is used.
-													 	 	 */
 } OBIDMS_avl_t, *OBIDMS_avl_p;
 
 
@@ -165,10 +163,12 @@ typedef struct OBIDMS_avl_group {
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	int 			current_avl_idx;						/**< Index in the sub_avls array of the AVL tree currently being filled.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	char			avl_name[AVL_MAX_NAME+1];			 	/**< Base name of the AVL group. The AVL trees in it have names of the form basename_idx.
+	char			name[AVL_MAX_NAME+1];				 	/**< Base name of the AVL group. The AVL trees in it have names of the form basename_idx.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	OBIDMS_p        dms;									/**< Pointer to the OBIDMS structure to which the AVL group belongs.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	size_t			counter;								/**< Indicates by how many threads/programs (TODO) the AVL group is used.
+													 	 	 */
 } OBIDMS_avl_group_t, *OBIDMS_avl_group_p;
 
 

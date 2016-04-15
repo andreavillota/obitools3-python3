@@ -27,7 +27,9 @@
  	 	 	 	 	 	 	 	 	 	 	 	 */
 
 
-typedef OBIDMS_avl_group_p Obi_indexer_p; 		/**< Typedef to refer to the used indexer structure.
+typedef struct OBIDMS_avl_group Obi_indexer;	/**< Typedef to refer to the used indexer structure.
+ 	 	 	 	 	 	 	 	 	 	 	 	 */
+typedef OBIDMS_avl_group_p Obi_indexer_p; 		/**< Typedef to refer to the pointer of the used indexer structure.
  	 	 	 	 	 	 	 	 	 	 	 	 */
 
 
