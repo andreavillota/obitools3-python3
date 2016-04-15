@@ -208,6 +208,9 @@ void obi_dms_list_indexer(OBIDMS_p dms, Obi_indexer_p indexer);
 int obi_dms_unlist_indexer(OBIDMS_p dms, Obi_indexer_p indexer);
 
 
+char* obi_dms_get_path(OBIDMS_p dms);
+
+
 /**	TODO
  * @brief Internal function getting the full path of a file or a directory from its
  *        path relative to a directory file descriptor.
@@ -224,7 +227,7 @@ int obi_dms_unlist_indexer(OBIDMS_p dms, Obi_indexer_p indexer);
  * @since June 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* get_full_path(OBIDMS_p dms, const char* path_name);
+char* obi_dms_get_full_path(OBIDMS_p dms, const char* path_name);
 
 
 /**
