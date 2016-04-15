@@ -65,8 +65,8 @@ cdef class OBI_Nuc_Seq_Stored(OBIView_line) :
     cpdef get_sequence(self) :
         return self[bytes2str(NUC_SEQUENCE_COLUMN)]
     
-    def __str__(self) :
-        return self[bytes2str(NUC_SEQUENCE_COLUMN)]    # or not
+#    def __str__(self) :
+#        return self[bytes2str(NUC_SEQUENCE_COLUMN)]    # or not
     
 #    cpdef str reverse_complement(self) :    TODO in C ?
 #        pass
