@@ -42,7 +42,7 @@
  	 	 	 	 	 	 	 	 	 	 	 	 */
 
 
-typedef int32_t obiversion_t; 	/**< TODO double
+typedef int32_t obiversion_t; 	/**< TODO put dans obitypes.h
                                  */
 
 

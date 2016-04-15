@@ -558,7 +558,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p    dms,
 	if (((data_type == OBI_STR) || (data_type == OBI_SEQ)) && (strcmp(indexer_name, "") == 0))
 	{	// TODO make function in obiblob_indexer.c and discuss the fact that it's here
 		strcpy(final_indexer_name, column_name);
-		strcat(final_indexer_name, "_indexer");
+		strcat(final_indexer_name, "_indexer");	// TODO _version_indexer
 	}
 	else
 		strcpy(final_indexer_name, indexer_name);
