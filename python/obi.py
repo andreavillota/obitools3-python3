@@ -20,7 +20,8 @@ It defines classes_and_methods
 default_config = { 'software'       : "The OBITools",
                    'log'            : False,
                    'loglevel'       : 'INFO',
-                   'progress'       : True
+                   'progress'       : True,
+                   'defaultdms'     : None
                   }
 
 root_config_name='obi'

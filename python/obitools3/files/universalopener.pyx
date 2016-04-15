@@ -14,7 +14,7 @@ cpdef CompressedFile uopen(str name, mode='r'):
     
     try:
         f = urlopen(name)
-    except ValueError:
+    except:
         f = open(name,mode) 
         
     c = CompressedFile(f)
