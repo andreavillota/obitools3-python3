@@ -352,7 +352,7 @@ cdef class OBIView :
                      index_t nb_lines=0, 
                      index_t nb_elements_per_line=1,    # TODO 1?
                      list elements_names=None,
-                     str indexer_name="default_indexer",
+                     str indexer_name="",
                      str comments="",
                      bint create=True   # TODO
                      ) :
