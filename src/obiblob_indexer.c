@@ -15,10 +15,6 @@
 
 #include "obiblob_indexer.h"
 #include "obidms.h"
-#include "obiavl.h"
-
-
-#define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
 
 
 inline int obi_indexer_exists(OBIDMS_p dms, const char* name);
