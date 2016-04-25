@@ -70,8 +70,6 @@ cdef extern from "obidmscolumn.h" nogil:
                                                            obiversion_t version_number)
     
     int obi_close_header(OBIDMS_column_header_p header)
-        
-    char* obi_column_format_date(time_t date)
 
     int obi_select(OBIDMS_column_p line_selection_column, index_t line_to_grep)
 
