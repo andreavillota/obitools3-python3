@@ -8,13 +8,9 @@ from posix.types cimport time_t
 cdef extern from *:
     ctypedef char* const_char_p "const char*"
 
+
 cdef extern from "encode.h" nogil:
     bint only_ATGC(const_char_p seq)
-
-
-cdef extern from "obidmscolumn.h" nogil:
-
-    ctypedef int32_t obiversion_t
 
 
 cdef extern from "obitypes.h" nogil:
@@ -37,9 +33,11 @@ cdef extern from "obitypes.h" nogil:
     
     ctypedef OBIBool obibool_t
     ctypedef int32_t obiint_t
-    ctypedef double obifloat_t
-    ctypedef char obichar_t  
+    ctypedef double  obifloat_t
+    ctypedef char    obichar_t  
     ctypedef int64_t index_t
+
+    ctypedef int32_t obiversion_t
 
     extern obiint_t      OBIInt_NA
     extern index_t       OBIIdx_NA
