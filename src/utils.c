@@ -17,11 +17,11 @@
 #include <stdlib.h>
 #include <dirent.h>
 #include <unistd.h>
+#include <time.h>
 
 #include "utils.h"
 #include "obidebug.h"
 #include "obierrno.h"
-#include "obidms.h"
 
 
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
@@ -35,17 +35,17 @@
  **********************************************************************/
 
 
-int count_dir(char *dir)
+int count_dir(char* dir_path)
 {
-	struct dirent *dp;
-	DIR *fd;
-	int count;
+	struct dirent* dp;
+	DIR*           fd;
+	int            count;
 
 	count = 0;
-	if ((fd = opendir(dir)) == NULL)
+	if ((fd = opendir(dir_path)) == NULL)
 	{
 		obi_set_errno(OBI_UTILS_ERROR);
-		obidebug(1, "Error opening a directory: %s\n", dir);
+		obidebug(1, "Error opening a directory: %s\n", dir_path);
 		return -1;
 	}
 	while ((dp = readdir(fd)) != NULL)
@@ -54,5 +54,33 @@ int count_dir(char *dir)
 			continue;
 		count++;
 	}
+
 	return count;
 }
+
+
+char* obi_format_date(time_t date)
+{
+	char*       formatted_time;
+	struct tm*  tmp;
+
+	formatted_time = (char*) malloc(FORMATTED_TIME_LENGTH*sizeof(char));
+
+	tmp = localtime(&date);
+	if (tmp == NULL)
+	{
+		obi_set_errno(OBICOL_UNKNOWN_ERROR);
+		obidebug(1, "\nError formatting a date");
+		return NULL;
+	}
+
+	if (strftime(formatted_time, FORMATTED_TIME_LENGTH, "%c", tmp) == 0)
+	{
+		obi_set_errno(OBICOL_UNKNOWN_ERROR);
+		obidebug(1, "\nError formatting a date");
+		return NULL;
+	}
+
+	return formatted_time;
+}
+
