@@ -8,7 +8,7 @@
 ../../../src/dna_seq_indexer.c
 ../../../src/encode.h
 ../../../src/encode.c
-../../../src/MurmurHash2.h
+../../../src/murmurhash2.h
 ../../../src/murmurhash2.c
 ../../../src/obiavl.h
 ../../../src/obiavl.c
