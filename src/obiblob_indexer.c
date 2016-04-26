@@ -22,19 +22,19 @@
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
 
 
-inline int obi_indexer_exists(OBIDMS_p dms, const char* name);
+//inline int obi_indexer_exists(OBIDMS_p dms, const char* name);
 
-inline Obi_indexer_p obi_indexer(OBIDMS_p dms, const char* name);
+//inline Obi_indexer_p obi_indexer(OBIDMS_p dms, const char* name);
 
-inline Obi_indexer_p obi_create_indexer(OBIDMS_p dms, const char* name);
+//inline Obi_indexer_p obi_create_indexer(OBIDMS_p dms, const char* name);
 
-inline Obi_indexer_p obi_open_indexer(OBIDMS_p dms, const char* name);
+//inline Obi_indexer_p obi_open_indexer(OBIDMS_p dms, const char* name);
 
-inline int obi_close_indexer(Obi_indexer_p indexer);
+//inline int obi_close_indexer(Obi_indexer_p indexer);
 
-inline index_t obi_indexer_add(Obi_indexer_p indexer, Obi_blob_p value);
+//inline index_t obi_indexer_add(Obi_indexer_p indexer, Obi_blob_p value);
 
-inline Obi_blob_p obi_indexer_get(Obi_indexer_p indexer, index_t idx);
+//inline Obi_blob_p obi_indexer_get(Obi_indexer_p indexer, index_t idx);
 
 
 char* obi_build_indexer_name(const char* column_name, obiversion_t column_version)
