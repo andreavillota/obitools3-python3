@@ -1,5 +1,3 @@
-../../../src/obidmscolumn_str.c
-../../../src/obidmscolumn_str.h
 ../../../src/bloom.h
 ../../../src/bloom.c
 ../../../src/char_str_indexer.h
@@ -39,3 +37,15 @@
 ../../../src/obiview.c
 ../../../src/utils.h
 ../../../src/utils.c
+../../../src/obidmscolumn_bool.c
+../../../src/obidmscolumn_bool.h
+../../../src/obidmscolumn_char.c
+../../../src/obidmscolumn_char.h
+../../../src/obidmscolumn_float.c
+../../../src/obidmscolumn_float.h
+../../../src/obidmscolumn_int.c
+../../../src/obidmscolumn_int.h
+../../../src/obidmscolumn_seq.c
+../../../src/obidmscolumn_seq.h
+../../../src/obidmscolumn_str.c
+../../../src/obidmscolumn_str.h

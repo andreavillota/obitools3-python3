@@ -106,7 +106,7 @@ def run(config):
         raise RuntimeError('No file format specified')
     
     # Temporary way to handle NA values
-    NA_list = ["nan"]
+    #NA_list = ["nan"]
     
     # Create DMS
     d = OBIDMS(config['obi']['defaultdms'])
@@ -126,10 +126,11 @@ def run(config):
             view[i][tag] = seq['tags'][tag]
         i+=1
 
-    print(view)
-   # print(view.__repr__())
+   #print(view)
+    print(view.__repr__())
 
     view.save_and_close()
     d.close()
-
+    
+    print("Done.")
         

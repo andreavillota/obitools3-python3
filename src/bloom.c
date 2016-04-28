@@ -26,9 +26,9 @@
 #define MAKESTRING(n) STRING(n)
 #define STRING(n) #n
 
-#ifdef __linux__
-unsigned detect_bucket_size(unsigned fallback_size);
-#endif
+//#ifdef __linux__										// TODO commented because triggers error on luke21
+//unsigned detect_bucket_size(unsigned fallback_size);
+//#endif
 
 
 static int test_bit_set_bit(unsigned char * buf, unsigned int x, int set_bit)
@@ -89,11 +89,11 @@ static void setup_buckets(struct bloom * bloom, unsigned int cache_size)
   // either compute it or use built-in default
 
   if (cache_size == 0) {
-#ifdef __linux__
-    cache_size = detect_bucket_size(BLOOM_BUCKET_SIZE_FALLBACK);
-#else
+//#ifdef __linux__													// TODO commented because triggers error on luke21
+//    cache_size = detect_bucket_size(BLOOM_BUCKET_SIZE_FALLBACK);
+//#else
     cache_size = BLOOM_BUCKET_SIZE_FALLBACK;
-#endif
+//#endif
   }
 
   bloom->buckets = (bloom->bytes / cache_size);
