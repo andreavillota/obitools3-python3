@@ -561,7 +561,7 @@ Obi_indexer_p obi_dms_get_indexer_from_list(OBIDMS_p dms, const char* indexer_na
 }
 
 
-void obi_dms_list_indexer(OBIDMS_p dms, Obi_indexer_p indexer)
+void obi_dms_list_indexer(OBIDMS_p dms, Obi_indexer_p indexer)  	// TODO add check if indexer already in list?
 {
 	*(((dms->opened_indexers)->indexers)+((dms->opened_indexers)->nb_opened_indexers)) = indexer;
 	((dms->opened_indexers)->nb_opened_indexers)++;

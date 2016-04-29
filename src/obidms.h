@@ -230,6 +230,8 @@ OBIDMS_column_p obi_dms_get_column_from_list(OBIDMS_p dms, const char* column_na
 /**
  * @brief Adds a column identified by its name and its version number in the list of opened columns.
  *
+ * @warning obi_dms_get_column_from_list() should be used first to check if the column isn't already listed.
+ *
  * @param dms The OBIDMS.
  * @param column A pointer on the column that should be added in the list of opened columns.
  *
@@ -268,6 +270,8 @@ Obi_indexer_p obi_dms_get_indexer_from_list(OBIDMS_p dms, const char* indexer_na
 
 /**
  * @brief Adds an indexer identified by its name in the list of opened indexers.
+ *
+ * @warning obi_dms_get_indexer_from_list() should be used first to check if the indexer isn't already listed.
  *
  * @param dms The OBIDMS.
  * @param indexer A pointer on the indexer that should be added in the list of opened indexers.
