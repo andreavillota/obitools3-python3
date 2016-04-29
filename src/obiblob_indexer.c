@@ -36,6 +36,8 @@ inline index_t obi_indexer_add(Obi_indexer_p indexer, Obi_blob_p value);
 
 inline Obi_blob_p obi_indexer_get(Obi_indexer_p indexer, index_t idx);
 
+inline const char* obi_indexer_get_name(Obi_indexer_p indexer);
+
 
 char* obi_build_indexer_name(const char* column_name, obiversion_t column_version)
 {
