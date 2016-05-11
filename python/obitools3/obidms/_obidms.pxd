@@ -6,11 +6,12 @@ from .capi.obiview      cimport Obiview_p
 from .capi.obitypes     cimport obiversion_t, OBIType_t, index_t
 from ._obitaxo          cimport OBI_Taxonomy
 
+
 cdef class OBIDMS_column:
 
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
-    cdef  Obiview_p          view
+    cdef  OBIView            view
     cdef  str                data_type
     cdef  str                dms_name
     cdef  str                column_name

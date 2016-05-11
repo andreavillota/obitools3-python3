@@ -10,6 +10,8 @@
 ../../../src/encode.c
 ../../../src/murmurhash2.h
 ../../../src/murmurhash2.c
+../../../src/obi_align.h
+../../../src/obi_align.c
 ../../../src/obiavl.h
 ../../../src/obiavl.c
 ../../../src/obiblob_indexer.h
@@ -37,6 +39,8 @@
 ../../../src/obiview.c
 ../../../src/utils.h
 ../../../src/utils.c
+../../../src/sse_banded_LCS_alignment.h
+../../../src/sse_banded_LCS_alignment.c
 ../../../src/obidmscolumn_bool.c
 ../../../src/obidmscolumn_bool.h
 ../../../src/obidmscolumn_char.c
