@@ -30,6 +30,8 @@ inline Obi_indexer_p obi_create_indexer(OBIDMS_p dms, const char* name);
 
 inline Obi_indexer_p obi_open_indexer(OBIDMS_p dms, const char* name);
 
+inline Obi_indexer_p obi_clone_indexer(Obi_indexer_p indexer, const char* name);
+
 inline int obi_close_indexer(Obi_indexer_p indexer);
 
 inline index_t obi_indexer_add(Obi_indexer_p indexer, Obi_blob_p value);

@@ -27,15 +27,30 @@
 int obi_column_set_obiseq_with_elt_idx(OBIDMS_column_p column, index_t line_nb, index_t element_idx, const char* value)
 {
 	index_t idx;
+	char*   new_indexer_name;
 
 	if (obi_column_prepare_to_set_value(column, line_nb) < 0)
 		return -1;
 
 	// Add the value in the indexer
 	idx = obi_index_dna_seq(column->indexer, value);
-	if (idx == -1)
-		return -1;
-
+	if (idx == -1)	// An error occurred
+	{
+		if (obi_errno == OBI_READ_ONLY_INDEXER_ERROR)
+		{
+			// If the error is that the indexer is read-only, clone it
+			new_indexer_name = obi_build_indexer_name((column->header)->name, (column->header)->version);
+			if (new_indexer_name == NULL)
+				return -1;
+			column->indexer = obi_clone_indexer(column->indexer, new_indexer_name);	// TODO Need to lock this somehow?
+			// Add the value in the new indexer
+			idx = obi_index_dna_seq(column->indexer, value);
+			if (idx == -1)
+				return -1;
+		}
+		else
+			return -1;
+	}
 	// Add the value's index in the column
 	*(((index_t*) (column->data)) + (line_nb * ((column->header)->nb_elements_per_line)) + element_idx) = idx;
 
