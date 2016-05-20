@@ -25,7 +25,7 @@
 #define OBISeq_NA ("\0")			/**< NA value for the type OBI_SEQ */  // TODO discuss
 #define OBIStr_NA ("\0")			/**< NA value for the type OBI_STR */  // TODO discuss
 #define OBIQual_char_NA ("\0")		/**< NA value for the type OBI_QUAL if the quality is in character string format */  // TODO test and discuss
-#define OBIQual_int_NA ("\0")		/**< NA value for the type OBI_QUAL if the quality is in integer format */  // TODO test and discuss
+#define OBIQual_int_NA (NULL)		/**< NA value for the type OBI_QUAL if the quality is in integer format */  // TODO test and discuss
 
 
 /**

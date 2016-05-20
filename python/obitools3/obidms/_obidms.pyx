@@ -17,6 +17,7 @@ from .capi.obitypes cimport const_char_p, \
                             OBI_FLOAT, \
                             OBI_BOOL, \
                             OBI_CHAR, \
+                            OBI_QUAL, \
                             OBI_STR, \
                             OBI_SEQ, \
                             name_data_type, \
@@ -42,6 +43,8 @@ from ._obidmscolumn_bool cimport OBIDMS_column_bool, \
 
 from ._obidmscolumn_char cimport OBIDMS_column_char, \
                                  OBIDMS_column_multi_elts_char
+
+from ._obidmscolumn_qual cimport OBIDMS_column_qual
 
 from ._obidmscolumn_str cimport OBIDMS_column_str, \
                                 OBIDMS_column_multi_elts_str
@@ -71,7 +74,8 @@ from .capi.obiview cimport Obiview_p, \
                            VIEW_TYPE_NUC_SEQS, \
                            NUC_SEQUENCE_COLUMN, \
                            ID_COLUMN, \
-                           DEFINITION_COLUMN
+                           DEFINITION_COLUMN, \
+                           QUALITY_COLUMN
                            
 from libc.stdlib cimport malloc
 from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
@@ -187,6 +191,11 @@ cdef class OBIDMS_column :
                 subclass = OBIDMS_column_char
             else :
                 subclass = OBIDMS_column_multi_elts_char
+        elif col_type == OBI_QUAL :
+            if col_one_element_per_line :
+                subclass = OBIDMS_column_qual
+#            else :    # TODO
+#                subclass = OBIDMS_column_multi_elts_qual
         elif col_type == OBI_STR :
             if col_one_element_per_line :
                 subclass = OBIDMS_column_str
@@ -355,6 +364,8 @@ cdef class OBIView :
                 data_type = OBI_BOOL
             elif type == 'OBI_CHAR' :
                 data_type = OBI_CHAR
+            elif type == 'OBI_QUAL' :
+                data_type = OBI_QUAL
             elif type == 'OBI_STR' :
                 data_type = OBI_STR
             elif type == 'OBI_SEQ' :
@@ -489,6 +500,7 @@ cdef class OBIView_NUC_SEQS(OBIView):
         self.ids = self.columns[bytes2str(ID_COLUMN)]
         self.sequences = self.columns[bytes2str(NUC_SEQUENCE_COLUMN)]
         self.definitions = self.columns[bytes2str(DEFINITION_COLUMN)]
+        self.qualities = self.columns[bytes2str(QUALITY_COLUMN)]
 
 
     cpdef delete_column(self, str column_name) :
@@ -537,6 +549,7 @@ cdef class OBIView_line :
     
     def __setitem__(self, str column_name, object value):
         # TODO detect multiple elements (dict type)? put somewhere else? but more risky (in get)
+        # TODO OBI_QUAL ?
         cdef type value_type
         cdef str value_obitype
         if column_name not in self.view :

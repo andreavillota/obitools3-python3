@@ -35,7 +35,7 @@
  * @since October 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-Obi_blob_p obi_str_to_blob(char* value);
+Obi_blob_p obi_str_to_blob(const char* value);
 
 
 /**
@@ -80,7 +80,7 @@ index_t obi_index_char_str(Obi_indexer_p indexer, const char* value);
  * @since April 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* obi_retrieve_char_str(Obi_indexer_p indexer, index_t idx);
+const char* obi_retrieve_char_str(Obi_indexer_p indexer, index_t idx);
 
 
 #endif /* CHAR_STR_INDEXER_H_ */

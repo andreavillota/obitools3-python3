@@ -24,6 +24,7 @@
 #include "obidmscolumn_char.h"
 #include "obidmscolumn_float.h"
 #include "obidmscolumn_int.h"
+#include "obidmscolumn_qual.h"
 #include "obidmscolumn_seq.h"
 #include "obidmscolumn_str.h"
 #include "obierrno.h"
@@ -600,8 +601,6 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
 
 	if (view_to_clone == NULL)
 	{
-		// TODO Add quality column?
-
 		// Adding sequence column
 		if (obi_view_add_column(view, NUC_SEQUENCE_COLUMN, -1, OBI_SEQ, 0, 1, NUC_SEQUENCE_COLUMN, "", "Nucleotide sequences", true) < 0)
 		{
@@ -616,6 +615,12 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
 		}
 		// Adding definition column
 		if (obi_view_add_column(view, DEFINITION_COLUMN, -1, OBI_STR, 0, 1, DEFINITION_COLUMN, "", "Definitions", true) < 0)
+		{
+			obidebug(1, "Error adding an obligatory column in a nucleotide sequences view");
+			return NULL;
+		}
+		// Adding quality column
+		if (obi_view_add_column(view, QUALITY_COLUMN, -1, OBI_QUAL, 0, 1, QUALITY_COLUMN, "", "Sequence qualities", true) < 0)
 		{
 			obidebug(1, "Error adding an obligatory column in a nucleotide sequences view");
 			return NULL;
@@ -1485,6 +1490,78 @@ obiint_t obi_column_get_obiint_with_elt_name_in_view(Obiview_p view, OBIDMS_colu
 	if (element_idx == OBIIdx_NA)
 		return OBIInt_NA;
 	return obi_column_get_obiint_with_elt_idx_in_view(view, column, line_nb, element_idx);
+}
+
+/****************************************/
+
+
+/*********** FOR QUAL COLUMNS ***********/
+
+int obi_column_set_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const char* value)
+{
+	if (prepare_to_set_value_in_column(view, &column, &line_nb) < 0)
+		return -1;
+	return obi_column_set_obiqual_char_with_elt_idx(column, line_nb, element_idx, value);
+}
+
+
+int obi_column_set_obiqual_int_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const uint8_t* value, int value_length)
+{
+	if (prepare_to_set_value_in_column(view, &column, &line_nb) < 0)
+		return -1;
+	return obi_column_set_obiqual_int_with_elt_idx(column, line_nb, element_idx, value, value_length);
+}
+
+
+char* obi_column_get_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx)
+{
+	if (prepare_to_get_value_from_column(view, &line_nb) < 0)
+		return OBIQual_char_NA;
+	return obi_column_get_obiqual_char_with_elt_idx(column, line_nb, element_idx);
+}
+
+
+const uint8_t* obi_column_get_obiqual_int_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, int* value_length)
+{
+	if (prepare_to_get_value_from_column(view, &line_nb) < 0)
+		return OBIQual_int_NA;
+	return obi_column_get_obiqual_int_with_elt_idx(column, line_nb, element_idx, value_length);
+}
+
+
+int obi_column_set_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const char* value)
+{
+	index_t element_idx = obi_column_get_element_index_from_name(column, element_name);
+	if (element_idx == OBIIdx_NA)
+		return -1;
+	return obi_column_set_obiqual_char_with_elt_idx_in_view(view, column, line_nb, element_idx, value);
+}
+
+
+int obi_column_set_obiqual_int_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const uint8_t* value, int value_length)
+{
+	index_t element_idx = obi_column_get_element_index_from_name(column, element_name);
+	if (element_idx == OBIIdx_NA)
+		return -1;
+	return obi_column_set_obiqual_int_with_elt_idx_in_view(view, column, line_nb, element_idx, value, value_length);
+}
+
+
+char* obi_column_get_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name)
+{
+	index_t element_idx = obi_column_get_element_index_from_name(column, element_name);
+	if (element_idx == OBIIdx_NA)
+		return OBIQual_char_NA;
+	return obi_column_get_obiqual_char_with_elt_idx_in_view(view, column, line_nb, element_idx);
+}
+
+
+const uint8_t* obi_column_get_obiqual_int_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, int* value_length)
+{
+	index_t element_idx = obi_column_get_element_index_from_name(column, element_name);
+	if (element_idx == OBIIdx_NA)
+		return OBIQual_int_NA;
+	return obi_column_get_obiqual_int_with_elt_idx_in_view(view, column, line_nb, element_idx, value_length);
 }
 
 /****************************************/

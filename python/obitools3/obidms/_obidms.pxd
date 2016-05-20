@@ -70,6 +70,7 @@ cdef class OBIView_NUC_SEQS(OBIView):
     cdef OBIDMS_column ids
     cdef OBIDMS_column sequences
     cdef OBIDMS_column definitions
+    cdef OBIDMS_column qualities
     
     cpdef delete_column(self, str column_name)
     

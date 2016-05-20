@@ -12,6 +12,8 @@ from .obitypes           cimport const_char_p, \
 from ..capi.obidms       cimport OBIDMS_p
 from ..capi.obidmscolumn cimport OBIDMS_column_p
 
+from libc.stdint cimport uint8_t
+
 
 cdef extern from "obiview.h" nogil:
 
@@ -19,6 +21,7 @@ cdef extern from "obiview.h" nogil:
     extern const_char_p NUC_SEQUENCE_COLUMN
     extern const_char_p ID_COLUMN
     extern const_char_p DEFINITION_COLUMN
+    extern const_char_p QUALITY_COLUMN
 
     struct Obiview_t :
         OBIDMS_p            dms
@@ -202,6 +205,54 @@ cdef extern from "obiview.h" nogil:
                                                             OBIDMS_column_p column, 
                                                             index_t line_nb, 
                                                             index_t element_idx)
+
+    int obi_column_set_obiqual_char_with_elt_idx_in_view(Obiview_p view, 
+                                                         OBIDMS_column_p column, 
+                                                         index_t line_nb, 
+                                                         index_t element_idx, 
+                                                         const char* value)
+
+    int obi_column_set_obiqual_int_with_elt_idx_in_view(Obiview_p view, 
+                                                        OBIDMS_column_p column, 
+                                                        index_t line_nb, 
+                                                        index_t element_idx, 
+                                                        const uint8_t* value, 
+                                                        int value_length)
+
+    char* obi_column_get_obiqual_char_with_elt_idx_in_view(Obiview_p view, 
+                                                           OBIDMS_column_p column, 
+                                                           index_t line_nb, 
+                                                           index_t element_idx)
+
+    const uint8_t* obi_column_get_obiqual_int_with_elt_idx_in_view(Obiview_p view, 
+                                                                   OBIDMS_column_p column, 
+                                                                   index_t line_nb, 
+                                                                   index_t element_idx, 
+                                                                   int* value_length)
+
+    int obi_column_set_obiqual_char_with_elt_name_in_view(Obiview_p view, 
+                                                          OBIDMS_column_p column, 
+                                                          index_t line_nb, 
+                                                          const char* element_name, 
+                                                          const char* value)
+
+    int obi_column_set_obiqual_int_with_elt_name_in_view(Obiview_p view, 
+                                                         OBIDMS_column_p column, 
+                                                         index_t line_nb, 
+                                                         const char* element_name, 
+                                                         const uint8_t* value, 
+                                                         int value_length)
+
+    char* obi_column_get_obiqual_char_with_elt_name_in_view(Obiview_p view, 
+                                                            OBIDMS_column_p column, 
+                                                            index_t line_nb, 
+                                                            const char* element_name)
+
+    const uint8_t* obi_column_get_obiqual_int_with_elt_name_in_view(Obiview_p view, 
+                                                                    OBIDMS_column_p column, 
+                                                                    index_t line_nb, 
+                                                                    const char* element_name, 
+                                                                    int* value_length)
 
     int obi_column_set_obistr_with_elt_name_in_view(Obiview_p view,
                                                     OBIDMS_column_p column, 

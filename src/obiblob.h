@@ -23,6 +23,8 @@
 
 #define ELEMENT_SIZE_STR (8)		/**< The size of an element from a value of type character string.
                               	  	 */
+#define ELEMENT_SIZE_UINT8 (8)		/**< The size of an element from a value of type uint8_t.
+                              	  	 */
 #define ELEMENT_SIZE_SEQ_2 (2)		/**< The size of an element from a value of type DNA sequence encoded on 2 bits.
                               	  	 */
 #define ELEMENT_SIZE_SEQ_4 (4)		/**< The size of an element from a value of type DNA sequence encoded on 4 bits.

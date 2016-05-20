@@ -36,7 +36,7 @@ if __name__ == '__main__':
         if l['score'] > 350 : 
             line_selec.append(i)
         i+=1
-        
+
     new_v = d.new_view(args.new_view, view_to_clone=v, line_selection=line_selec, view_type="NUC_SEQS_VIEW", comments="obigrep "+args.view+" to "+args.new_view) #args.key+" "+str(args.comparison)+" "+str(args.value)+" "+)
 
     print("\n")

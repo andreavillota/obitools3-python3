@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <math.h>
 
+#include "dna_seq_indexer.h"
 #include "obiblob.h"
 #include "obiblob_indexer.h"
 #include "obidebug.h"
