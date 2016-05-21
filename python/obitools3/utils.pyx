@@ -1,7 +1,5 @@
 #cython: language_level=3
 
-import sys
-import io
 
 cdef bytes str2bytes(str string):
     """

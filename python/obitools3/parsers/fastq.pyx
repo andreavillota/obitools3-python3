@@ -8,6 +8,8 @@ Created on 30 mars 2016
 
 
 
+
+
 def fastqIterator(lineiterator, int buffersize=100000000):
     cdef LineBuffer lb
     cdef str        ident
@@ -36,6 +38,5 @@ def fastqIterator(lineiterator, int buffersize=100000000):
                 "tags"       : tags,
                 "annotation" : {}
               }
-        
         
         
