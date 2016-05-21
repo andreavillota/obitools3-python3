@@ -9,6 +9,7 @@ cdef class MagicKeyFile:
     cdef int    pos
     
     cpdef bytes read(self,int size=?)
+    cpdef bytes read1(self,int size=?)
     cpdef int tell(self)
 
     
