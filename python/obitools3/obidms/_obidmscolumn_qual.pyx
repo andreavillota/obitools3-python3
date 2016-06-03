@@ -32,7 +32,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         value = obi_column_get_obiqual_int_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, &value_length)
         if obi_errno > 0 :
             raise IndexError(line_nb)
-        if value == NULL :  # TODO
+        if value == OBIQual_int_NA :
             result = None
         else :
             result = []
@@ -47,7 +47,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         value = obi_column_get_obiqual_char_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0)
         if obi_errno > 0 :
             raise IndexError(line_nb)
-        if strcmp(value, OBIQual_char_NA) == 0 :
+        if value == OBIQual_char_NA :
             result = None
         else :
             result = bytes2str(value)
@@ -58,7 +58,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         cdef uint8_t* value_b
         cdef int      value_length
         if value is None :
-            value_b = NULL   # TODO
+            value_b = OBIQual_int_NA
             value_length = 0
         else :
             value_length = len(value)
@@ -80,7 +80,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
             raise Exception("Problem setting a value in a column")
 
 
-# TODO OR NOT?
+# TODO
 # cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
 # 
 # 
