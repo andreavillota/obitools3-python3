@@ -33,6 +33,8 @@ int obi_column_set_obiqual_char_with_elt_idx(OBIDMS_column_p column, index_t lin
 	int 	 i;
 	int		 ret_value;
 
+	// TODO NA
+
 	int_value_length = strlen(value);
 	int_value = (uint8_t*) malloc(int_value_length * sizeof(uint8_t));
 
@@ -56,17 +58,24 @@ int obi_column_set_obiqual_int_with_elt_idx(OBIDMS_column_p column, index_t line
 	if (obi_column_prepare_to_set_value(column, line_nb) < 0)
 		return -1;
 
+	// TODO NA
+
 	// Add the value in the indexer
 	idx = obi_index_uint8(column->indexer, value, value_length);
 	if (idx == -1)	// An error occurred
 	{
 		if (obi_errno == OBI_READ_ONLY_INDEXER_ERROR)
 		{
+			// TODO PUT IN A COLUMN FUNCTION
 			// If the error is that the indexer is read-only, clone it
 			new_indexer_name = obi_build_indexer_name((column->header)->name, (column->header)->version);
 			if (new_indexer_name == NULL)
 				return -1;
 			column->indexer = obi_clone_indexer(column->indexer, new_indexer_name);	// TODO Need to lock this somehow?
+			strcpy((column->header)->indexer_name, new_indexer_name);
+			free(new_indexer_name);
+			obi_set_errno(0);
+
 			// Add the value in the new indexer
 			idx = obi_index_uint8(column->indexer, value, value_length);
 			if (idx == -1)
@@ -90,6 +99,8 @@ char* obi_column_get_obiqual_char_with_elt_idx(OBIDMS_column_p column, index_t l
 	int			   i;
 
 	int_value = obi_column_get_obiqual_int_with_elt_idx(column, line_nb, element_idx, &int_value_length);
+
+	// TODO NA
 
 	value = (char*) malloc((int_value_length + 1) * sizeof(char));
 
