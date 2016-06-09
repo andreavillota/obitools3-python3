@@ -44,7 +44,8 @@ from ._obidmscolumn_bool cimport OBIDMS_column_bool, \
 from ._obidmscolumn_char cimport OBIDMS_column_char, \
                                  OBIDMS_column_multi_elts_char
 
-from ._obidmscolumn_qual cimport OBIDMS_column_qual
+from ._obidmscolumn_qual cimport OBIDMS_column_qual, \
+                                 OBIDMS_column_multi_elts_qual
 
 from ._obidmscolumn_str cimport OBIDMS_column_str, \
                                 OBIDMS_column_multi_elts_str
@@ -194,8 +195,8 @@ cdef class OBIDMS_column :
         elif col_type == OBI_QUAL :
             if col_one_element_per_line :
                 subclass = OBIDMS_column_qual
-#            else :    # TODO
-#                subclass = OBIDMS_column_multi_elts_qual
+            else :
+                subclass = OBIDMS_column_multi_elts_qual
         elif col_type == OBI_STR :
             if col_one_element_per_line :
                 subclass = OBIDMS_column_str
