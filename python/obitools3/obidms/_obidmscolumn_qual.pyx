@@ -58,26 +58,24 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         cdef uint8_t* value_b
         cdef int      value_length
         if value is None :
-            value_b = OBIQual_int_NA
-            value_length = 0
+            if obi_column_set_obiqual_int_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBIQual_int_NA, 0) < 0:
+                raise Exception("Problem setting a value in a column")
         else :
             value_length = len(value)
             value_b = <uint8_t*> malloc(value_length * sizeof(uint8_t))
             for i in range(value_length) :
                 value_b[i] = <uint8_t>value[i]
-        if obi_column_set_obiqual_int_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b, value_length) < 0:
-            raise Exception("Problem setting a value in a column")
-        if value is not None :
+            if obi_column_set_obiqual_int_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b, value_length) < 0:
+                raise Exception("Problem setting a value in a column")
             free(value_b)
 
     cpdef set_str_line(self, index_t line_nb, object value):
-        cdef bytes value_b
         if value is None :
-            value_b = OBIQual_char_NA
+            if obi_column_set_obiqual_int_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBIQual_int_NA, 0) < 0:
+                raise Exception("Problem setting a value in a column")
         else :
-            value_b = str2bytes(value)
-        if obi_column_set_obiqual_char_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
-            raise Exception("Problem setting a value in a column")
+            if obi_column_set_obiqual_char_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
+                raise Exception("Problem setting a value in a column")
 
 
 # TODO

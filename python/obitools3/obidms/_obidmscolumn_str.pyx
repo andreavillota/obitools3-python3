@@ -26,13 +26,12 @@ cdef class OBIDMS_column_str(OBIDMS_column):
         return result
 
     cpdef set_line(self, index_t line_nb, object value):
-        cdef bytes value_b
         if value is None :
-            value_b = OBIStr_NA
+            if obi_column_set_obistr_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBIStr_NA) < 0:
+                raise Exception("Problem setting a value in a column")
         else :
-            value_b = str2bytes(value)
-        if obi_column_set_obistr_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
-            raise Exception("Problem setting a value in a column")
+            if obi_column_set_obistr_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
+                raise Exception("Problem setting a value in a column")
 
 
 cdef class OBIDMS_column_multi_elts_str(OBIDMS_column_multi_elts):

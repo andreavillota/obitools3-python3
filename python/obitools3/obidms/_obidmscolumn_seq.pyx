@@ -31,13 +31,12 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
         return result
 
     cpdef set_line(self, index_t line_nb, object value):
-        cdef bytes value_b
         if value is None :
-            value_b = OBISeq_NA
+            if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBISeq_NA) < 0:
+                raise Exception("Problem setting a value in a column")
         else :
-            value_b = str2bytes(value)
-        if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
-            raise Exception("Problem setting a value in a column")
+            if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
+                raise Exception("Problem setting a value in a column")
     
     # TODO choose alignment type (lcs or other) with supplementary argument
     cpdef align(self, 
