@@ -33,6 +33,7 @@ int obi_column_set_obiqual_char_with_elt_idx(OBIDMS_column_p column, index_t lin
 	int 	 i;
 	int		 ret_value;
 
+	// Check NA value
 	if (value == OBIQual_char_NA)
 	{
 		ret_value = obi_column_set_obiqual_int_with_elt_idx(column, line_nb, element_idx, OBIQual_int_NA, 0);
