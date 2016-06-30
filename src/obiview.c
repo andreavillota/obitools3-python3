@@ -44,39 +44,50 @@
 
 
 /**
- * Internal function building the file name where obiviews are stored.
+ * Internal function building the file name where the informations about an obiview are stored.
  *
  * @warning The returned pointer has to be freed by the caller.
  *
  * @returns A pointer to the file name.
  * @retval NULL if an error occurred.
  *
- * @param dms_name The name of the OBIDMS.
+ * @param view_name The name of the view.
  *
- * @since December 2015
+ * @since June 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-static char* build_obiview_file_name();
+static char* build_obiview_file_name(const char* view_name);	// TODO delete after discussion
 
 
-/**	TODO public?
- * Internal function creating the file containing basic informations on the OBIDMS.
+/**
+ * @brief Internal function creating a file containing all the informations on a view.
  *
- * This file contains:
- * 		- The endianness of the platform
+ * The file is named with the name of the view.
  *
- * @warning The returned pointer has to be freed by the caller.
- *
- * @param dms_file_descriptor The file descriptor for the OBIDMS directory.
- * @param dms_name The name of the OBIDMS.
+ * @param dms The DMS to which the view belongs.
+ * @param view_name The name of the view.
  *
  * @retval 0 if the operation was successfully completed.
  * @retval -1 if an error occurred.
  *
- * @since November 2015
+ * @since June 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int create_obiview_file(int dms_file_descriptor);
+int create_obiview_file(OBIDMS_p dms, const char* view_name);
+
+
+/**
+ * @brief Internal function to update the column references of a view.
+ *
+ * The column references stored in the mapped view infos structures are updated
+ * to match the columns opened in the opened view structure.
+ *
+ * @param view A pointer on the view.
+ *
+ * @since June 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+void update_column_refs(Obiview_p view);
 
 
 /**
@@ -160,46 +171,31 @@ int prepare_to_get_value_from_column(Obiview_p view, index_t* line_nb_p);
  *
  ************************************************************************/
 
-static char* build_obiview_file_name()
-{
-	char* file_name;
-
-	// Build file name
-	file_name = (char*) malloc((strlen(OBIVIEW_FILE_NAME) + 1)*sizeof(char));
-	if (file_name == NULL)
-	{
-		obi_set_errno(OBI_MALLOC_ERROR);
-		obidebug(1, "\nError allocating memory for a view file name");
-		return NULL;
-	}
-	if (sprintf(file_name, OBIVIEW_FILE_NAME) < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nProblem building an obiview file name");
-		return NULL;
-	}
-
-	return file_name;
-}
-
-
-size_t get_platform_header_size()
-{
-	size_t header_size;
-	size_t rounded_header_size;
-	double multiple;
-
-	header_size = sizeof(Obiviews_header_t);
-
-	multiple = 	ceil((double) header_size / (double) getpagesize());
-
-	rounded_header_size = multiple * getpagesize();
-
-	return rounded_header_size;
-}
+// TODO
+//static char* build_obiview_file_name(const char* view_name)
+//{
+//	char* file_name;
+//
+//	// Build file name
+//	file_name = (char*) malloc((strlen(view_name) + 1)*sizeof(char));
+//	if (file_name == NULL)
+//	{
+//		obi_set_errno(OBI_MALLOC_ERROR);
+//		obidebug(1, "\nError allocating memory for a view file name");
+//		return NULL;
+//	}
+//	if (sprintf(file_name, view_name) < 0)
+//	{
+//		obi_set_errno(OBIVIEW_ERROR);
+//		obidebug(1, "\nProblem building an obiview file name");
+//		return NULL;
+//	}
+//
+//	return file_name;
+//}
 
 
-size_t get_platform_views_size(int nb_of_views)
+size_t get_platform_view_file_size()
 {
 	size_t obiview_size;
 	size_t rounded_obiview_size;
@@ -207,7 +203,7 @@ size_t get_platform_views_size(int nb_of_views)
 
 	obiview_size = sizeof(Obiview_infos_t);
 
-	multiple = 	ceil((double) (obiview_size*nb_of_views) / (double) getpagesize());
+	multiple = 	ceil((double) (obiview_size) / (double) getpagesize());
 
 	rounded_obiview_size = multiple * getpagesize();
 
@@ -215,69 +211,37 @@ size_t get_platform_views_size(int nb_of_views)
 }
 
 
-int create_obiview_file(int dms_file_descriptor)
+int create_obiview_file(OBIDMS_p dms, const char* view_name)
 {
-	char* 				file_name;
+//	char* 				file_name;
 	int 				obiview_file_descriptor;
-	size_t  			header_size;
 	size_t  			file_size;
-	Obiviews_header_p 	header;
 
-	// Create file name
-	file_name = build_obiview_file_name();
-	if (file_name == NULL)
-		return -1;
+	// TODO
+//	// Create file name
+//	file_name = build_obiview_file_name(view_name);
+//	if (file_name == NULL)
+//		return -1;
 
     // Create file
-	obiview_file_descriptor = openat(dms_file_descriptor, file_name, O_RDWR | O_CREAT | O_EXCL, 0777);
+	obiview_file_descriptor = openat(dms->view_dir_fd, view_name, O_RDWR | O_CREAT | O_EXCL, 0777);
 	if (obiview_file_descriptor < 0)
 	{
 		obi_set_errno(OBIVIEW_ERROR);
 		obidebug(1, "\nError creating an obiview file");
-		free(file_name);
+//		free(file_name);  TODO
 		return -1;
 	}
 
-	free(file_name);
+	//free(file_name); TODO
 
 	// Truncate file to the right size
-	header_size = get_platform_header_size();
-	file_size = header_size;
+	file_size = get_platform_view_file_size();
 
 	if (ftruncate(obiview_file_descriptor, file_size) < 0)
 	{
 		obi_set_errno(OBIVIEW_ERROR);
 		obidebug(1, "\nError truncating an obiview file to the right size");
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-	// Map the header
-	header = mmap(NULL,
-  	  	   	      header_size,
-				  PROT_READ | PROT_WRITE,
-				  MAP_SHARED,
-				  obiview_file_descriptor,
-				  0
- 	 	   	   	 );
-	if (header == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping an obiview file header");
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-	// Initialize the header
-	header->header_size = header_size;
-	header->views_size = 0;
-	header->view_count = 0;
-
-	// Unmap the header
-	if (munmap(header, header_size) < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError munmapping an obiview file header");
 		close(obiview_file_descriptor);
 		return -1;
 	}
@@ -288,11 +252,24 @@ int create_obiview_file(int dms_file_descriptor)
 }
 
 
+
+void update_column_refs(Obiview_p view)
+{
+	int i;
+
+	for (i=0; i < (view->infos)->column_count; i++)
+	{
+		strcpy((((view->infos)->column_references)+i)->column_name, (((view->columns)[i])->header)->name);
+		(((view->infos)->column_references)+i)->version = (((view->columns)[i])->header)->version;
+	}
+}
+
+
 int update_lines(Obiview_p view, index_t line_count)
 {
 	int i;
 
-	for (i=0; i<(view->column_count); i++)
+	for (i=0; i<((view->infos)->column_count); i++)
 	{
 		while (line_count > (((view->columns)[i])->header)->line_count)
 		{
@@ -303,7 +280,7 @@ int update_lines(Obiview_p view, index_t line_count)
 		}
 	}
 
-	view->line_count = line_count;
+	(view->infos)->line_count = line_count;
 
 	return 0;
 }
@@ -329,7 +306,7 @@ OBIDMS_column_p clone_column_in_view(Obiview_p view, const char* column_name)
 	else
 		current_line_selection = view->line_selection;
 
-	for (i=0; i<(view->column_count); i++)
+	for (i=0; i<((view->infos)->column_count); i++)
 	{
 		if ((current_line_selection != NULL) || (!(strcmp((((view->columns)[i])->header)->name, column_name))))
 		{ // Clone with the right line selection and replace (for all columns if there is a line selection)
@@ -361,12 +338,18 @@ OBIDMS_column_p clone_column_in_view(Obiview_p view, const char* column_name)
 	{
 		obi_close_column(view->line_selection);
 		view->line_selection = NULL;
+		// Update line selection reference
+		(((view->infos)->line_selection).column_name)[0] = '\0';
+		((view->infos)->line_selection).version = -1;
 	}
 	if (view->new_line_selection != NULL)
 	{
 		obi_close_column(view->new_line_selection);
 		view->new_line_selection = NULL;
 	}
+
+	// Update column references in view infos
+	update_column_refs(view);
 
 	return column;
 }
@@ -410,7 +393,7 @@ int prepare_to_set_value_in_column(Obiview_p view, OBIDMS_column_p* column_pp, i
 		free(column_name);
 	}
 
-	if (((*line_nb_p)+1) > view->line_count)
+	if (((*line_nb_p)+1) > (view->infos)->line_count)
 	{
 		if (update_lines(view, ((*line_nb_p)+1)) < 0)
 			return -1;
@@ -422,7 +405,7 @@ int prepare_to_set_value_in_column(Obiview_p view, OBIDMS_column_p* column_pp, i
 
 int prepare_to_get_value_from_column(Obiview_p view, index_t* line_nb_p)
 {
-	if (((*line_nb_p)+1) > (view->line_count))
+	if (((*line_nb_p)+1) > ((view->infos)->line_count))
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
 		obidebug(1, "\nError trying to get a value that is beyond the current line count of the view");
@@ -444,33 +427,48 @@ int prepare_to_get_value_from_column(Obiview_p view, index_t* line_nb_p)
 
 Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_clone, index_t* line_selection, const char* comments)
 {
-	Obiview_p view;
-	int i;
-	index_t line_nb;
-	Obiviews_infos_all_p views_infos;
+	Obiview_p 			 view;
+	int 				 i;
+	index_t 			 line_nb;
+	struct dirent* 		 dp;
 
-	// Check uniqueness of name TODO but problem if view not written yet has the same name. Save lists of open views in DMS ?
-	views_infos = obi_read_view_infos(dms);
-	if (views_infos != NULL)
+	// Check uniqueness of name
+	while ((dp = readdir(dms->view_directory)) != NULL)
 	{
-		for (i=0; i<((views_infos->header)->view_count); i++)
+		if ((dp->d_name)[0] == '.')
+			continue;
+		if (strcmp(dp->d_name, view_name) == 0)	// TODO change if view name building changes
 		{
-			if (strcmp(((views_infos->view_infos)+i)->name, view_name) == 0)		// TODO discuss what to do
-			{
-				obi_set_errno(OBIVIEW_ERROR);
-				obidebug(1, "\nView name already exists for a previous view");
-				obi_close_view_infos(views_infos);
-				return NULL;
-			}
+			obi_set_errno(OBIVIEW_ERROR);
+			obidebug(1, "\nName of new view already exists");
+			return NULL;
 		}
-	obi_close_view_infos(views_infos);
 	}
 
+	// Allocate memory for view structure
 	view = (Obiview_p) malloc(sizeof(Obiview_t));
 	if (view == NULL)
 	{
 		obi_set_errno(OBIVIEW_ERROR);
 		obidebug(1, "\nError allocating memory for a view");
+		return NULL;
+	}
+
+	view->dms = dms;
+
+	// Create view file
+	if (create_obiview_file(dms, view_name) < 0)
+	{
+		free(view);
+		return NULL;
+	}
+
+	// Map view file
+	view->infos = obi_view_map_file(dms, view_name);
+	if (view->infos == NULL)
+	{
+		obidebug(1, "\nError mapping the informations of a new view");
+		free(view);
 		return NULL;
 	}
 
@@ -481,19 +479,22 @@ Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_cl
 		{
 			obi_set_errno(OBIVIEW_ERROR);
 			obidebug(1, "\nA view can not be cloned if it is not read-only");
+			obi_view_unmap_file(view->dms, view->infos);
 			free(view);
 			return NULL;
 		}
-
-		view->dms = dms;
 
 		// If the view to clone has an associated line selection and there is no new line selection, open the associated line selection
 		if ((view_to_clone->line_selection != NULL) && (line_selection == NULL))
 		{
 			view->line_selection = obi_open_column(dms, ((view_to_clone->line_selection)->header)->name, ((view_to_clone->line_selection)->header)->version);
 			if (view->line_selection == NULL)
+			{
+				obi_view_unmap_file(view->dms, view->infos);
+				free(view);
 				return NULL;
-			view->line_count = view_to_clone->line_count;
+			}
+			(view->infos)->line_count = (view_to_clone->infos)->line_count;
 		}
 		// If there is a new line selection, build it by combining it with the one from the view to clone if there is one
 		else if (line_selection != NULL)
@@ -502,19 +503,23 @@ Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_cl
 			if ((view->line_selection) == NULL)
 			{
 				obidebug(1, "\nError creating a column corresponding to a line selection");
+				obi_view_unmap_file(view->dms, view->infos);
+				free(view);
 				return NULL;
 			}
-			view->line_count = 0;
+			(view->infos)->all_lines = false;
+			(view->infos)->line_count = 0;
 			i = 0;
 			for (i=0; line_selection[i] != -1; i++)
 			{
 				line_nb = line_selection[i];
 
-				if (line_nb > view_to_clone->line_count)
+				if (line_nb > (view_to_clone->infos)->line_count)
 				{
 					obi_set_errno(OBIVIEW_ERROR);
 					obidebug(1, "\nError trying to select a line for a new view that is beyond the line count of the view to clone");
 					obi_close_column(view->line_selection);
+					obi_view_unmap_file(view->dms, view->infos);
 					free(view);
 					return NULL;
 				}
@@ -525,53 +530,72 @@ Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_cl
 				if (obi_column_set_index(view->line_selection, ((view->line_selection)->header)->lines_used, line_nb) < 0)
 				{
 					obi_close_column(view->line_selection);
+					obi_view_unmap_file(view->dms, view->infos);
 					free(view);
 					return NULL;
 				}
 
 				// Update view line count
-				(view->line_count)++;
+				((view->infos)->line_count)++;
 			}
 		}
 		else	// If there is no line selection associated with the view to clone or the new view
 		{
 			view->line_selection = NULL;
-			view->line_count = view_to_clone->line_count;
+			(view->infos)->all_lines = true;
+			(view->infos)->line_count = (view_to_clone->infos)->line_count;
 		}
 
-		for (i=0; i<(view_to_clone->column_count); i++)
+		for (i=0; i<((view_to_clone->infos)->column_count); i++)
 		{
 			(view->columns)[i] = obi_open_column(dms, (((view_to_clone->columns)[i])->header)->name, (((view_to_clone->columns)[i])->header)->version);
 			if ((view->columns)[i] == NULL)
 			{
 				if (view->line_selection != NULL)
 					obi_close_column(view->line_selection);
+				obi_view_unmap_file(view->dms, view->infos);
 				free(view);
 				return NULL;
 			}
 		}
 
-		view->column_count = view_to_clone->column_count;
-		strcpy(view->view_type, view_to_clone->view_type);
-		strcpy(view->created_from, view_to_clone->name);
+		(view->infos)->column_count = (view_to_clone->infos)->column_count;
+		strcpy((view->infos)->view_type, (view_to_clone->infos)->view_type);
+		strcpy((view->infos)->created_from, (view_to_clone->infos)->name);
 		view->new_line_selection = NULL;
 	}
 	// Else, fill empty view structure
 	else
 	{
-		view->dms                = dms;
-		view->column_count       = 0;
-		view->line_count         = 0;
-		view->line_selection     = NULL;
-		view->new_line_selection = NULL;
-		(view->created_from)[0]  = '\0';
-		(view->view_type)[0]     = '\0';
+		(view->infos)->column_count 	  = 0;
+		(view->infos)->line_count   	  = 0;
+		(view->infos)->all_lines		  = true;
+		view->line_selection     		  = NULL;
+		view->new_line_selection 		  = NULL;
+		((view->infos)->created_from)[0]  = '\0';
+		((view->infos)->view_type)[0]     = '\0';
 		//view->columns          = NULL;  // TODO
 	}
 
-	strcpy(view->name, view_name);
-	strcpy(view->comments, comments);
+	strcpy((view->infos)->name, view_name);
+	strcpy((view->infos)->comments, comments);
+	(view->infos)->creation_date = time(NULL);
 	view->read_only = 0;
+
+	// Store reference for line selection
+	if (view->line_selection == NULL)
+	{
+		(((view->infos)->line_selection).column_name)[0] = '\0';
+		((view->infos)->line_selection).version = -1;
+	}
+	else
+	{
+		strcpy(((view->infos)->line_selection).column_name, ((view->line_selection)->header)->name);
+		((view->infos)->line_selection).version = ((view->line_selection)->header)->version;
+	}
+
+	// Store references for columns
+	update_column_refs(view);
 
 	return view;
 }
@@ -599,7 +623,7 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
 
 	if (view_to_clone != NULL)
 	{ // Check that the view to clone is already a NUC_SEQS view (TODO discuss possibility of transforming type of a view)
-		if (strcmp(view_to_clone->view_type, VIEW_TYPE_NUC_SEQS))
+		if (strcmp((view_to_clone->infos)->view_type, VIEW_TYPE_NUC_SEQS))
 		{
 			obi_set_errno(OBIVIEW_ERROR);
 			obidebug(1, "Trying to clone a non-NUC SEQS view to create a NUC SEQS view");
@@ -608,10 +632,10 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
 	}
 
 	view = obi_new_view(dms, view_name, view_to_clone, line_selection, comments);
-	if (view== NULL)
+	if (view == NULL)
 		return NULL;
 
-	strcpy(view->view_type, VIEW_TYPE_NUC_SEQS);
+	strcpy((view->infos)->view_type, VIEW_TYPE_NUC_SEQS);
 
 	if (view_to_clone == NULL)
 	{
@@ -661,160 +685,140 @@ Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_
 }
 
 
-Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name)
+Obiview_infos_p obi_view_map_file(OBIDMS_p dms, const char* view_name)
 {
-	Obiview_p			view;
-	char*       		view_file_name;
+//	char* 				file_name;
+	Obiview_infos_p		view_infos;
 	int 				obiview_file_descriptor;
-	size_t  			header_size;
-	Obiviews_header_p 	header;
-	Obiview_infos_p 	views;
-	Obiview_infos_p     view_infos;
-	OBIDMS_column_p     column;
-	int					i;
-	int 				view_number;
+	size_t  			file_size;
 
-	view_file_name = build_obiview_file_name();
-	if (view_file_name == NULL)
-		return NULL;
+	// TODO
+//	// Create file name
+//	file_name = build_obiview_file_name(view_name);
+//	if (file_name == NULL)
+//		return -1;
 
-	// Open view file, read header size and map header and views
-	obiview_file_descriptor = openat(dms->dir_fd, view_file_name, O_RDWR, 0777);
+    // Open view file
+	obiview_file_descriptor = openat(dms->view_dir_fd, view_name, O_RDWR, 0777);
 	if (obiview_file_descriptor < 0)
 	{
 		obi_set_errno(OBIVIEW_ERROR);
 		obidebug(1, "\nError opening an obiview file");
-		free(view_file_name);
+//		free(file_name);   TODO
 		return NULL;
 	}
 
-	free(view_file_name);
+	//free(file_name); TODO
 
-	// Read the header size
-	if (read(obiview_file_descriptor, &header_size, sizeof(size_t)) < ((ssize_t) sizeof(size_t)))
+	// Map the view infos structure
+	file_size = get_platform_view_file_size();
+	view_infos = mmap(NULL,
+				 	  file_size,
+					  PROT_READ | PROT_WRITE,
+					  MAP_SHARED,
+					  obiview_file_descriptor,
+					  0
+	   	   	 	 	 );
+	if (view_infos == NULL)
 	{
 		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError reading the header size of an obiview file (trying to open a view when there are none?)");
-		close(obiview_file_descriptor);
+		obidebug(1, "\nError mapping an obiview file");
 		return NULL;
 	}
 
-	// Map the header
-	header = mmap(NULL,
-				  header_size,
-				  PROT_READ | PROT_WRITE,
-				  MAP_SHARED,
-				  obiview_file_descriptor,
-				  0
- 	 	   	   	 );
-	if (header == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping an obiview file header");
-		close(obiview_file_descriptor);
-		return NULL;
-	}
+	close(obiview_file_descriptor);
 
-	// Map the views
-	views = mmap(NULL,
-				 header->views_size,
-				 PROT_READ | PROT_WRITE,
-				 MAP_SHARED,
-				 obiview_file_descriptor,
-				 header_size
- 	 	   	   	);
-	if (views == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping the views from an obiview file");
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
-		return NULL;
-	}
+	return view_infos;
+}
 
-	// Find and open the view that should be read with the line selection associated
-	view_number = -1;
-	if (view_name == NULL)	// If view name is NULL, open the latest view TODO discuss
-		view_number = (header->view_count) - 1;
-	else
-	{
-		for (i=0; i<(header->view_count); i++)
+
+int obi_view_unmap_file(OBIDMS_p dms, Obiview_infos_p view_infos)
+{
+	//	char* 				file_name;
+		int 				obiview_file_descriptor;
+		size_t  			file_size;
+
+		// TODO
+	//	// Get file name
+	//	file_name = build_obiview_file_name(view_name);
+	//	if (file_name == NULL)
+	//		return -1;
+
+	    // Open view file
+		obiview_file_descriptor = openat(dms->view_dir_fd, view_infos->name, O_RDWR, 0777);
+		if (obiview_file_descriptor < 0)
 		{
-			if (!strcmp((views+i)->name, view_name))
-			{	// Found the view to open
-				view_number = i;
-			}
+			obi_set_errno(OBIVIEW_ERROR);
+			obidebug(1, "\nError opening an obiview file");
+	//		free(file_name);   TODO
+			return -1;
 		}
-	}
 
-	if (view_number == -1)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError: the view '%s' to open was not found", view_name);
-		munmap(views, header->views_size);
-		munmap(header, header_size);
+		//free(file_name); TODO
+
+		// Unmap the view infos structure
+		file_size = get_platform_view_file_size();
+		if (munmap(view_infos, file_size) < 0)
+		{
+			obi_set_errno(OBIVIEW_ERROR);
+			obidebug(1, "\nError unmapping an obiview file");
+			close(obiview_file_descriptor);
+			return -1;
+		}
+
 		close(obiview_file_descriptor);
-		return NULL;
-	}
 
-	view_infos = views + view_number;
+		return 0;
+}
 
+
+Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name)
+{
+	Obiview_p			view;
+	int					i;
+
+	// Alllocate the memory for the view structure
 	view = (Obiview_p) malloc(sizeof(Obiview_t));
 	if (view == NULL)
 	{
-		obi_set_errno(OBIVIEW_ERROR);
+		obi_set_errno(OBI_MALLOC_ERROR);
 		obidebug(1, "\nError allocating memory for a view");
-		munmap(views, header->views_size);
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
 		return NULL;
 	}
 
-	if (view_infos->all_lines)
+	// Map view file
+	view->infos = obi_view_map_file(dms, view_name);
+
+	// Open the line selection associated with the view
+	if ((view->infos)->all_lines)
 		view->line_selection = NULL;
 	else
 	{
-		view->line_selection = obi_open_column(dms, (view_infos->line_selection).column_name, (view_infos->line_selection).version);
+		view->line_selection = obi_open_column(dms, ((view->infos)->line_selection).column_name, ((view->infos)->line_selection).version);
 		if (view->line_selection == NULL)
 		{
-			munmap(views, header->views_size);
-			munmap(header, header_size);
-			close(obiview_file_descriptor);
+			obidebug(1, "\nError opening a line selection for a view");
+			obi_view_unmap_file(view->dms, view->infos);
+			free(view);
+			return NULL;
+		}
+	}
+
+	// Open the columns to read
+	for (i=0; i < ((view->infos)->column_count); i++)
+	{
+		(view->columns)[i] = obi_open_column(dms, (((view->infos)->column_references)+i)->column_name, (((view->infos)->column_references)+i)->version);
+		if ((view->columns)[i] == NULL)
+		{
+			obidebug(1, "\nError opening a column for a view: column %d: %s, version %d", i, (((view->infos)->column_references)+i)->column_name, (((view->infos)->column_references)+i)->version);
+			obi_close_view(view);
 			return NULL;
 		}
 	}
 
 	view->dms = dms;
 	view->new_line_selection = NULL;
-	view->read_only = 1;
-	view->column_count = 0;
-	view->line_count = view_infos->line_count;
-	strcpy(view->created_from, view_infos->created_from);
-	strcpy(view->name, view_infos->name);
-	strcpy(view->view_type, view_infos->view_type);
-	strcpy(view->comments, view_infos->comments);
-
-	// Open the columns to read
-	for (i=0; i<(view_infos->column_count); i++)
-	{
-		column = obi_open_column(dms, ((view_infos->column_references)+i)->column_name, ((view_infos->column_references)+i)->version);
-		if (column == NULL)
-		{
-			obidebug(1, "\nError opening a column for a view: column %d: %s, version %d", i, ((view_infos->column_references)+i)->column_name, ((view_infos->column_references)+i)->version);
-			munmap(views, header->views_size);
-			munmap(header, header_size);
-			close(obiview_file_descriptor);
-			return NULL;
-		}
-		// Store column in the view
-		(view->columns)[view->column_count] = column;
-		view->column_count++;
-	}
-
-	// Munmap and close things
-	munmap(views, header->views_size);
-	munmap(header, header_size);
-	close(obiview_file_descriptor);
+	view->read_only = true;
 
 	return view;
 }
@@ -852,7 +856,7 @@ int obi_view_add_column(Obiview_p view,
 
 	if (current_line_selection != NULL)
 	{
-		for (i=0; i<(view->column_count); i++)
+		for (i=0; i<((view->infos)->column_count); i++)
 		{
 			{ // Clone with the right line selection and replace for all columns
 				// Save pointer to close column after cloning
@@ -878,6 +882,9 @@ int obi_view_add_column(Obiview_p view,
 	{
 		obi_close_column(view->line_selection);
 		view->line_selection = NULL;
+		// Update line selection reference
+		(((view->infos)->line_selection).column_name)[0] = '\0';
+		((view->infos)->line_selection).version = -1;
 	}
 	if (view->new_line_selection != NULL)
 	{
@@ -886,9 +893,9 @@ int obi_view_add_column(Obiview_p view,
 	}
 
 	// Update the line count
-	if (view->line_count > nb_lines)
-		nb_lines = view->line_count;
-	else if (nb_lines > view->line_count)
+	if ((view->infos)->line_count > nb_lines)
+		nb_lines = (view->infos)->line_count;
+	else if (nb_lines > (view->infos)->line_count)
 		update_lines(view, nb_lines);
 
 	// Open or create the column
@@ -908,10 +915,13 @@ int obi_view_add_column(Obiview_p view,
 	}
 
 	// Store column in the view
-	(view->columns)[view->column_count] = column;
-	view->column_count++;
-	if (view->column_count == 1)	// first column in the view
-		view->line_count = (column->header)->lines_used;
+	(view->columns)[(view->infos)->column_count] = column;
+	(view->infos)->column_count++;
+	if ((view->infos)->column_count == 1)	// first column in the view
+		(view->infos)->line_count = (column->header)->lines_used;
+
+	// Update reference in view infos
+	update_column_refs(view);
 
 	return 0;
 }
@@ -934,7 +944,7 @@ int obi_view_delete_column(Obiview_p view, const char* column_name)
 
 	found = 0;
 
-	for (i=0; i<(view->column_count); i++)
+	for (i=0; i<((view->infos)->column_count); i++)
 	{
 		if (!strcmp((((view->columns)[i])->header)->name, column_name))
 		{
@@ -943,7 +953,7 @@ int obi_view_delete_column(Obiview_p view, const char* column_name)
 		}
 		if (found)
 		{
-			if (i != ((view->column_count) - 1))	// not the last one
+			if (i != (((view->infos)->column_count) - 1))	// not the last one
 				(view->columns)[i] = (view->columns)[i+1];
 			else  	// Last column
 				(view->columns)[i] = NULL;
@@ -953,7 +963,10 @@ int obi_view_delete_column(Obiview_p view, const char* column_name)
 	if (!found)
 		return -1;
 
-	(view->column_count)--;
+	((view->infos)->column_count)--;
+
+	// Update reference in view infos
+	update_column_refs(view);
 
 	return 0;
 }
@@ -963,7 +976,7 @@ OBIDMS_column_p obi_view_get_column(Obiview_p view, const char* column_name)
 {
 	int i;
 
-	for (i=0; i<(view->column_count); i++)
+	for (i=0; i<((view->infos)->column_count); i++)
 	{
 		if (!(strcmp((((view->columns)[i])->header)->name, column_name)))
 			return (view->columns)[i];
@@ -976,7 +989,7 @@ OBIDMS_column_p* obi_view_get_pointer_on_column_in_view(Obiview_p view, const ch
 {
 	int i;
 
-	for (i=0; i<(view->column_count); i++)
+	for (i=0; i<((view->infos)->column_count); i++)
 	{
 		if (!(strcmp((((view->columns)[i])->header)->name, column_name)))
 			return ((view->columns)+i);
@@ -1059,20 +1072,6 @@ int obi_select_lines(Obiview_p view, index_t* line_nbs)
 
 int obi_save_view(Obiview_p view)
 {
-	int i;
-    struct stat 		buffer;
-	char*       		view_file_name;
-	char*  				full_path;
-    int         		check_file;
-	int 				obiview_file_descriptor;
-	size_t  			header_size;
-	size_t				views_size;
-	size_t  			file_size;
-	Obiviews_header_p 	header;
-	Obiview_infos_p 	views;
-	Obiview_infos_p     view_infos;
-	OBIDMS_column_p     current_line_selection;
-
 	// Check that the view is not read-only
 	if (view->read_only)
 	{
@@ -1081,142 +1080,28 @@ int obi_save_view(Obiview_p view)
 		return -1;
 	}
 
-	view_file_name = build_obiview_file_name();
-	if (view_file_name == NULL)
-		return -1;
-
-	// Get the full path for the column directory
-	full_path = obi_dms_get_full_path(view->dms, view_file_name);
-	if (full_path == NULL)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError getting the full path of an obiview file");
-		free(view_file_name);
-		return -1;
-	}
-
-	check_file = stat(full_path, &buffer);
-    if (check_file < 0)
-    { // 1st view: create view file
-    	if (create_obiview_file((view->dms)->dir_fd) < 0)
-    		return -1;
-    }
-
-	// Open view file, read header size and map header and views
-	obiview_file_descriptor = openat((view->dms)->dir_fd, view_file_name, O_RDWR, 0777);
-	if (obiview_file_descriptor < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError opening an obiview file");
-		free(view_file_name);
-		return -1;
-	}
-
-	free(view_file_name);
-
-	// Read the header size
-	if (read(obiview_file_descriptor, &header_size, sizeof(size_t)) < ((ssize_t) sizeof(size_t)))
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError reading the header size of an obiview file");
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-	// Map the header
-	header = mmap(NULL,
-				  header_size,
-				  PROT_READ | PROT_WRITE,
-				  MAP_SHARED,
-				  obiview_file_descriptor,
-				  0
- 	 	   	   	 );
-	if (header == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping an obiview file header");
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-	// Truncate file to the right size to add a new view // TODO lock for multithreading
-	views_size = get_platform_views_size((header->view_count)+1);
-	file_size = header_size + views_size;
-
-	if (ftruncate(obiview_file_descriptor, file_size) < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError truncating an obiview file to the right size");
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-	header->views_size = views_size;
-
-	// Map the views
-	views = mmap(NULL,
-				 header->views_size,
-				 PROT_READ | PROT_WRITE,
-				 MAP_SHARED,
-				 obiview_file_descriptor,
-				 header_size
- 	 	   	   	);
-	if (views == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping the views from an obiview file");
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
-		return -1;
-	}
-
-    // Write view infos
-	view_infos = views + (header->view_count);
-	view_infos->view_number = (header->view_count);
-	view_infos->column_count = view->column_count;
-	view_infos->creation_date = time(NULL);
-	strcpy(view_infos->created_from, view->created_from);
-	strcpy(view_infos->name, view->name);
-	strcpy(view_infos->view_type, view->view_type);
-	strcpy(view_infos->comments, view->comments);
-
-	// Store reference for the line selection associated with that view
+	// Store reference for the line selection associated with that view if there is one
 	if (view->new_line_selection != NULL)
 	{
-		view_infos->line_count = ((view->new_line_selection)->header)->lines_used;
-		current_line_selection = view->new_line_selection;
+		(view->infos)->line_count = ((view->new_line_selection)->header)->lines_used;
+		strcpy(((view->infos)->line_selection).column_name, ((view->new_line_selection)->header)->name);
+		((view->infos)->line_selection).version = ((view->new_line_selection)->header)->version;
+		(view->infos)->all_lines = false;
 	}
-	else
+	else if (view->line_selection != NULL)		// Unnecessary in theory
 	{
-		view_infos->line_count = view->line_count;
-		current_line_selection = view->line_selection;
+		strcpy(((view->infos)->line_selection).column_name, ((view->line_selection)->header)->name);
+		((view->infos)->line_selection).version = ((view->line_selection)->header)->version;
+		(view->infos)->all_lines = false;
 	}
-	if (current_line_selection != NULL)
+	else	// Necessary because line selection could have been deleted if a column was cloned
 	{
-		view_infos->all_lines = 0;
-		strcpy((view_infos->line_selection).column_name, (current_line_selection->header)->name);
-		(view_infos->line_selection).version = (current_line_selection->header)->version;
-	}
-	else
-	{
-		view_infos->all_lines = 1;
-		((view_infos->line_selection).column_name)[0] = '\0';
-		(view_infos->line_selection).version = -1;
-	}
-	for (i=0; i<view->column_count; i++)
-	{
-		strcpy(((view_infos->column_references)+i)->column_name, (((view->columns)[i])->header)->name);
-		((view_infos->column_references)+i)->version = (((view->columns)[i])->header)->version;
+		(((view->infos)->line_selection).column_name)[0] = '\0';
+		((view->infos)->line_selection).version = -1;
+		(view->infos)->all_lines = true;
 	}
 
-	// Increment view count
-	(header->view_count)++;
-
-	// Unmap and close file
-	munmap(views, header->views_size);
-	munmap(header, header_size);
-	close(obiview_file_descriptor);
+	update_column_refs(view);
 
 	return 0;
 }
@@ -1225,15 +1110,48 @@ int obi_save_view(Obiview_p view)
 int obi_close_view(Obiview_p view)
 {
 	int i;
+	int ret_value;
 
-	for (i=0; i < (view->column_count); i++)
+	ret_value = 0;
+
+	for (i=0; i < ((view->infos)->column_count); i++)
 	{
-		obi_close_column((view->columns)[i]);
+		if (obi_close_column((view->columns)[i]) < 0)
+		{
+			obidebug(1, "\nError closing a column while closing a view");
+			ret_value = -1;
+		}
+	}
+
+	// Close line selections if they exist
+	if (view->line_selection != NULL)
+	{
+		if (obi_close_column(view->line_selection) < 0)
+		{
+			obidebug(1, "\nError closing a line selection while closing a view");
+			ret_value = -1;
+		}
+	}
+
+	if (view->new_line_selection != NULL)
+	{
+		if (obi_close_column(view->new_line_selection) < 0)
+		{
+			obidebug(1, "\nError closing a new line selection while closing a view");
+			ret_value = -1;
+		}
+	}
+
+	// Unmap view file
+	if (obi_view_unmap_file(view->dms, view->infos) < 0)
+	{
+		obidebug(1, "\nError unmaping a view file while closing a view");
+		ret_value = -1;
 	}
 
 	free(view);
 
-	return 0;
+	return ret_value;
 }
 
 
@@ -1246,113 +1164,6 @@ int obi_save_and_close_view(Obiview_p view)
 	}
 	if (obi_close_view(view) < 0)
 		return -1;
-	return 0;
-}
-
-
-Obiviews_infos_all_p obi_read_view_infos(OBIDMS_p dms)
-{
-	char*       		 view_file_name;
-	int 				 obiview_file_descriptor;
-	size_t  			 header_size;
-	Obiviews_header_p 	 header;
-	Obiview_infos_p 	 view_infos;
-	Obiviews_infos_all_p views;
-
-	view_file_name = build_obiview_file_name();
-	if (view_file_name == NULL)
-		return NULL;
-
-	// Open view file, read header size and map header and views
-	obiview_file_descriptor = openat(dms->dir_fd, view_file_name, O_RDWR, 0777);
-	if (obiview_file_descriptor < 0)
-	{	// No views yet
-		free(view_file_name);
-		return NULL;
-	}
-
-	free(view_file_name);
-
-	// Read the header size
-	if (read(obiview_file_descriptor, &header_size, sizeof(size_t)) < ((ssize_t) sizeof(size_t)))
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError reading the header size of an obiview file (trying to open a view when there are none?)");
-		close(obiview_file_descriptor);
-		return NULL;
-	}
-
-	// Map the header
-	header = mmap(NULL,
-				  header_size,
-				  PROT_READ | PROT_WRITE,
-				  MAP_SHARED,
-				  obiview_file_descriptor,
-				  0
- 	 	   	   	 );
-	if (header == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping an obiview file header");
-		close(obiview_file_descriptor);
-		return NULL;
-	}
-
-	// Map the views
-	view_infos = mmap(NULL,
-				 header->views_size,
-				 PROT_READ | PROT_WRITE,
-				 MAP_SHARED,
-				 obiview_file_descriptor,
-				 header_size
- 	 	   	   	);
-	if (view_infos == MAP_FAILED)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping the views from an obiview file");
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
-		return NULL;
-	}
-
-	views = (Obiviews_infos_all_p) malloc(sizeof(Obiviews_infos_all_t));
-	if (views == NULL)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError mmapping the views from an obiview file");
-		munmap(view_infos, header->views_size);
-		munmap(header, header_size);
-		close(obiview_file_descriptor);
-		return NULL;
-	}
-
-	views->header = header;
-	views->view_infos = view_infos;
-
-	close(obiview_file_descriptor);
-
-	return views;
-}
-
-
-int obi_close_view_infos(Obiviews_infos_all_p views)
-{
-	if (munmap(views->view_infos, (views->header)->views_size) < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError unmapping the views of an obiview file");
-		free(views);
-		return -1;
-	}
-	if (munmap(views->header, (views->header)->header_size) < 0)
-	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nError unmapping the header of an obiview file");
-		free(views);
-		return -1;
-
-	}
-	free(views);
 	return 0;
 }
 
