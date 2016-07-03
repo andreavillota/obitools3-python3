@@ -9,20 +9,20 @@ from .capi.obiview cimport NUC_SEQUENCE_COLUMN, \
 
 cdef class OBI_Seq(dict) :
 
-    def __init__(self, str id, str seq, str definition=None) :
+    def __init__(self, object id, object seq, object definition=None) :
         self.set_id(id)
         self.set_sequence(seq)
         if definition is not None :
             self.set_definition(definition)
         
-    cpdef set_id(self, str id) :
+    cpdef set_id(self, object id) :
         self.id = id
         self[bytes2str(ID_COLUMN)] = id
         
     cpdef get_id(self) :
         return self.id
             
-    cpdef set_definition(self, str definition) :
+    cpdef set_definition(self, object definition) :
         self.definition = definition
         self[bytes2str(DEFINITION_COLUMN)] = definition
         
@@ -38,7 +38,7 @@ cdef class OBI_Seq(dict) :
 
 cdef class OBI_Nuc_Seq(OBI_Seq) :
     
-    cpdef set_sequence(self, str sequence) :
+    cpdef set_sequence(self, object sequence) :
         self.sequence = sequence
         self[bytes2str(NUC_SEQUENCE_COLUMN)] = sequence
 
@@ -57,34 +57,34 @@ cdef class OBI_Nuc_Seq_Stored(OBIView_line) :
 
     # TODO store the str version of column name macros
 
-    cpdef set_id(self, str id) :
+    cpdef set_id(self, object id) :
         self[bytes2str(ID_COLUMN)] = id
         
-    cpdef get_id(self) :
+    cpdef object get_id(self) :
         return self[bytes2str(ID_COLUMN)]
             
-    cpdef set_definition(self, str definition) :
+    cpdef set_definition(self, object definition) :
         self[bytes2str(DEFINITION_COLUMN)] = definition
 
-    cpdef get_definition(self) :
+    cpdef object get_definition(self) :
         return self[bytes2str(DEFINITION_COLUMN)]
 
-    cpdef set_sequence(self, str sequence) :
+    cpdef set_sequence(self, object sequence) :
         self[bytes2str(NUC_SEQUENCE_COLUMN)] = sequence
 
-    cpdef get_sequence(self) :
+    cpdef object get_sequence(self) :
         return self[bytes2str(NUC_SEQUENCE_COLUMN)]
     
     cpdef set_quality(self, object quality) :
-        if type(quality) == list :
+        if (type(quality) == list) or (quality is None) :
             self[bytes2str(QUALITY_COLUMN)] = quality
         else :  # Quality is in str form
             (((self.view).columns)[bytes2str(QUALITY_COLUMN)]).set_str_line(self.index, quality)
 
-    cpdef get_quality(self) :
+    cpdef object get_quality(self) :
         return self[bytes2str(QUALITY_COLUMN)]
 
-    cpdef get_str_quality(self) :
+    cpdef object get_str_quality(self) :
         return ((self.view).columns)[bytes2str(QUALITY_COLUMN)].get_str_line(self.index)
 
 #    def __str__(self) :

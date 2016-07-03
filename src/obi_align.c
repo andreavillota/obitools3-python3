@@ -25,7 +25,7 @@
 
 
 // TODO
-// use openMP pragmas : garder scores en memoire et ecrire a la fin?
+// use openMP pragmas : garder scores en memoire et ecrire a la fin? (normalement c bon avec index)
 // tout ecrire en stdint?
 // check NUC_SEQS and score type (int or float if normalize)
 // what's with multiple sequence/line columns?

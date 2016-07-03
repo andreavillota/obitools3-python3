@@ -30,6 +30,8 @@
  	 	 	 	 	 	 	 	 	 	 	 	 */
 #define INDEXER_DIR_NAME "OBIBLOB_INDEXERS"  	/**< The name of the Obiblob indexer directory.
                                 	 	 	 	 */
+#define VIEW_DIR_NAME "VIEWS"					/**< The name of the view directory.
+												 */
 #define TAXONOMY_DIR_NAME "TAXONOMY"    		/**< The name of the taxonomy directory.
                                 	 	 	 	 */
 #define MAX_NB_OPENED_COLUMNS (100) 			/**< The maximum number of columns open at the same time.
@@ -97,6 +99,12 @@ typedef struct OBIDMS {
 																 */
 	int						indexer_dir_fd;						/**< The file descriptor of the directory entry
 																 *   usable to refer and scan the indexer directory.
+																 */
+	DIR*					view_directory;						/**< A directory entry usable to
+																 *   refer and scan the view directory.
+																 */
+	int						view_dir_fd;						/**< The file descriptor of the directory entry
+																 *   usable to refer and scan the view directory.
 																 */
 	bool					little_endian;						/**< Endianness of the database.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */

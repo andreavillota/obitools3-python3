@@ -73,7 +73,7 @@ typedef struct AVL_node {
  * @brief OBIDMS AVL tree data header structure.
  */
 typedef struct OBIDMS_avl_data_header {
-	int			header_size;						/**< Size of the header in bytes.
+	size_t		header_size;						/**< Size of the header in bytes.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	index_t		data_size_used;						/**< Size of the data used in bytes.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
@@ -105,7 +105,7 @@ typedef struct OBIDMS_avl_data {
  * @brief OBIDMS AVL tree header structure.
  */
 typedef struct OBIDMS_avl_header {
-	int			header_size;						/**< Size of the header in bytes.
+	size_t		header_size;						/**< Size of the header in bytes.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	size_t		avl_size;							/**< Size of the AVL tree in bytes.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
@@ -160,7 +160,7 @@ typedef struct OBIDMS_avl {
 typedef struct OBIDMS_avl_group {
 	OBIDMS_avl_p 	sub_avls[MAX_NB_OF_AVLS_IN_GROUP];		/**< Array containing the pointers to the AVL trees of the group.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	int 			last_avl_idx;								/**< Index in the sub_avls array of the AVL tree currently being filled.
+	int 			last_avl_idx;							/**< Index in the sub_avls array of the AVL tree currently being filled.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	char			name[AVL_MAX_NAME+1];				 	/**< Base name of the AVL group. The AVL trees in it have names of the form basename_idx.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
