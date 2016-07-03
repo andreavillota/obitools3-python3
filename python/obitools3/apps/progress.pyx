@@ -126,7 +126,7 @@ cdef class ProgressBar:
             if twentyth != self.lastlog:
                 
                 if self.ontty:
-                    <void>fprintf(stderr,b'\n')
+                    <void>fputs(b'\n',stderr)
                     
                 self.logger.info('%s %5.1f %% remain : %02d:%02d:%02d' % (
                                         bytes2str(self.head),

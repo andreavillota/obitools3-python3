@@ -5,6 +5,7 @@ from ..utils cimport str2bytes
 cdef extern from "stdio.h":
     struct FILE
     int fprintf(FILE *stream, char *format, ...)
+    int fputs(char *string, FILE *stream)
     FILE* stderr
     ctypedef unsigned int off_t "unsigned long long"
     
