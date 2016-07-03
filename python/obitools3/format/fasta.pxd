@@ -6,4 +6,4 @@ cdef class FastaFormat:
     cdef HeaderFormat headerFormater
     
     cdef size_t  sequenceBufferLength
-    cdef cvarray sequenceBuffer
+    cdef char*   sequenceBuffer
