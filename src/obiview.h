@@ -99,24 +99,28 @@ typedef struct Obiview_infos {
  * @brief Structure for an opened view.
  */
 typedef struct Obiview {
-	Obiview_infos_p     infos;										/**< A pointer on the mapped view informations.
-		 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_p         	dms;    									/**< A pointer on the DMS to which the view belongs.
-	 	 	    													 */
-	bool             	read_only;    								/**< Whether the view is read-only or can be modified.
-																	 */
-	OBIDMS_column_p  	line_selection;    							/**< A pointer on the column containing the line selection
-																	 *   associated with the view if there is one.
-																	 *   This line selection is read-only, and when a line from the view is read,
-																	 *   it is this line selection that is used.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_column_p  	new_line_selection;    						/**< A pointer on the column containing the new line selection being built
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   to associate with the view, if there is one.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   When a line is selected with obi_select_line() or obi_select_lines(),
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   it is recorded in this line selection.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_column_p  	columns[MAX_NB_OPENED_COLUMNS];    			/**< Array of pointers on all the columns of the view.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	Obiview_infos_p     infos;											/**< A pointer on the mapped view informations.
+		 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	OBIDMS_p         	dms;    										/**< A pointer on the DMS to which the view belongs.
+	 	 	    													 	 */
+	bool             	read_only;    									/**< Whether the view is read-only or can be modified.
+																	 	 */
+	OBIDMS_column_p  	line_selection;    								/**< A pointer on the column containing the line selection
+																	 	 *   associated with the view if there is one.
+																	 	 *   This line selection is read-only, and when a line from the view is read,
+																	 	 *   it is this line selection that is used.
+																	 	 */
+	OBIDMS_column_p  	new_line_selection;    							/**< A pointer on the column containing the new line selection being built
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   to associate with the view, if there is one.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   When a line is selected with obi_select_line() or obi_select_lines(),
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   it is recorded in this line selection.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	OBIDMS_column_p  	columns[MAX_NB_OPENED_COLUMNS];    				/**< Array of pointers on all the columns of the view.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	int					nb_predicates;    								/**< Number of predicates to test when closing the view.
+ 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	bool 				(**predicate_functions)(struct Obiview* view);  /**< Array of pointers on all predicate functions to test when closing the view.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 } Obiview_t, *Obiview_p;
 
 
