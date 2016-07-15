@@ -39,42 +39,55 @@
 
 
 /**
+ * @brief Structure referencing a column by its name and its version.
+ */
+typedef struct Column_reference {
+	char 	   	 column_name[OBIDMS_COLUMN_MAX_NAME+1];    /**< Name of the column.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
+	obiversion_t version;				   		    	   /**< Version of the column.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
+} Column_reference_t, *Column_reference_p;
+
+
+/**
  * @brief OBIDMS column header structure.
  */
 typedef struct OBIDMS_column_header {
-	size_t			header_size;		   				    /**< Size of the header in bytes.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	size_t			data_size;			   				    /**< Size of the data in bytes.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	index_t			line_count;							    /**< Number of lines of data allocated.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	index_t			lines_used;							    /**< Number of lines of data used.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	index_t			nb_elements_per_line;   			   	/**< Number of elements per line.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	char			elements_names[ELEMENTS_NAMES_MAX+1];	/**< Names of the line elements with ';' as separator
-															 *	 (should be the column name if one element per line).
-															 */
-	OBIType_t		returned_data_type;		    			/**< Type of the data that is returned when getting an
-															 *   element from the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIType_t		stored_data_type;		    			/**< Type of the data that is actually stored in the data
-															 *   part of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	time_t			creation_date;			    			/**< Date of creation of the file.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	obiversion_t	version;				   				/**< Version of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	obiversion_t	cloned_from;			    			/**< Version of the column from which this column
-															 *   was cloned from (-1 if it was not created by cloning
-															 *   another column).
-															 */
-	char            name[OBIDMS_COLUMN_MAX_NAME+1]; 	    /**< The column name as a NULL terminated string.
-	                                             	 	 	 */
-	char            indexer_name[INDEXER_MAX_NAME+1]; 		/**< If there is one, the indexer name as a NULL terminated string.
-	                                             	 	 	 */
-	char 			comments[COMMENTS_MAX_LENGTH+1];		/**< Comments stored as a classical zero end C string.
-												 	 	 	 */
+	size_t				header_size;		   				    /**< Size of the header in bytes.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	size_t				data_size;			   				    /**< Size of the data in bytes.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	index_t				line_count;							    /**< Number of lines of data allocated.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	index_t				lines_used;							    /**< Number of lines of data used.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	index_t				nb_elements_per_line;   			   	/**< Number of elements per line.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	char				elements_names[ELEMENTS_NAMES_MAX+1];	/**< Names of the line elements with ';' as separator
+															 	 *	 (should be the column name if one element per line).
+															 	 */
+	OBIType_t			returned_data_type;		    			/**< Type of the data that is returned when getting an
+															 	 *   element from the column.
+															 	 */
+	OBIType_t			stored_data_type;		    			/**< Type of the data that is actually stored in the data
+															 	 *   part of the column.
+															 	 */
+	time_t				creation_date;			    			/**< Date of creation of the file.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	obiversion_t		version;				   				/**< Version of the column.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	obiversion_t		cloned_from;			    			/**< Version of the column from which this column
+															 	 *   was cloned from (-1 if it was not created by cloning
+															 	 *   another column).
+															 	 */
+	char            	name[OBIDMS_COLUMN_MAX_NAME+1]; 	    /**< The column name as a NULL terminated string.
+	                                             	 	 	 	 */
+	char            	indexer_name[INDEXER_MAX_NAME+1]; 		/**< If there is one, the indexer name as a NULL terminated string.
+	                                             	 	 	 	 */
+	Column_reference_t 	associated_column;						/**< If there is one, the reference to the associated column.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	char 				comments[COMMENTS_MAX_LENGTH+1];		/**< Comments stored as a classical zero end C string.
+												 	 	 	 	 */
 } OBIDMS_column_header_t, *OBIDMS_column_header_p;
 
 
@@ -168,13 +181,15 @@ size_t obi_get_platform_header_size();
  * @param nb_elements_per_line The number of elements per line.								// TODO talk about default values
  * @param elements_names The names of the elements with ';' as separator.
  * @param indexer_name The name of the indexer if there is one associated with the column.
+ * @param associated_column_name The name of the associated column if there is one.
+ * @param associated_column_version The version of the associated column if there is one.
  * @param comments Optional comments associated with the column.
  *
  * @returns A pointer on the newly created column structure.
  * @retval NULL if an error occurred.
  *
  * @since May 2015
- * @author Eric Coissac (eric.coissac@metabarcoding.org)
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 		                          const char* column_name,
@@ -183,6 +198,8 @@ OBIDMS_column_p obi_create_column(OBIDMS_p dms,
 								  index_t nb_elements_per_line,
 								  const char* elements_names,
 								  const char* indexer_name,
+								  const char*  associated_column_name,
+								  obiversion_t associated_column_version,
 								  const char* comments
 								 );
 

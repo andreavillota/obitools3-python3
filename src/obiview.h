@@ -55,17 +55,6 @@
 
 
 /**
- * @brief Structure referencing a column by its name and its version.
- */
-typedef struct Column_reference {
-	char 	   	 column_name[OBIDMS_COLUMN_MAX_NAME+1];    /**< Name of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
-	obiversion_t version;				   		    	   /**< Version of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
-} Column_reference_t, *Column_reference_p;
-
-
-/**
  * @brief Structure for a closed view stored in the view file.
  * 		  Views are identified by their name.
  * 		  Once a view has been written in the view file, it can not be modified and can only be read.
@@ -333,6 +322,8 @@ int obi_view_add_column(Obiview_p view,
 						index_t nb_elements_per_line,
 						const char* elements_names,
 						const char* indexer_name,
+						const char* associated_column_name,
+						obiversion_t associated_column_version,
 						const char* comments,
 						bool create);
 
