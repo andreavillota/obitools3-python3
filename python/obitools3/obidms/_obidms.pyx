@@ -339,6 +339,8 @@ cdef class OBIView :
                      index_t nb_elements_per_line=1,
                      list elements_names=None,
                      str indexer_name="",
+                     str associated_column_name="",
+                     obiversion_t associated_column_version=-1,
                      str comments="",
                      bint create=True
                      ) :
@@ -376,6 +378,7 @@ cdef class OBIView :
         if (obi_view_add_column(self.pointer, column_name_b, version_number,     # TODO should return pointer on column?
                                 data_type, nb_lines, nb_elements_per_line, 
                                 elements_names_b, str2bytes(indexer_name), 
+                                str2bytes(associated_column_name), associated_column_version,
                                 str2bytes(comments), create) < 0) :
             raise Exception("Problem adding a column in a view")
         

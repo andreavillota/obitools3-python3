@@ -16,21 +16,28 @@ from libc.stdint cimport uint8_t
 
 cdef extern from "obidmscolumn.h" nogil:
     
+    struct Column_reference_t :
+        const_char_p  column_name
+        obiversion_t  version
+    
+    ctypedef Column_reference_t* Column_reference_p
+
     struct OBIDMS_column_header_t:
-        size_t          header_size
-        size_t          data_size
-        index_t         line_count
-        index_t         lines_used
-        index_t         nb_elements_per_line
-        const_char_p    elements_names
-        OBIType_t       returned_data_type
-        OBIType_t       stored_data_type
-        time_t          creation_date
-        obiversion_t    version
-        obiversion_t    cloned_from
-        const_char_p    name
-        const_char_p    indexer_name
-        const_char_p    comments
+        size_t              header_size
+        size_t              data_size
+        index_t             line_count
+        index_t             lines_used
+        index_t             nb_elements_per_line
+        const_char_p        elements_names
+        OBIType_t           returned_data_type
+        OBIType_t           stored_data_type
+        time_t              creation_date
+        obiversion_t        version
+        obiversion_t        cloned_from
+        const_char_p        name
+        const_char_p        indexer_name
+        Column_reference_t  associated_column
+        const_char_p        comments
     
     ctypedef OBIDMS_column_header_t* OBIDMS_column_header_p
 
@@ -48,6 +55,8 @@ cdef extern from "obidmscolumn.h" nogil:
                                       index_t nb_elements_per_line, 
                                       const_char_p elements_names,
                                       const_char_p indexer_name,
+                                      const_char_p associated_colum_name,
+                                      obiversion_t associated_colum_version,
                                       const_char_p comments)
                 
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 

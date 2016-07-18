@@ -57,6 +57,8 @@ cdef class OBIView:
                      index_t nb_elements_per_line=*,
                      list elements_names=*,
                      str indexer_name=*,
+                     str associated_column_name=*,
+                     obiversion_t associated_column_version=*,
                      str comments=*,
                      bint create=*
                     )

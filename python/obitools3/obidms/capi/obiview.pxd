@@ -10,7 +10,9 @@ from .obitypes           cimport const_char_p, \
                                  index_t, \
                                  time_t
 from ..capi.obidms       cimport OBIDMS_p
-from ..capi.obidmscolumn cimport OBIDMS_column_p
+from ..capi.obidmscolumn cimport OBIDMS_column_p, \
+                                 Column_reference_t, \
+                                 Column_reference_p
 
 from libc.stdint cimport uint8_t
 
@@ -22,13 +24,6 @@ cdef extern from "obiview.h" nogil:
     extern const_char_p ID_COLUMN
     extern const_char_p DEFINITION_COLUMN
     extern const_char_p QUALITY_COLUMN
-
-
-    struct Column_reference_t :
-        const_char_p  column_name
-        obiversion_t  version
-    
-    ctypedef Column_reference_t* Column_reference_p
 
 
     struct Obiview_infos_t :
@@ -79,6 +74,8 @@ cdef extern from "obiview.h" nogil:
                             index_t nb_elements_per_line,
                             const_char_p elements_names,
                             const_char_p indexer_name,
+                            const_char_p associated_column_name,
+                            obiversion_t associated_column_version,
                             const_char_p comments,
                             bint create)
 
