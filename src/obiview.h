@@ -108,7 +108,7 @@ typedef struct Obiview {
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	int					nb_predicates;    								/**< Number of predicates to test when closing the view.
  	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	bool 				(**predicate_functions)(struct Obiview* view);  /**< Array of pointers on all predicate functions to test when closing the view.
+	char* 				(**predicate_functions)(struct Obiview* view);  /**< Array of pointers on all predicate functions to test when closing the view.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 } Obiview_t, *Obiview_p;
 
