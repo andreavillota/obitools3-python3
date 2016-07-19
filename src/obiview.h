@@ -114,30 +114,6 @@ typedef struct Obiview {
 
 
 /**
- * @brief Structure for the header of view files.
- */
-typedef struct Obiviews_header {
-	size_t header_size;   /**< Size of the header in bytes.
-	 	 	 	 	 	   */
-	size_t views_size;    /**< Size of the views in bytes.
-	 	   	   	   	   	   */
-	int    view_count;    /**< Number of views saved.
-	   	   	   	   	   	   */
-} Obiviews_header_t, *Obiviews_header_p;
-
-
-/**
- * @brief Structure for the information stored in view files.
- */
-typedef struct Obiviews_infos_all {
-	Obiviews_header_p	header;   		/**< Pointer on the header of the view file.
-	 	   	   	   	   	   	   	   	     */
-	Obiview_infos_p 	view_infos;     /**< Pointer on the beginning (first view) of the informations on views.
-	   	   	   	     	 	 	 	 	 */
-} Obiviews_infos_all_t, *Obiviews_infos_all_p;
-
-
-/**
  * @brief Creates a new view.
  *
  * Fails if a view with the same name already exists.
