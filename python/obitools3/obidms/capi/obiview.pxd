@@ -26,6 +26,13 @@ cdef extern from "obiview.h" nogil:
     extern const_char_p QUALITY_COLUMN
 
 
+    struct Alias_column_pair_t :
+        Column_reference_t    column_refs
+        const_char_p          alias
+    
+    ctypedef Alias_column_pair_t* Alias_column_pair_p
+
+
     struct Obiview_infos_t :
         time_t              creation_date
         const_char_p        name
@@ -35,7 +42,7 @@ cdef extern from "obiview.h" nogil:
         Column_reference_t  line_selection
         index_t             line_count
         int                 column_count
-        Column_reference_p  column_references
+        Alias_column_pair_p column_references
         const_char_p        comments
 
     ctypedef Obiview_infos_t* Obiview_infos_p
@@ -48,7 +55,9 @@ cdef extern from "obiview.h" nogil:
         OBIDMS_column_p     line_selection
         OBIDMS_column_p     new_line_selection
         OBIDMS_column_p     columns
-
+        int                 nb_predicates
+        # TODO declarations for column dictionary and predicate function array?
+        
     ctypedef Obiview_t* Obiview_p
 
 
@@ -69,6 +78,7 @@ cdef extern from "obiview.h" nogil:
     int obi_view_add_column(Obiview_p view,
                             const_char_p column_name,
                             obiversion_t version_number,
+                            const_char_p alias,
                             OBIType_t data_type,
                             index_t nb_lines,
                             index_t nb_elements_per_line,
@@ -88,6 +98,8 @@ cdef extern from "obiview.h" nogil:
     OBIDMS_column_p obi_view_get_column(Obiview_p view, const_char_p column_name)
 
     OBIDMS_column_p* obi_view_get_pointer_on_column_in_view(Obiview_p view, const_char_p column_name)
+
+    int obi_view_create_column_alias(Obiview_p view, const_char_p current_name, const_char_p alias)
 
     int obi_save_view(Obiview_p view)
     

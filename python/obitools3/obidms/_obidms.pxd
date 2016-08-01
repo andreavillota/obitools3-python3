@@ -18,7 +18,6 @@ cdef class OBIDMS_column:
     cdef  index_t            nb_elements_per_line
     cdef  list               elements_names
         
-    cpdef         update_pointer(self)
     cpdef list    get_elements_names(self)
     cpdef str     get_data_type(self)
     cpdef index_t get_nb_lines_used(self)
@@ -52,6 +51,7 @@ cdef class OBIView:
     cpdef add_column(self, 
                      str column_name, 
                      obiversion_t version_number=*, 
+                     str alias=*,
                      str type=*,
                      index_t nb_lines=*, 
                      index_t nb_elements_per_line=*,
@@ -62,6 +62,8 @@ cdef class OBIView:
                      str comments=*,
                      bint create=*
                     )
+    cpdef change_column_alias(self, str current_alias, str new_alias)
+    cpdef update_column_pointers(self)
     cpdef select_line(self, index_t line_nb)
     cpdef select_lines(self, list line_selection)
     cpdef save_and_close(self)
