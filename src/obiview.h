@@ -25,6 +25,7 @@
 #include "obidms.h"
 #include "obidmscolumn.h"
 #include "obierrno.h"
+#include "hashtable.h"
 
 
 #define OBIVIEW_NAME_MAX_LENGTH (1000)   		/**< The maximum length of an OBIDMS view name.
@@ -55,14 +56,15 @@
 
 
 /**
- * @brief Structure referencing a column by its name and its version.
+ * @brief Structure for column aliases.
+ * 		  Column aliases are alternative names used to identify a column in the context of a view.
  */
-typedef struct Column_reference {
-	char 	   	 column_name[OBIDMS_COLUMN_MAX_NAME+1];    /**< Name of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
-	obiversion_t version;				   		    	   /**< Version of the column.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	    */
-} Column_reference_t, *Column_reference_p;
+typedef struct Alias_column_pair {
+	Column_reference_t	column_refs;   						/**< References (name and version) of the column.
+		 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	char 				alias[OBIDMS_COLUMN_MAX_NAME+1];	/**< Alias of the column in the context of a view.
+	 	 	 								 	 	 	 	 */
+} Alias_column_pair_t, *Alias_column_pair_p;
 
 
 /**
@@ -82,14 +84,14 @@ typedef struct Obiview_infos {
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	bool				all_lines;									/**< Whether there is a line selection associated with the view.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	Column_reference_t	line_selection;								/**< Whether there is a line selection associated with the view.
+	Column_reference_t	line_selection;								/**< The references of the line selection associated with the view if there is one.
  	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	index_t             line_count;    								/**< The number of lines in the view.
 																	 */
 	int 				column_count;    							/**< The number of columns in the view.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	Column_reference_t	column_references[MAX_NB_OPENED_COLUMNS];   /**< References (name and version) for all the columns in the view.
- 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	Alias_column_pair_t column_references[MAX_NB_OPENED_COLUMNS];   /**< References (name, version and alias) for all the columns in the view.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	char 				comments[OBIVIEW_COMMENTS_MAX_LENGTH+1];	/**< Comments, additional informations on the view.
  	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 } Obiview_infos_t, *Obiview_infos_p;
@@ -99,49 +101,32 @@ typedef struct Obiview_infos {
  * @brief Structure for an opened view.
  */
 typedef struct Obiview {
-	Obiview_infos_p     infos;										/**< A pointer on the mapped view informations.
-		 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_p         	dms;    									/**< A pointer on the DMS to which the view belongs.
-	 	 	    													 */
-	bool             	read_only;    								/**< Whether the view is read-only or can be modified.
-																	 */
-	OBIDMS_column_p  	line_selection;    							/**< A pointer on the column containing the line selection
-																	 *   associated with the view if there is one.
-																	 *   This line selection is read-only, and when a line from the view is read,
-																	 *   it is this line selection that is used.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_column_p  	new_line_selection;    						/**< A pointer on the column containing the new line selection being built
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   to associate with the view, if there is one.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   When a line is selected with obi_select_line() or obi_select_lines(),
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   it is recorded in this line selection.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_column_p  	columns[MAX_NB_OPENED_COLUMNS];    			/**< Array of pointers on all the columns of the view.
-	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	Obiview_infos_p  infos;												/**< A pointer on the mapped view informations.
+		 	 	 	  	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	OBIDMS_p         dms;    											/**< A pointer on the DMS to which the view belongs.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	bool             read_only;    										/**< Whether the view is read-only or can be modified.
+																	 	 */
+	OBIDMS_column_p  line_selection;    								/**< A pointer on the column containing the line selection
+																	 	 *   associated with the view if there is one.
+																	 	 *   This line selection is read-only, and when a line from the view is read,
+																	 	 *   it is this line selection that is used.
+																	 	 */
+	OBIDMS_column_p  new_line_selection;    							/**< A pointer on the column containing the new line selection being built
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   to associate with the view, if there is one.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   When a line is selected with obi_select_line() or obi_select_lines(),
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 *   it is recorded in this line selection.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	OBIDMS_column_p  columns[MAX_NB_OPENED_COLUMNS];    				/**< Array of pointers on all the columns of the view.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	hashtable_p		 column_dict;										/**< Hash table storing the pairs of column names or aliases with the associated
+																		 *   column pointers.
+																		 */
+	int				 nb_predicates;    									/**< Number of predicates to test when closing the view.
+ 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
+	char* 			 (**predicate_functions)(struct Obiview* view);     /**< Array of pointers on all predicate functions to test when closing the view.
+	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 } Obiview_t, *Obiview_p;
-
-
-/**
- * @brief Structure for the header of view files.
- */
-typedef struct Obiviews_header {
-	size_t header_size;   /**< Size of the header in bytes.
-	 	 	 	 	 	   */
-	size_t views_size;    /**< Size of the views in bytes.
-	 	   	   	   	   	   */
-	int    view_count;    /**< Number of views saved.
-	   	   	   	   	   	   */
-} Obiviews_header_t, *Obiviews_header_p;
-
-
-/**
- * @brief Structure for the information stored in view files.
- */
-typedef struct Obiviews_infos_all {
-	Obiviews_header_p	header;   		/**< Pointer on the header of the view file.
-	 	   	   	   	   	   	   	   	     */
-	Obiview_infos_p 	view_infos;     /**< Pointer on the beginning (first view) of the informations on views.
-	   	   	   	     	 	 	 	 	 */
-} Obiviews_infos_all_t, *Obiviews_infos_all_p;
 
 
 /**
@@ -306,6 +291,7 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
  * @param view A pointer on the view.
  * @param column_name The name of the column.
  * @param version_number The version of the column if it should be opened and not created (if -1, the latest version is retrieved).
+ * @param alias The unique name used to identify the column in the context of this view.
  * @param data_type The OBIType code of the data.
  * @param nb_lines The number of lines to be stored.
  * @param nb_elements_per_line The number of elements per line.
@@ -324,11 +310,14 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
 int obi_view_add_column(Obiview_p view,
 						const char* column_name,
 						obiversion_t version_number,
+						const char* alias,
 						OBIType_t data_type,
 						index_t nb_lines,
 						index_t nb_elements_per_line,
 						const char* elements_names,
 						const char* indexer_name,
+						const char* associated_column_name,
+						obiversion_t associated_column_version,
 						const char* comments,
 						bool create);
 
@@ -381,6 +370,27 @@ OBIDMS_column_p obi_view_get_column(Obiview_p view, const char* column_name);
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 OBIDMS_column_p* obi_view_get_pointer_on_column_in_view(Obiview_p view, const char* column_name);
+
+
+/**
+ * @brief Changes the name that identifies a column in the context of a view.
+ *
+ * In the context of a view, each column is identified by a name that is unique in this view.
+ *
+ * @warning The view must be writable.
+ *
+ * @param view A pointer on the view.
+ * @param current_name The current name that identifies the column in this view.
+ * @param alias The new name that should be used to identify the column in this view.
+ *
+ * @returns A value indicating the success of the operation.
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since July 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int obi_view_create_column_alias(Obiview_p view, const char* current_name, const char* alias);
 
 
 /**
@@ -480,45 +490,13 @@ int obi_save_and_close_view(Obiview_p view);
 
 
 /**
- * @brief Opens the structure containing all the informations written in the view file.
- *
- * @param dms A pointer on the OBIDMS to which the view file belongs.
- *
- * @returns A pointer on the view informations structure.
- * @retval NULL if an error occurred.
- *
- * @since February 2016
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-Obiviews_infos_all_p obi_read_view_infos(OBIDMS_p dms);
-
-
-/**
- * @brief Closes the structure containing all the informations written in the view file.
- *
- * @param views A pointer on the view informations structure.
- *
- * @returns A value indicating the success of the operation.
- * @retval 0 if the operation was successfully completed.
- * @retval -1 if an error occurred.
- *
- * @since February 2016
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-int obi_close_view_infos(Obiviews_infos_all_p views);
-
-
-// TODO in following functions would it be better to use column names instead of column pointers?
-//		check if it would be a gain or loss of time
-
-/**
  * @brief Sets a value in an OBIDMS column containing data with the type OBI_BOOL, using the index of the element in the line,
  *        in the context of a view.
  *
  *  Note: If the column is read-only or if there is a line selection associated with the view (making columns non-writable), it is cloned.
  *
  * @param view A pointer on the opened writable view.
- * @param column A pointer on the column.
+ * @param column_p A pointer on the column.
  * @param line_nb The number of the line where the value should be set.
  * @param element_idx The index of the element that should be set in the line.
  * @param value The value that should be set.
@@ -530,14 +508,17 @@ int obi_close_view_infos(Obiviews_infos_all_p views);
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obibool_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, obibool_t value);
+int obi_set_bool_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, obibool_t value);
+
+// TODO
+int obi_set_bool_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, obibool_t value);
 
 
 /**
  * @brief Recovers a value in an OBIDMS column containing data with the type OBI_BOOL, in the context of a view.
  *
  * @param view A pointer on the opened view.
- * @param column A pointer on the column.
+ * @param column_p A pointer on the column.
  * @param line_nb The number of the line where the value should be recovered.
  * @param element_idx The index of the element that should be recovered in the line.
  *
@@ -547,7 +528,10 @@ int obi_column_set_obibool_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obibool_t obi_column_get_obibool_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+obibool_t obi_get_bool_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+// TODO
+obibool_t obi_get_bool_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -555,7 +539,7 @@ obibool_t obi_column_get_obibool_with_elt_idx_in_view(Obiview_p view, OBIDMS_col
  *        using the name of the element in the line, in the context of a view.
  *
  * @param view A pointer on the opened writable view.
- * @param column A pointer on the column.
+ * @param column_p A pointer on the column.
  * @param line_nb The number of the line where the value should be set.
  * @param element_name The name of the element that should be set in the line.
  * @param value The value that should be set.
@@ -567,7 +551,11 @@ obibool_t obi_column_get_obibool_with_elt_idx_in_view(Obiview_p view, OBIDMS_col
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obibool_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, obibool_t value);
+int obi_set_bool_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, obibool_t value);
+
+
+// TODO
+int obi_set_bool_with_elt_name_and_column_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, obibool_t value);
 
 
 /**
@@ -575,7 +563,7 @@ int obi_column_set_obibool_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p
  *        using the name of the element in the line, in the context of a view.
  *
  * @param view A pointer on the opened view.
- * @param column A pointer on the column.
+ * @param column_p A pointer on the column.
  * @param line_nb The number of the line where the value should be recovered.
  * @param element_name The name of the element that should be recovered in the line.
  *
@@ -585,7 +573,11 @@ int obi_column_set_obibool_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obibool_t obi_column_get_obibool_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+obibool_t obi_get_bool_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+obibool_t obi_get_bool_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -607,7 +599,11 @@ obibool_t obi_column_get_obibool_with_elt_name_in_view(Obiview_p view, OBIDMS_co
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obichar_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, obichar_t value);
+int obi_set_char_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, obichar_t value);
+
+
+// TODO
+int obi_set_char_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, obichar_t value);
 
 
 /**
@@ -624,7 +620,11 @@ int obi_column_set_obichar_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obichar_t obi_column_get_obichar_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+obichar_t obi_get_char_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+obichar_t obi_get_char_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -644,7 +644,11 @@ obichar_t obi_column_get_obichar_with_elt_idx_in_view(Obiview_p view, OBIDMS_col
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obichar_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, obichar_t value);
+int obi_set_char_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, obichar_t value);
+
+
+// TODO
+int obi_set_char_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, obichar_t value);
 
 
 /**
@@ -662,7 +666,11 @@ int obi_column_set_obichar_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obichar_t obi_column_get_obichar_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+obichar_t obi_get_char_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+obichar_t obi_get_char_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -684,7 +692,11 @@ obichar_t obi_column_get_obichar_with_elt_name_in_view(Obiview_p view, OBIDMS_co
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obifloat_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, obifloat_t value);
+int obi_set_float_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, obifloat_t value);
+
+
+// TODO
+int obi_set_float_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, obifloat_t value);
 
 
 /**
@@ -701,7 +713,11 @@ int obi_column_set_obifloat_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obifloat_t obi_column_get_obifloat_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+obifloat_t obi_get_float_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+obifloat_t obi_get_float_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -721,7 +737,11 @@ obifloat_t obi_column_get_obifloat_with_elt_idx_in_view(Obiview_p view, OBIDMS_c
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obifloat_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, obifloat_t value);
+int obi_set_float_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, obifloat_t value);
+
+
+// TODO
+int obi_set_float_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, obifloat_t value);
 
 
 /**
@@ -739,7 +759,11 @@ int obi_column_set_obifloat_with_elt_name_in_view(Obiview_p view, OBIDMS_column_
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obifloat_t obi_column_get_obifloat_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+obifloat_t obi_get_float_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+obifloat_t obi_get_float_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -761,7 +785,11 @@ obifloat_t obi_column_get_obifloat_with_elt_name_in_view(Obiview_p view, OBIDMS_
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiint_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, obiint_t value);
+int obi_set_int_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, obiint_t value);
+
+
+// TODO
+int obi_set_int_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, obiint_t value);
 
 
 /**
@@ -778,7 +806,11 @@ int obi_column_set_obiint_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p c
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obiint_t obi_column_get_obiint_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+obiint_t obi_get_int_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+obiint_t obi_get_int_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -798,7 +830,11 @@ obiint_t obi_column_get_obiint_with_elt_idx_in_view(Obiview_p view, OBIDMS_colum
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiint_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, obiint_t value);
+int obi_set_int_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, obiint_t value);
+
+
+// TODO
+int obi_set_int_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, obiint_t value);
 
 
 /**
@@ -816,7 +852,11 @@ int obi_column_set_obiint_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-obiint_t obi_column_get_obiint_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+obiint_t obi_get_int_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+obiint_t obi_get_int_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -841,7 +881,11 @@ obiint_t obi_column_get_obiint_with_elt_name_in_view(Obiview_p view, OBIDMS_colu
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const char* value);
+int obi_set_qual_char_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, const char* value);
+
+
+// TODO
+int obi_set_qual_char_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, const char* value);
 
 
 /**
@@ -867,7 +911,11 @@ int obi_column_set_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_colu
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiqual_int_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const uint8_t* value, int value_length);
+int obi_set_qual_int_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, const uint8_t* value, int value_length);
+
+
+// TODO
+int obi_set_qual_int_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, const uint8_t* value, int value_length);
 
 
 /**
@@ -888,7 +936,11 @@ int obi_column_set_obiqual_int_with_elt_idx_in_view(Obiview_p view, OBIDMS_colum
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* obi_column_get_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+char* obi_get_qual_char_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+char* obi_get_qual_char_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -910,7 +962,11 @@ char* obi_column_get_obiqual_char_with_elt_idx_in_view(Obiview_p view, OBIDMS_co
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-const uint8_t* obi_column_get_obiqual_int_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, int* value_length);
+const uint8_t* obi_get_qual_int_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, int* value_length);
+
+
+// TODO
+const uint8_t* obi_get_qual_int_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, int* value_length);
 
 
 /**
@@ -935,7 +991,11 @@ const uint8_t* obi_column_get_obiqual_int_with_elt_idx_in_view(Obiview_p view, O
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const char* value);
+int obi_set_qual_char_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, const char* value);
+
+
+// TODO
+int obi_set_qual_char_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, const char* value);
 
 
 /**
@@ -961,7 +1021,11 @@ int obi_column_set_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_col
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiqual_int_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const uint8_t* value, int value_length);
+int obi_set_qual_int_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, const uint8_t* value, int value_length);
+
+
+// TODO
+int obi_set_qual_int_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, const uint8_t* value, int value_length);
 
 
 /**
@@ -982,7 +1046,11 @@ int obi_column_set_obiqual_int_with_elt_name_in_view(Obiview_p view, OBIDMS_colu
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* obi_column_get_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+char* obi_get_qual_char_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+char* obi_get_qual_char_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -1004,7 +1072,11 @@ char* obi_column_get_obiqual_char_with_elt_name_in_view(Obiview_p view, OBIDMS_c
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-const uint8_t* obi_column_get_obiqual_int_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, int* value_length);
+const uint8_t* obi_get_qual_int_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, int* value_length);
+
+
+// TODO
+const uint8_t* obi_get_qual_int_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, int* value_length);
 
 
 /**
@@ -1026,7 +1098,11 @@ const uint8_t* obi_column_get_obiqual_int_with_elt_name_in_view(Obiview_p view, 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiseq_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const char* value);
+int obi_set_seq_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, const char* value);
+
+
+// TODO
+int obi_set_seq_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, const char* value);
 
 
 /**
@@ -1043,7 +1119,11 @@ int obi_column_set_obiseq_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p c
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* obi_column_get_obiseq_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+char* obi_get_seq_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+char* obi_get_seq_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -1063,7 +1143,11 @@ char* obi_column_get_obiseq_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obiseq_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const char* value);
+int obi_set_seq_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, const char* value);
+
+
+// TODO
+int obi_set_seq_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, const char* value);
 
 
 /**
@@ -1081,7 +1165,11 @@ int obi_column_set_obiseq_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-char* obi_column_get_obiseq_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+char* obi_get_seq_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+char* obi_get_seq_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 /**
@@ -1103,7 +1191,11 @@ char* obi_column_get_obiseq_with_elt_name_in_view(Obiview_p view, OBIDMS_column_
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obistr_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx, const char* value);
+int obi_set_str_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx, const char* value);
+
+
+// TODO
+int obi_set_str_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx, const char* value);
 
 
 /**
@@ -1120,7 +1212,11 @@ int obi_column_set_obistr_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p c
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-const char* obi_column_get_obistr_with_elt_idx_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, index_t element_idx);
+const char* obi_get_str_with_elt_idx_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, index_t element_idx);
+
+
+// TODO
+const char* obi_get_str_with_elt_idx_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, index_t element_idx);
 
 
 /**
@@ -1140,7 +1236,11 @@ const char* obi_column_get_obistr_with_elt_idx_in_view(Obiview_p view, OBIDMS_co
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_set_obistr_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name, const char* value);
+int obi_set_str_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name, const char* value);
+
+
+// TODO
+int obi_set_str_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name, const char* value);
 
 
 /**
@@ -1158,7 +1258,11 @@ int obi_column_set_obistr_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p 
  * @since February 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-const char* obi_column_get_obistr_with_elt_name_in_view(Obiview_p view, OBIDMS_column_p column, index_t line_nb, const char* element_name);
+const char* obi_get_str_with_elt_name_and_col_p_in_view(Obiview_p view, OBIDMS_column_p column_p, index_t line_nb, const char* element_name);
+
+
+// TODO
+const char* obi_get_str_with_elt_name_and_col_name_in_view(Obiview_p view, const char* column_name, index_t line_nb, const char* element_name);
 
 
 #endif /* OBIVIEW_H_ */

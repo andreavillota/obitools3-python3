@@ -10,7 +10,9 @@ from .obitypes           cimport const_char_p, \
                                  index_t, \
                                  time_t
 from ..capi.obidms       cimport OBIDMS_p
-from ..capi.obidmscolumn cimport OBIDMS_column_p
+from ..capi.obidmscolumn cimport OBIDMS_column_p, \
+                                 Column_reference_t, \
+                                 Column_reference_p
 
 from libc.stdint cimport uint8_t
 
@@ -24,11 +26,11 @@ cdef extern from "obiview.h" nogil:
     extern const_char_p QUALITY_COLUMN
 
 
-    struct Column_reference_t :
-        const_char_p  column_name
-        obiversion_t  version
+    struct Alias_column_pair_t :
+        Column_reference_t    column_refs
+        const_char_p          alias
     
-    ctypedef Column_reference_t* Column_reference_p
+    ctypedef Alias_column_pair_t* Alias_column_pair_p
 
 
     struct Obiview_infos_t :
@@ -40,7 +42,7 @@ cdef extern from "obiview.h" nogil:
         Column_reference_t  line_selection
         index_t             line_count
         int                 column_count
-        Column_reference_p  column_references
+        Alias_column_pair_p column_references
         const_char_p        comments
 
     ctypedef Obiview_infos_t* Obiview_infos_p
@@ -53,7 +55,9 @@ cdef extern from "obiview.h" nogil:
         OBIDMS_column_p     line_selection
         OBIDMS_column_p     new_line_selection
         OBIDMS_column_p     columns
-
+        int                 nb_predicates
+        # TODO declarations for column dictionary and predicate function array?
+        
     ctypedef Obiview_t* Obiview_p
 
 
@@ -74,11 +78,14 @@ cdef extern from "obiview.h" nogil:
     int obi_view_add_column(Obiview_p view,
                             const_char_p column_name,
                             obiversion_t version_number,
+                            const_char_p alias,
                             OBIType_t data_type,
                             index_t nb_lines,
                             index_t nb_elements_per_line,
                             const_char_p elements_names,
                             const_char_p indexer_name,
+                            const_char_p associated_column_name,
+                            obiversion_t associated_column_version,
                             const_char_p comments,
                             bint create)
 
@@ -92,189 +99,205 @@ cdef extern from "obiview.h" nogil:
 
     OBIDMS_column_p* obi_view_get_pointer_on_column_in_view(Obiview_p view, const_char_p column_name)
 
+    int obi_view_create_column_alias(Obiview_p view, const_char_p current_name, const_char_p alias)
+
     int obi_save_view(Obiview_p view)
     
     int obi_close_view(Obiview_p view)
     
     int obi_save_and_close_view(Obiview_p view)
 
-    int obi_column_set_obiint_with_elt_name_in_view(Obiview_p view,
-                                                    OBIDMS_column_p column, 
+
+    # OBI_INT
+    int obi_set_int_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                    OBIDMS_column_p column_p, 
                                                     index_t line_nb, 
                                                     const_char_p element_name, 
                                                     obiint_t value)
 
-    int obi_column_set_obiint_with_elt_idx_in_view(Obiview_p view,
-                                                   OBIDMS_column_p column, 
+    int obi_set_int_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                   OBIDMS_column_p column_p, 
                                                    index_t line_nb, 
                                                    index_t element_idx, 
                                                    obiint_t value)
     
-    obiint_t obi_column_get_obiint_with_elt_name_in_view(Obiview_p view,
-                                                         OBIDMS_column_p column, 
+    obiint_t obi_get_int_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                         OBIDMS_column_p column_p, 
                                                          index_t line_nb, 
                                                          const_char_p element_name)
     
-    obiint_t obi_column_get_obiint_with_elt_idx_in_view(Obiview_p view,
-                                                        OBIDMS_column_p column, 
+    obiint_t obi_get_int_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                        OBIDMS_column_p column_p, 
                                                         index_t line_nb, 
                                                         index_t element_idx)
 
-    int obi_column_set_obibool_with_elt_name_in_view(Obiview_p view,
-                                                     OBIDMS_column_p column, 
+
+    # OBI_BOOL
+    int obi_set_bool_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                     OBIDMS_column_p column_p, 
                                                      index_t line_nb, 
                                                      const_char_p element_name, 
                                                      obibool_t value)
 
-    int obi_column_set_obibool_with_elt_idx_in_view(Obiview_p view,
-                                                    OBIDMS_column_p column, 
+    int obi_set_bool_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                    OBIDMS_column_p column_p, 
                                                     index_t line_nb, 
                                                     index_t element_idx, 
                                                     obibool_t value)
     
-    obibool_t obi_column_get_obibool_with_elt_name_in_view(Obiview_p view,
-                                                           OBIDMS_column_p column, 
+    obibool_t obi_get_bool_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                           OBIDMS_column_p column_p, 
                                                            index_t line_nb, 
                                                            const_char_p element_name)
     
-    obibool_t obi_column_get_obibool_with_elt_idx_in_view(Obiview_p view,
-                                                          OBIDMS_column_p column, 
+    obibool_t obi_get_bool_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                          OBIDMS_column_p column_p, 
                                                           index_t line_nb, 
                                                           index_t element_idx)
 
-    int obi_column_set_obichar_with_elt_name_in_view(Obiview_p view,
-                                                     OBIDMS_column_p column, 
+
+    # OBI_CHAR
+    int obi_set_char_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                     OBIDMS_column_p column_p, 
                                                      index_t line_nb, 
                                                      const_char_p element_name, 
                                                      obichar_t value)
 
-    int obi_column_set_obichar_with_elt_idx_in_view(Obiview_p view,
-                                                    OBIDMS_column_p column, 
+    int obi_set_char_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                    OBIDMS_column_p column_p, 
                                                     index_t line_nb, 
                                                     index_t element_idx, 
                                                     obichar_t value)
     
-    obichar_t obi_column_get_obichar_with_elt_name_in_view(Obiview_p view,
-                                                           OBIDMS_column_p column, 
+    obichar_t obi_get_char_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                           OBIDMS_column_p column_p, 
                                                            index_t line_nb, 
                                                            const_char_p element_name)
     
-    obichar_t obi_column_get_obichar_with_elt_idx_in_view(Obiview_p view,
-                                                          OBIDMS_column_p column, 
+    obichar_t obi_get_char_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                          OBIDMS_column_p column_p, 
                                                           index_t line_nb, 
                                                           index_t element_idx)
 
-    int obi_column_set_obifloat_with_elt_name_in_view(Obiview_p view,
-                                                      OBIDMS_column_p column, 
+
+    # OBI_FLOAT
+    int obi_set_float_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                      OBIDMS_column_p column_p, 
                                                       index_t line_nb, 
                                                       const_char_p element_name, 
                                                       obifloat_t value)
 
-    int obi_column_set_obifloat_with_elt_idx_in_view(Obiview_p view,
-                                                     OBIDMS_column_p column, 
+    int obi_set_float_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                     OBIDMS_column_p column_p, 
                                                      index_t line_nb, 
                                                      index_t element_idx, 
                                                      obifloat_t value)
     
-    obifloat_t obi_column_get_obifloat_with_elt_name_in_view(Obiview_p view,
-                                                             OBIDMS_column_p column, 
+    obifloat_t obi_get_float_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                             OBIDMS_column_p column_p, 
                                                              index_t line_nb, 
                                                              const_char_p element_name)
     
-    obifloat_t obi_column_get_obifloat_with_elt_idx_in_view(Obiview_p view,
-                                                            OBIDMS_column_p column, 
+    obifloat_t obi_get_float_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                            OBIDMS_column_p column_p, 
                                                             index_t line_nb, 
                                                             index_t element_idx)
 
-    int obi_column_set_obiqual_char_with_elt_idx_in_view(Obiview_p view, 
-                                                         OBIDMS_column_p column, 
+
+    # OBI_QUAL
+    int obi_set_qual_char_with_elt_idx_and_col_p_in_view(Obiview_p view, 
+                                                         OBIDMS_column_p column_p, 
                                                          index_t line_nb, 
                                                          index_t element_idx, 
                                                          const char* value)
 
-    int obi_column_set_obiqual_int_with_elt_idx_in_view(Obiview_p view, 
-                                                        OBIDMS_column_p column, 
+    int obi_set_qual_int_with_elt_idx_and_col_p_in_view(Obiview_p view, 
+                                                        OBIDMS_column_p column_p, 
                                                         index_t line_nb, 
                                                         index_t element_idx, 
                                                         const uint8_t* value, 
                                                         int value_length)
 
-    char* obi_column_get_obiqual_char_with_elt_idx_in_view(Obiview_p view, 
-                                                           OBIDMS_column_p column, 
+    char* obi_get_qual_char_with_elt_idx_and_col_p_in_view(Obiview_p view, 
+                                                           OBIDMS_column_p column_p, 
                                                            index_t line_nb, 
                                                            index_t element_idx)
 
-    const uint8_t* obi_column_get_obiqual_int_with_elt_idx_in_view(Obiview_p view, 
-                                                                   OBIDMS_column_p column, 
+    const uint8_t* obi_get_qual_int_with_elt_idx_and_col_p_in_view(Obiview_p view, 
+                                                                   OBIDMS_column_p column_p, 
                                                                    index_t line_nb, 
                                                                    index_t element_idx, 
                                                                    int* value_length)
 
-    int obi_column_set_obiqual_char_with_elt_name_in_view(Obiview_p view, 
-                                                          OBIDMS_column_p column, 
+    int obi_set_qual_char_with_elt_name_and_col_p_in_view(Obiview_p view, 
+                                                          OBIDMS_column_p column_p, 
                                                           index_t line_nb, 
                                                           const char* element_name, 
                                                           const char* value)
 
-    int obi_column_set_obiqual_int_with_elt_name_in_view(Obiview_p view, 
-                                                         OBIDMS_column_p column, 
+    int obi_set_qual_int_with_elt_name_and_col_p_in_view(Obiview_p view, 
+                                                         OBIDMS_column_p column_p, 
                                                          index_t line_nb, 
                                                          const char* element_name, 
                                                          const uint8_t* value, 
                                                          int value_length)
 
-    char* obi_column_get_obiqual_char_with_elt_name_in_view(Obiview_p view, 
-                                                            OBIDMS_column_p column, 
+    char* obi_get_qual_char_with_elt_name_and_col_p_in_view(Obiview_p view, 
+                                                            OBIDMS_column_p column_p, 
                                                             index_t line_nb, 
                                                             const char* element_name)
 
-    const uint8_t* obi_column_get_obiqual_int_with_elt_name_in_view(Obiview_p view, 
-                                                                    OBIDMS_column_p column, 
+    const uint8_t* obi_get_qual_int_with_elt_name_and_col_p_in_view(Obiview_p view, 
+                                                                    OBIDMS_column_p column_p, 
                                                                     index_t line_nb, 
                                                                     const char* element_name, 
                                                                     int* value_length)
 
-    int obi_column_set_obistr_with_elt_name_in_view(Obiview_p view,
-                                                    OBIDMS_column_p column, 
+
+    # OBI_STR
+    int obi_set_str_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                    OBIDMS_column_p column_p, 
                                                     index_t line_nb, 
                                                     const_char_p element_name, 
                                                     const_char_p value)
 
-    int obi_column_set_obistr_with_elt_idx_in_view(Obiview_p view,
-                                                   OBIDMS_column_p column, 
+    int obi_set_str_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                   OBIDMS_column_p column_p, 
                                                    index_t line_nb, 
                                                    index_t element_idx, 
                                                    const_char_p value)
     
-    const_char_p obi_column_get_obistr_with_elt_name_in_view(Obiview_p view,
-                                                           OBIDMS_column_p column, 
+    const_char_p obi_get_str_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                           OBIDMS_column_p column_p, 
                                                            index_t line_nb, 
                                                            const_char_p element_name)
     
-    const_char_p obi_column_get_obistr_with_elt_idx_in_view(Obiview_p view,
-                                                            OBIDMS_column_p column, 
+    const_char_p obi_get_str_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                            OBIDMS_column_p column_p, 
                                                             index_t line_nb, 
                                                             index_t element_idx)
 
-    int obi_column_set_obiseq_with_elt_name_in_view(Obiview_p view,
-                                                    OBIDMS_column_p column, 
+
+    # OBI_SEQ
+    int obi_set_seq_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                    OBIDMS_column_p column_p, 
                                                     index_t line_nb, 
                                                     const_char_p element_name, 
                                                     const_char_p value)
 
-    int obi_column_set_obiseq_with_elt_idx_in_view(Obiview_p view,
-                                                   OBIDMS_column_p column, 
+    int obi_set_seq_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                   OBIDMS_column_p column_p, 
                                                    index_t line_nb, 
                                                    index_t element_idx, 
                                                    const_char_p value)
     
-    char* obi_column_get_obiseq_with_elt_name_in_view(Obiview_p view,
-                                                      OBIDMS_column_p column, 
+    char* obi_get_seq_with_elt_name_and_col_p_in_view(Obiview_p view,
+                                                      OBIDMS_column_p column_p, 
                                                       index_t line_nb, 
                                                       const_char_p element_name)
     
-    char* obi_column_get_obiseq_with_elt_idx_in_view(Obiview_p view,
-                                                     OBIDMS_column_p column, 
+    char* obi_get_seq_with_elt_idx_and_col_p_in_view(Obiview_p view,
+                                                     OBIDMS_column_p column_p, 
                                                      index_t line_nb, 
                                                      index_t element_idx)
 

@@ -1,9 +1,9 @@
 #cython: language_level=3
  
-from .capi.obiview      cimport obi_column_get_obiseq_with_elt_name_in_view, \
-                                obi_column_get_obiseq_with_elt_idx_in_view, \
-                                obi_column_set_obiseq_with_elt_name_in_view, \
-                                obi_column_set_obiseq_with_elt_idx_in_view
+from .capi.obiview      cimport obi_get_seq_with_elt_name_and_col_p_in_view, \
+                                obi_get_seq_with_elt_idx_and_col_p_in_view, \
+                                obi_set_seq_with_elt_name_and_col_p_in_view, \
+                                obi_set_seq_with_elt_idx_and_col_p_in_view
 from .capi.obialign     cimport obi_align_one_column
 from .capi.obierrno     cimport obi_errno
 from .capi.obitypes     cimport OBISeq_NA, const_char_p
@@ -20,7 +20,7 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
     cpdef object get_line(self, index_t line_nb):
         cdef char*  value
         cdef object result
-        value = obi_column_get_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0)
+        value = obi_get_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0)
         if obi_errno > 0 :
             raise IndexError(line_nb)
         if value == OBISeq_NA :
@@ -32,10 +32,10 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
 
     cpdef set_line(self, index_t line_nb, object value):
         if value is None :
-            if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBISeq_NA) < 0:
+            if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBISeq_NA) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
-            if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
+            if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
                 raise Exception("Problem setting a value in a column")
     
     # TODO choose alignment type (lcs or other) with supplementary argument
@@ -56,7 +56,7 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
     cpdef object get_item(self, index_t line_nb, str element_name):
         cdef char*  value
         cdef object result
-        value = obi_column_get_obiseq_with_elt_name_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name))
+        value = obi_get_seq_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name))
         if obi_errno > 0 :
             raise IndexError(line_nb, element_name)
         if value == OBISeq_NA :
@@ -75,7 +75,7 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
-            value = obi_column_get_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, i)
+            value = obi_get_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, i)
             if obi_errno > 0 :
                 raise IndexError(line_nb)
             if value == OBISeq_NA :
@@ -102,7 +102,7 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
         else:
             raise TypeError('Sequence value must be of type Bytes, Str or None')
         
-        if obi_column_set_obiseq_with_elt_name_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), value_b) < 0:
+        if obi_set_seq_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), value_b) < 0:
             raise Exception("Problem setting a value in a column")
     
 #    cpdef align(self, ):        # TODO
