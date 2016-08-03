@@ -6,12 +6,15 @@ Created on 30 mars 2016
 @author: coissac
 '''
 
+
 def fastaIterator(lineiterator, int buffersize=100000000):
     cdef LineBuffer lb
     cdef str        ident
     cdef str        definition
     cdef dict       tags
     cdef list       s
+    cdef bytes      sequence
+    cdef bytes      quality
     
     if isinstance(lineiterator,(str,bytes)):
         lineiterator=uopen(lineiterator)
@@ -31,12 +34,12 @@ def fastaIterator(lineiterator, int buffersize=100000000):
         
         try:
             while line[0]!='>':
-                s.append(line[0:-1])
+                s.append(str2bytes(line)[0:-1])
                 line = next(i)
         except StopIteration:
             pass
         
-        sequence  = "".join(s)
+        sequence  = b"".join(s)
         quality   = None
 
         yield { "id"         : ident,

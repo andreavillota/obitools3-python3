@@ -44,7 +44,8 @@ from ._obidmscolumn_bool cimport OBIDMS_column_bool, \
 from ._obidmscolumn_char cimport OBIDMS_column_char, \
                                  OBIDMS_column_multi_elts_char
 
-from ._obidmscolumn_qual cimport OBIDMS_column_qual
+from ._obidmscolumn_qual cimport OBIDMS_column_qual, \
+                                 OBIDMS_column_multi_elts_qual
 
 from ._obidmscolumn_str cimport OBIDMS_column_str, \
                                 OBIDMS_column_multi_elts_str
@@ -53,16 +54,15 @@ from ._obidmscolumn_seq cimport OBIDMS_column_seq, \
                                 OBIDMS_column_multi_elts_seq
 
 from .capi.obiview cimport Obiview_p, \
-                           Obiviews_infos_all_p, \
                            Obiview_infos_p, \
                            Column_reference_p, \
                            obi_new_view_nuc_seqs, \
                            obi_new_view, \
                            obi_new_view_cloned_from_name, \
                            obi_new_view_nuc_seqs_cloned_from_name, \
+                           obi_view_map_file, \
+                           obi_view_unmap_file, \
                            obi_open_view,  \
-                           obi_read_view_infos, \
-                           obi_close_view_infos, \
                            obi_view_delete_column, \
                            obi_view_add_column, \
                            obi_view_get_column, \
@@ -194,8 +194,8 @@ cdef class OBIDMS_column :
         elif col_type == OBI_QUAL :
             if col_one_element_per_line :
                 subclass = OBIDMS_column_qual
-#            else :    # TODO
-#                subclass = OBIDMS_column_multi_elts_qual
+            else :
+                subclass = OBIDMS_column_multi_elts_qual
         elif col_type == OBI_STR :
             if col_one_element_per_line :
                 subclass = OBIDMS_column_str
@@ -290,11 +290,11 @@ cdef class OBIView :
             raise Exception("Error creating/opening a view")
 
         self.pointer = view
-        self.name = bytes2str(view.name)
+        self.name = bytes2str(view.infos.name)
         
         # Go through columns to build list of corresponding python instances
         self.columns = {}
-        for i in range(view.column_count) :
+        for i in range(view.infos.column_count) :
             column_p               = <OBIDMS_column_p> (view.columns)[i]
             header                 = (column_p).header
             col_name               = bytes2str(header.name)         
@@ -304,7 +304,7 @@ cdef class OBIView :
 
     def __repr__(self) :
         cdef str s
-        s = str(self.name) + ", " + str(self.comments) + ", " + str(self.pointer.line_count) + " lines\n" 
+        s = str(self.name) + ", " + str(self.comments) + ", " + str(self.pointer.infos.line_count) + " lines\n" 
         for column_name in self.columns :
             s = s + self.columns[column_name].__repr__() + '\n'
         return s
@@ -313,7 +313,7 @@ cdef class OBIView :
     cpdef delete_column(self, str column_name) :
         
         cdef int i
-        cdef Obiview_p view
+        cdef Obiview_p view_p
         cdef OBIDMS_column column
         cdef OBIDMS_column_p column_p
         cdef OBIDMS_column_header_p header
@@ -321,7 +321,7 @@ cdef class OBIView :
  
         view = self.pointer
  
-        if obi_view_delete_column(view, str2bytes(column_name)) < 0 :
+        if obi_view_delete_column(view_p, str2bytes(column_name)) < 0 :
             raise Exception("Problem deleting a column from a view")
         
         # Update the dictionaries of column pointers and column objects, and update pointers in column objects (make function?):
@@ -329,7 +329,7 @@ cdef class OBIView :
         
         for column_n in self.columns :
             (self.columns[column_n]).update_pointer()
-
+    
     
     cpdef add_column(self, 
                      str column_name, 
@@ -401,7 +401,7 @@ cdef class OBIView :
         cdef OBIView_line line          # TODO Check that this works for NUC SEQ views
         
         # Yield each line
-        lines_used = (self.pointer).line_count
+        lines_used = self.pointer.infos.line_count
         
         for line_nb in range(lines_used) :
             line = self[line_nb]
@@ -485,12 +485,12 @@ cdef class OBIView_NUC_SEQS(OBIView):
             raise Exception("Error creating/opening view")
 
         self.pointer = view
-        self.name = bytes2str(view.name)
-        self.comments = bytes2str(view.comments)
+        self.name = bytes2str(view.infos.name)
+        self.comments = bytes2str(view.infos.comments)
         
         # Go through columns to build list of corresponding python instances
         self.columns = {}
-        for i in range(view.column_count) :
+        for i in range(view.infos.column_count) :
             column_p               = <OBIDMS_column_p> (view.columns)[i]
             header                 = (column_p).header
             col_name               = bytes2str(header.name)         
@@ -501,35 +501,12 @@ cdef class OBIView_NUC_SEQS(OBIView):
         self.sequences = self.columns[bytes2str(NUC_SEQUENCE_COLUMN)]
         self.definitions = self.columns[bytes2str(DEFINITION_COLUMN)]
         self.qualities = self.columns[bytes2str(QUALITY_COLUMN)]
-
-
-    cpdef delete_column(self, str column_name) :
-        
-        cdef int i
-        cdef Obiview_p view_p
-        cdef OBIDMS_column column
-        cdef OBIDMS_column_p column_p
-        cdef OBIDMS_column_header_p header
-        cdef str column_n
- 
-        view_p = self.pointer
- 
-        if obi_view_delete_column(view_p, str2bytes(column_name)) < 0 :
-            raise Exception("Problem deleting a column from a view")
-        
-        # Remove instance from the dictionary
-        (self.columns).pop(column_name)
-        
-        for column_n in self.columns :
-            (self.columns[column_n]).update_pointer()
-
             
     def __getitem__(self, object item) :
         if type(item) == str :
             return (self.columns)[item]
         elif type(item) == int :
             return OBI_Nuc_Seq_Stored(self, item)
-    
     
     def __setitem__(self, index_t line_idx, OBI_Nuc_Seq sequence_obj) :
         for key in sequence_obj :
@@ -625,7 +602,7 @@ cdef class OBIDMS :
             view_class = OBIView_NUC_SEQS
         else :
             view_class = OBIView
-        
+                
         return view_class(self, view_name)
     
 
@@ -643,54 +620,84 @@ cdef class OBIDMS :
 
 
     cpdef dict read_view_infos(self, str view_name) :
-        all_views = self.read_views()
-        return all_views[view_name]
-
-
-    cpdef dict read_views(self) :    # TODO function that prints the dic nicely and function that prints 1 view nicely. Add column type in col ref
         
-        cdef Obiviews_infos_all_p all_views_p
-        cdef Obiview_infos_p      view_p
+        cdef Obiview_infos_p      view_infos_p
+        cdef dict                 view_infos_d
         cdef Column_reference_p   column_refs
-        cdef int                  nb_views
         cdef int                  i, j
-        cdef str                  view_name
         cdef str                  column_name
-        cdef dict                 views
-        cdef bytes                name_b
+
+        view_infos_p = obi_view_map_file(self.pointer, str2bytes(view_name))
+        view_infos_d = {}
+        view_infos_d["name"] = bytes2str(view_infos_p.name)
+        view_infos_d["comments"] = bytes2str(view_infos_p.comments)
+        view_infos_d["view_type"] = bytes2str(view_infos_p.view_type)
+        view_infos_d["column_count"] = <int> view_infos_p.column_count
+        view_infos_d["line_count"] = <int> view_infos_p.line_count
+        view_infos_d["created_from"] = bytes2str(view_infos_p.created_from)
+        view_infos_d["creation_date"] = bytes2str(obi_format_date(view_infos_p.creation_date))
+        if (view_infos_p.all_lines) :
+            view_infos_d["line_selection"] = None
+        else :
+            view_infos_d["line_selection"] = {}
+            view_infos_d["line_selection"]["column_name"] = bytes2str((view_infos_p.line_selection).column_name)
+            view_infos_d["line_selection"]["version"] = <int> (view_infos_p.line_selection).version
+        view_infos_d["column_references"] = {}
+        column_refs = view_infos_p.column_references
+        for j in range(view_infos_d["column_count"]) :
+            column_name = bytes2str((column_refs[j]).column_name)
+            view_infos_d["column_references"][column_name] = {}
+            view_infos_d["column_references"][column_name]["version"] = column_refs[j].version
         
-        views = {}
-        all_views_p = obi_read_view_infos(self.pointer)
-        if all_views_p == NULL :
-            raise Exception("No views to read")
-        nb_views = <int> (all_views_p.header).view_count
-        for i in range(nb_views) :
-            view_p = (<Obiview_infos_p> (all_views_p.view_infos)) + i
-            view_name = bytes2str(view_p.name)
-            views[view_name] = {}
-            views[view_name]["comments"] = bytes2str(view_p.comments)
-            views[view_name]["view_type"] = bytes2str(view_p.view_type)
-            views[view_name]["column_count"] = <int> view_p.column_count
-            views[view_name]["line_count"] = <int> view_p.line_count
-            views[view_name]["view_number"] = <int> view_p.view_number
-            views[view_name]["created_from"] = bytes2str(view_p.created_from)
-            views[view_name]["creation_date"] = bytes2str(obi_format_date(view_p.creation_date))
-            if (view_p.all_lines) :
-                views[view_name]["line_selection"] = None
-            else :
-                views[view_name]["line_selection"] = {}
-                views[view_name]["line_selection"]["column_name"] = bytes2str((view_p.line_selection).column_name)
-                views[view_name]["line_selection"]["version"] = <int> (view_p.line_selection).version
-            views[view_name]["column_references"] = {}
-            column_refs = view_p.column_references
-            for j in range(views[view_name]["column_count"]) :
-                column_name = bytes2str((column_refs[j]).column_name)
-                views[view_name]["column_references"][column_name] = {}
-                views[view_name]["column_references"][column_name]["version"] = column_refs[j].version
-        
-        obi_close_view_infos(all_views_p);
-        
-        return views
+        obi_view_unmap_file(self.pointer, view_infos_p)
+
+        return view_infos_d
+
+
+#     cpdef dict read_views(self) :    # TODO function that prints the dic nicely and function that prints 1 view nicely. Add column type in col ref
+#         
+#         cdef Obiviews_infos_all_p all_views_p
+#         cdef Obiview_infos_p      view_p
+#         cdef Column_reference_p   column_refs
+#         cdef int                  nb_views
+#         cdef int                  i, j
+#         cdef str                  view_name
+#         cdef str                  column_name
+#         cdef dict                 views
+#         cdef bytes                name_b
+#         
+#         views = {}
+#         all_views_p = obi_read_view_infos(self.pointer)
+#         if all_views_p == NULL :
+#             raise Exception("No views to read")
+#         nb_views = <int> (all_views_p.header).view_count
+#         for i in range(nb_views) :
+#             view_p = (<Obiview_infos_p> (all_views_p.view_infos)) + i
+#             view_name = bytes2str(view_p.name)
+#             views[view_name] = {}
+#             views[view_name]["comments"] = bytes2str(view_p.comments)
+#             views[view_name]["view_type"] = bytes2str(view_p.view_type)
+#             views[view_name]["column_count"] = <int> view_p.column_count
+#             views[view_name]["line_count"] = <int> view_p.line_count
+#             views[view_name]["view_number"] = <int> view_p.view_number
+#             views[view_name]["created_from"] = bytes2str(view_p.created_from)
+#             views[view_name]["creation_date"] = bytes2str(obi_format_date(view_p.creation_date))
+#             if (view_p.all_lines) :
+#                 views[view_name]["line_selection"] = None
+#             else :
+#                 views[view_name]["line_selection"] = {}
+#                 views[view_name]["line_selection"]["column_name"] = bytes2str((view_p.line_selection).column_name)
+#                 views[view_name]["line_selection"]["version"] = <int> (view_p.line_selection).version
+#             views[view_name]["column_references"] = {}
+#             column_refs = view_p.column_references
+#             for j in range(views[view_name]["column_count"]) :
+#                 column_name = bytes2str((column_refs[j]).column_name)
+#                 views[view_name]["column_references"][column_name] = {}
+#                 views[view_name]["column_references"][column_name]["version"] = column_refs[j].version
+#         
+#         obi_close_view_infos(all_views_p);
+#         
+#         return views
     
     
     

@@ -1,3 +1,4 @@
+from ..utils cimport bytes2str
 from .header cimport HeaderFormat
 from cython.view cimport array as cvarray
 

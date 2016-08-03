@@ -91,5 +91,5 @@ cdef class OBIDMS:
     cpdef OBIView open_view(self, str view_name)
     cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*)
     cpdef dict read_view_infos(self, str view_name)
-    cpdef dict read_views(self)
+#    cpdef dict read_views(self)    TODO
 

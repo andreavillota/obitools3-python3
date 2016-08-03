@@ -32,24 +32,36 @@ int obi_column_set_obistr_with_elt_idx(OBIDMS_column_p column, index_t line_nb, 
 	if (obi_column_prepare_to_set_value(column, line_nb) < 0)
 		return -1;
 
-	// Add the value in the indexer
-	idx = obi_index_char_str(column->indexer, value);
-	if (idx == -1)	// An error occurred
+	if (value == OBIStr_NA)
 	{
-		if (obi_errno == OBI_READ_ONLY_INDEXER_ERROR)
+		idx = OBIIdx_NA;
+	}
+	else
+	{
+		// Add the value in the indexer
+		idx = obi_index_char_str(column->indexer, value);
+		if (idx == -1)	// An error occurred
 		{
-			// If the error is that the indexer is read-only, clone it
-			new_indexer_name = obi_build_indexer_name((column->header)->name, (column->header)->version);
-			if (new_indexer_name == NULL)
-				return -1;
-			column->indexer = obi_clone_indexer(column->indexer, new_indexer_name);	// TODO Need to lock this somehow?
-			// Add the value in the new indexer
-			idx = obi_index_char_str(column->indexer, value);
-			if (idx == -1)
+			if (obi_errno == OBI_READ_ONLY_INDEXER_ERROR)
+			{
+				// TODO PUT IN A COLUMN FUNCTION
+				// If the error is that the indexer is read-only, clone it
+				new_indexer_name = obi_build_indexer_name((column->header)->name, (column->header)->version);
+				if (new_indexer_name == NULL)
+					return -1;
+				column->indexer = obi_clone_indexer(column->indexer, new_indexer_name);	// TODO Need to lock this somehow?
+				strcpy((column->header)->indexer_name, new_indexer_name);
+				free(new_indexer_name);
+				obi_set_errno(0);
+
+				// Add the value in the new indexer
+				idx = obi_index_char_str(column->indexer, value);
+				if (idx == -1)
+					return -1;
+			}
+			else
 				return -1;
 		}
-		else
-			return -1;
 	}
 
 	// Add the value's index in the column
@@ -64,7 +76,7 @@ const char* obi_column_get_obistr_with_elt_idx(OBIDMS_column_p column, index_t l
 	index_t idx;
 
 	if (obi_column_prepare_to_get_value(column, line_nb) < 0)
-		return OBISeq_NA;
+		return OBIStr_NA;
 
 	idx = *(((index_t*) (column->data)) + (line_nb * ((column->header)->nb_elements_per_line)) + element_idx);
 

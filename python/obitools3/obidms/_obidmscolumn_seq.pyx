@@ -13,7 +13,6 @@ from ._obidms           cimport OBIView
 from obitools3.utils cimport str2bytes, bytes2str
 
 from libc.stdlib cimport free
-from libc.string cimport strcmp
 
 
 cdef class OBIDMS_column_seq(OBIDMS_column):
@@ -24,7 +23,7 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
         value = obi_column_get_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0)
         if obi_errno > 0 :
             raise IndexError(line_nb)
-        if strcmp(value, OBISeq_NA) == 0 :
+        if value == OBISeq_NA :
             result = None
         else :
             try:
@@ -47,6 +46,9 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
 
         if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
             raise Exception("Problem setting a value in a column")
+        else :
+            if obi_column_set_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
+                raise Exception("Problem setting a value in a column")
     
     # TODO choose alignment type (lcs or other) with supplementary argument
     cpdef align(self, 
@@ -69,7 +71,7 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
         value = obi_column_get_obiseq_with_elt_name_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name))
         if obi_errno > 0 :
             raise IndexError(line_nb, element_name)
-        if strcmp(value, OBISeq_NA) == 0 :
+        if value == OBISeq_NA :
             result = None
         else :
             try:
@@ -91,7 +93,7 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
             value = obi_column_get_obiseq_with_elt_idx_in_view(self.view.pointer, (self.pointer)[0], line_nb, i)
             if obi_errno > 0 :
                 raise IndexError(line_nb)
-            if strcmp(value, OBISeq_NA) == 0 :
+            if value == OBISeq_NA :
                 value_in_result = None
             else :
                 try:

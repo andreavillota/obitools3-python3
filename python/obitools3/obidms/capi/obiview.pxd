@@ -23,21 +23,6 @@ cdef extern from "obiview.h" nogil:
     extern const_char_p DEFINITION_COLUMN
     extern const_char_p QUALITY_COLUMN
 
-    struct Obiview_t :
-        OBIDMS_p            dms
-        const_char_p        name
-        const_char_p        created_from
-        const_char_p        view_type
-        bint                read_only
-        OBIDMS_column_p     line_selection
-        OBIDMS_column_p     new_line_selection
-        index_t             line_count
-        int                 column_count
-        OBIDMS_column_p     columns
-        const_char_p        comments
-
-    ctypedef Obiview_t* Obiview_p
-
 
     struct Column_reference_t :
         const_char_p  column_name
@@ -47,7 +32,6 @@ cdef extern from "obiview.h" nogil:
 
 
     struct Obiview_infos_t :
-        int                 view_number
         time_t              creation_date
         const_char_p        name
         const_char_p        created_from
@@ -62,19 +46,15 @@ cdef extern from "obiview.h" nogil:
     ctypedef Obiview_infos_t* Obiview_infos_p
 
 
-    struct Obiviews_header_t :
-        size_t header_size
-        size_t views_size
-        int    view_count
-    
-    ctypedef Obiviews_header_t* Obiviews_header_p
+    struct Obiview_t :
+        Obiview_infos_p     infos
+        OBIDMS_p            dms
+        bint                read_only
+        OBIDMS_column_p     line_selection
+        OBIDMS_column_p     new_line_selection
+        OBIDMS_column_p     columns
 
-
-    struct Obiviews_infos_all_t :
-        Obiviews_header_p    header
-        Obiview_infos_p      view_infos
-
-    ctypedef Obiviews_infos_all_t* Obiviews_infos_all_p
+    ctypedef Obiview_t* Obiview_p
 
 
     Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments)
@@ -85,6 +65,10 @@ cdef extern from "obiview.h" nogil:
 
     Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const_char_p view_name, const_char_p view_to_clone_name, index_t* line_selection, const_char_p comments)
               
+    Obiview_infos_p obi_view_map_file(OBIDMS_p dms, const char* view_name)
+
+    int obi_view_unmap_file(OBIDMS_p dms, Obiview_infos_p view_infos)
+
     Obiview_p obi_open_view(OBIDMS_p dms, const_char_p view_name)
     
     int obi_view_add_column(Obiview_p view,
@@ -113,10 +97,6 @@ cdef extern from "obiview.h" nogil:
     int obi_close_view(Obiview_p view)
     
     int obi_save_and_close_view(Obiview_p view)
-    
-    Obiviews_infos_all_p obi_read_view_infos(OBIDMS_p dms)
-
-    int obi_close_view_infos(Obiviews_infos_all_p views)
 
     int obi_column_set_obiint_with_elt_name_in_view(Obiview_p view,
                                                     OBIDMS_column_p column, 
