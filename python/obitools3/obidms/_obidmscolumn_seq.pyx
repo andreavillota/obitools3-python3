@@ -26,17 +26,26 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
         if value == OBISeq_NA :
             result = None
         else :
-            result = bytes2str(value)
-            free(value)
+            try:
+                result = <bytes> value
+            finally:
+                free(value)
         return result
 
     cpdef set_line(self, index_t line_nb, object value):
+        cdef bytes value_b
+
         if value is None :
-            if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBISeq_NA) < 0:
-                raise Exception("Problem setting a value in a column")
-        else :
-            if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
-                raise Exception("Problem setting a value in a column")
+            value_b = OBISeq_NA
+        elif isinstance(value, bytes) :
+            value_b = value
+        elif isinstance(value, str) :
+            value_b = str2bytes(value)
+        else:
+            raise TypeError('Sequence value must be of type Bytes, Str or None')
+
+        if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
+            raise Exception("Problem setting a value in a column")
     
     # TODO choose alignment type (lcs or other) with supplementary argument
     cpdef align(self, 
@@ -62,10 +71,13 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
         if value == OBISeq_NA :
             result = None
         else :
-            result = bytes2str(value)
-            free(value)
+            try:
+                result = <bytes> value
+            finally:
+                free(value)
         return result
 
+    
     cpdef object get_line(self, index_t line_nb) :
         cdef char*   value
         cdef object  value_in_result
@@ -81,8 +93,10 @@ cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
             if value == OBISeq_NA :
                 value_in_result = None
             else :
-                value_in_result = bytes2str(value)
-                free(value)    
+                try:
+                    value_in_result = <bytes> value
+                finally:
+                    free(value)    
             result[self.elements_names[i]] = value_in_result
             if all_NA and (value_in_result is not None) :
                 all_NA = False
