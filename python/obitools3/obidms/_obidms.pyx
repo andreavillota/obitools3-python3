@@ -10,7 +10,9 @@ from .capi.obidmscolumn cimport obi_close_column, \
                                 OBIDMS_column_header_p
 
 from .capi.obiutils cimport obi_format_date
-                                
+
+from .capi.obialign cimport obi_align_one_column
+                   
 from .capi.obitypes cimport const_char_p, \
                             OBIType_t, \
                             OBI_INT, \
@@ -454,6 +456,7 @@ cdef class OBIView :
         for line in self.__iter__() :
             to_print = to_print + str(line) + "\n"
         return to_print
+    
 
 #############################################
 
@@ -524,7 +527,76 @@ cdef class OBIView_NUC_SEQS(OBIView):
     def __setitem__(self, index_t line_idx, OBI_Nuc_Seq sequence_obj) :
         for key in sequence_obj :
             self[line_idx][key] = sequence_obj[key]
-            
+
+
+    # TODO
+    cpdef align(self, OBIView iview2=None, object output_view=None,
+                double threshold=0.0, bint normalize=True, int reference=0, bint similarity_mode=True) :
+                
+        cdef OBIView iview1
+        cdef OBIView oview
+
+        cdef Obiview_p iview1_p
+        cdef Obiview_p iview2_p
+        cdef Obiview_p oview_p
+        
+        cdef OBIDMS_column icol1
+        cdef OBIDMS_column_p icol1_p
+        cdef OBIDMS_column_p* icol1_pp
+        
+        cdef OBIDMS_column id1_col
+        cdef OBIDMS_column_p id1_col_p
+        cdef OBIDMS_column_p* id1_col_pp
+
+        cdef OBIDMS_column id2_col
+        cdef OBIDMS_column_p id2_col_p
+        cdef OBIDMS_column_p* id2_col_pp
+
+        cdef OBIDMS_column ocol
+        cdef OBIDMS_column_p ocol_p
+        cdef OBIDMS_column_p* ocol_pp
+        
+        cdef str id1_col_name
+        cdef str id2_col_name
+        cdef str score_col_name
+        
+        id1_col_name = "ID1"        # TODO discuss names, aliases
+        id2_col_name = "ID2"
+        score_col_name = "score"
+        
+        iview1= self
+        iview1_p = iview1.pointer
+        icol1 = iview1[bytes2str(NUC_SEQUENCE_COLUMN)]
+        icol1_pp = icol1.pointer
+        icol1_p = icol1_pp[0]
+
+        # Create the output view if needed
+        if output_view is None :
+            oview = self.dms.new_view("alignment_score_view")    # TODO discuss
+        elif type(output_view) == str :
+            oview = self.dms.new_view(output_view)
+        else :
+            oview = output_view
+
+        oview.add_column(id1_col_name, type='OBI_STR', create=True)
+        oview.add_column(id2_col_name, type='OBI_STR', create=True)       
+        oview.add_column(score_col_name, type='OBI_FLOAT', create=True)
+
+        oview_p = oview.pointer        
+        ocol = oview[score_col_name]
+        ocol_pp = ocol.pointer
+        ocol_p = ocol_pp[0]
+        
+        id1_col = oview[id1_col_name]
+        id2_col = oview[id2_col_name]
+        id1_col_pp = id1_col.pointer
+        id2_col_pp = id2_col.pointer
+        id1_col_p = id1_col_pp[0]
+        id2_col_p = id2_col_pp[0]
+
+        if obi_align_one_column(iview1_p, icol1_p, oview_p, id1_col_p, id2_col_p, ocol_p, threshold, normalize, reference, similarity_mode) < 0 :
+            raise Exception("Error aligning sequences")
+        
 
 #############################################
 

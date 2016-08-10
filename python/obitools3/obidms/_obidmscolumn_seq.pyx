@@ -37,18 +37,6 @@ cdef class OBIDMS_column_seq(OBIDMS_column):
         else :
             if obi_set_seq_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, str2bytes(value)) < 0:
                 raise Exception("Problem setting a value in a column")
-    
-    # TODO choose alignment type (lcs or other) with supplementary argument
-    cpdef align(self, 
-                OBIView score_view,
-                OBIDMS_column score_column, 
-                double threshold = 0.0, 
-                bint normalize = True, 
-                int reference = 0,      # TODO
-                bint similarity_mode = True):
-        if (obi_align_one_column(self.view.pointer, (self.pointer)[0], score_view.pointer, (score_column.pointer)[0], threshold, normalize, reference, similarity_mode) < 0) :
-            raise Exception("An error occurred while aligning sequences")
-
         
 
 cdef class OBIDMS_column_multi_elts_seq(OBIDMS_column_multi_elts):
