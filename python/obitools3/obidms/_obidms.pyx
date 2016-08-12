@@ -534,11 +534,10 @@ cdef class OBIView_NUC_SEQS(OBIView):
 
 
     # TODO
-    cpdef align(self, OBIView iview2=None, object output_view=None,
+    cpdef align(self, OBIView oview, OBIView iview2=None,
                 double threshold=0.0, bint normalize=True, int reference=0, bint similarity_mode=True) :
                 
         cdef OBIView iview1
-        cdef OBIView oview
 
         cdef Obiview_p iview1_p
         cdef Obiview_p iview2_p
@@ -573,14 +572,6 @@ cdef class OBIView_NUC_SEQS(OBIView):
         icol1 = iview1[bytes2str(NUC_SEQUENCE_COLUMN)]
         icol1_pp = icol1.pointer
         icol1_p = icol1_pp[0]
-
-        # Create the output view if needed
-        if output_view is None :
-            oview = self.dms.new_view("alignment_score_view")    # TODO discuss
-        elif type(output_view) == str :
-            oview = self.dms.new_view(output_view)
-        else :
-            oview = output_view
 
         oview.add_column(id1_col_name, type='OBI_STR', create=True)
         oview.add_column(id2_col_name, type='OBI_STR', create=True)       

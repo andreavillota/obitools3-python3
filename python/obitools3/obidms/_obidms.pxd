@@ -78,8 +78,8 @@ cdef class OBIView_NUC_SEQS(OBIView):
     
     cpdef delete_column(self, str column_name)
     cpdef align(self,
+                OBIView oview, 
                 OBIView iview2=*, 
-                object output_view=*, 
                 double threshold=*, 
                 bint normalize=*, 
                 int reference=*, 
