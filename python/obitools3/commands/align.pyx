@@ -108,6 +108,8 @@ def run(config):
     # Call cython alignment function
     iview.align(oview)
     
+    print(oview.__repr__())
+    
     iview.save_and_close()
     oview.save_and_close()
     d.close()

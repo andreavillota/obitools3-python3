@@ -247,7 +247,8 @@ cdef class OBIDMS_column_line :
 
 cdef class OBIView :
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments=""): 
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments="", bint quality_column=False):     
+        # TODO quality_column is only here because it's needed for OBIView_NUC_SEQS views, not clean
                 
         cdef Obiview_p              view = NULL
         cdef int                    i
@@ -466,7 +467,7 @@ cdef class OBIView :
 
 cdef class OBIView_NUC_SEQS(OBIView):
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments=""): 
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments="", bint quality_column=False): 
         
         cdef Obiview_p              view = NULL
         cdef int                    i
@@ -490,11 +491,11 @@ cdef class OBIView_NUC_SEQS(OBIView):
         if new :
             if view_to_clone is not None :
                 if type(view_to_clone) == str :
-                    view = obi_new_view_nuc_seqs_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p, str2bytes(comments))
+                    view = obi_new_view_nuc_seqs_cloned_from_name(dms.pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p, str2bytes(comments), quality_column)
                 else :
-                    view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p, str2bytes(comments))
+                    view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), (<OBIView> view_to_clone).pointer, line_selection_p, str2bytes(comments), quality_column)
             elif view_to_clone is None :
-                view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), NULL, line_selection_p, str2bytes(comments))
+                view = obi_new_view_nuc_seqs(dms.pointer, str2bytes(view_name), NULL, line_selection_p, str2bytes(comments), quality_column)
         elif not new :
             if view_name is not None :
                 view = obi_open_view(dms.pointer, str2bytes(view_name))
@@ -516,12 +517,7 @@ cdef class OBIView_NUC_SEQS(OBIView):
             col_name               = bytes2str(view.infos.column_references[i].alias)
             subclass               = OBIDMS_column.get_subclass_type(column_p)
             self.columns[col_name] = subclass(self, col_name)
-        
-        self.ids = self.columns[bytes2str(ID_COLUMN)]
-        self.sequences = self.columns[bytes2str(NUC_SEQUENCE_COLUMN)]
-        self.definitions = self.columns[bytes2str(DEFINITION_COLUMN)]
-        self.qualities = self.columns[bytes2str(QUALITY_COLUMN)]
-            
+                
     def __getitem__(self, object item) :
         if type(item) == str :
             return (self.columns)[item]
@@ -690,7 +686,7 @@ cdef class OBIDMS :
         return view_class(self, view_name)
     
 
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, list line_selection=None, str view_type=None, str comments="") :
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, list line_selection=None, str view_type=None, str comments="", bint quality_column=False) :
         
         cdef object view_class
         
@@ -706,8 +702,8 @@ cdef class OBIDMS :
              isinstance(view_to_clone, OBIView_NUC_SEQS)) :
                 view_class = OBIView_NUC_SEQS
         
-        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, line_selection=line_selection, comments=comments)
-           
+        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, line_selection=line_selection, comments=comments, quality_column=quality_column)
+
 
     cpdef dict read_view_infos(self, str view_name) :
         

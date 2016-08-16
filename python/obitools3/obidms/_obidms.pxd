@@ -70,11 +70,6 @@ cdef class OBIView:
 
 
 cdef class OBIView_NUC_SEQS(OBIView):
-
-    cdef OBIDMS_column ids
-    cdef OBIDMS_column sequences
-    cdef OBIDMS_column definitions
-    cdef OBIDMS_column qualities
     
     cpdef delete_column(self, str column_name)
     cpdef align(self,
@@ -101,7 +96,7 @@ cdef class OBIDMS:
     cpdef close(self)
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
     cpdef OBIView open_view(self, str view_name)
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*)
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*, bint quality_column=*)
     cpdef dict read_view_infos(self, str view_name)
 #    cpdef dict read_views(self)    TODO
 
