@@ -36,7 +36,7 @@
                                 	 	 	 	 */
 #define MAX_NB_OPENED_COLUMNS (100) 			/**< The maximum number of columns open at the same time.
                                 	 	 	 	 */
-#define MAX_NB_OPENED_INDEXERS (1000) 			/**< The maximum number of indexers open at the same time.
+#define MAX_NB_OPENED_INDEXERS (100) 			/**< The maximum number of indexers open at the same time.
                                 	 	 	 	 */
 #define MAX_PATH_LEN 4096						/**< Maximum length for the character string defining a
  	 	 	 	 	 	 	 	 	 	 	 	 *	 file or directory path.
