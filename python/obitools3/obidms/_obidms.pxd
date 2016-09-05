@@ -67,7 +67,10 @@ cdef class OBIView:
     cpdef select_line(self, index_t line_nb)
     cpdef select_lines(self, list line_selection)
     cpdef save_and_close(self)
-
+    cpdef str get_name(self)
+    cpdef dict get_columns(self)
+    cpdef int get_line_count(self)
+    
 
 cdef class OBIView_NUC_SEQS(OBIView):
     

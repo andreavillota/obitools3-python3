@@ -292,7 +292,7 @@ cdef class OBIView :
         self.pointer = view
         self.name = bytes2str(view.infos.name)
         
-        # Go through columns to build list of corresponding python instances
+        # Go through columns to build dictionaries of corresponding python instances
         self.columns = {}
         for i in range(view.infos.column_count) :
             column_p               = <OBIDMS_column_p> (view.columns)[i]
@@ -462,6 +462,18 @@ cdef class OBIView :
             to_print = to_print + str(line) + "\n"
         return to_print
     
+    
+    cpdef str get_name(self):
+        return self.name
+    
+    
+    cpdef dict get_columns(self):
+        return self.columns
+    
+    
+    cpdef int get_line_count(self) :
+        return self.pointer.infos.line_count
+
 
 #############################################
 
