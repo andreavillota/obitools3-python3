@@ -298,10 +298,13 @@ OBIDMS_avl_group_p obi_open_avl_group(OBIDMS_p dms, const char* avl_name);
  * @param avl A pointer on the AVL to clone.
  * @param new_avl A pointer on the new AVL to fill.
  *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
  * @since May 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-void obi_clone_avl(OBIDMS_avl_p avl, OBIDMS_avl_p new_avl);
+int obi_clone_avl(OBIDMS_avl_p avl, OBIDMS_avl_p new_avl);
 
 
 /**
