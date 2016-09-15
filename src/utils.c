@@ -55,6 +55,8 @@ int count_dir(char* dir_path)
 		count++;
 	}
 
+	closedir(fd);
+
 	return count;
 }
 
