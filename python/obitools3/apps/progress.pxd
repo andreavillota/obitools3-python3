@@ -54,7 +54,7 @@ cdef class ProgressBar:
     cdef bint ontty
     cdef int fd
     
-    cdef bytes head
+    cdef bytes _head
     cdef char *chead
     
     cdef object logger

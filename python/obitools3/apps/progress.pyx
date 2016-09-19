@@ -45,7 +45,7 @@ cdef class ProgressBar:
             maxi=1
             
         self.maxi = maxi
-        self._head = str2bytes(head)
+        self.head = head
         self.chead= self._head 
         
         
