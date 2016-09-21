@@ -557,24 +557,6 @@ int obi_close_dms(OBIDMS_p dms)
 }
 
 
-int obi_dms_is_column_name_in_list(OBIDMS_p dms, const char* column_name)
-{
-	int i;
-	Opened_columns_list_p columns_list;
-
-	columns_list = dms->opened_columns;
-
-	for (i=0; i < (columns_list->nb_opened_columns); i++)
-	{
-		if (!strcmp(((*((columns_list->columns)+i))->header)->name, column_name))
-		{	// Found it
-			return 1;
-		}
-	}
-	return 0;
-}
-
-
 OBIDMS_column_p obi_dms_get_column_from_list(OBIDMS_p dms, const char* column_name, obiversion_t version)
 {
 	int i;
