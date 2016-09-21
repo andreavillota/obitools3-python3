@@ -141,6 +141,12 @@ cdef class OBIDMS_column :
     cpdef str get_comments(self):
         return bytes2str((self.pointer)[0].header.comments)
     
+    cpdef dict get_references(self):    # Make properties
+        refs = {}
+        refs['name'] = self.column_name
+        refs['version'] = (self.pointer)[0].header.version
+        return refs
+    
     def __str__(self) :
         cdef str to_print
         to_print = ''

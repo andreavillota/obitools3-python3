@@ -23,6 +23,7 @@ cdef class OBIDMS_column:
     cpdef index_t get_nb_lines_used(self)
     cpdef str     get_creation_date(self)
     cpdef str     get_comments(self)
+    cpdef dict    get_references(self)
     cpdef         close(self)
     @staticmethod
     cdef  object  get_subclass_type(OBIDMS_column_p column_p)
