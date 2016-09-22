@@ -30,7 +30,7 @@
 #include "encode.h"
 
 
-#define MAX_NB_OF_AVLS_IN_GROUP (100)						/**< The maximum number of AVL trees in a group.	// TODO discuss
+#define MAX_NB_OF_AVLS_IN_GROUP (1000)						/**< The maximum number of AVL trees in a group.	// TODO discuss
                               	  	 	 	 	 	 	 	 */
 #define MAX_NODE_COUNT_PER_AVL (10000000)					/**< The maximum number of nodes in an AVL tree.
 															 *   Only used to decide when to create a new AVL in a group, and to initialize the bloom filter // TODO discuss.
@@ -42,7 +42,7 @@
  	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 #define AVL_MAX_DEPTH (1024)								/**< The maximum depth of an AVL tree. Used to save paths through the tree.
                               	  	 	 	 	 	 	 	 */
-#define AVL_MAX_NAME (1024) 								/**< The maximum length of an AVL tree name.
+#define AVL_MAX_NAME (250) 				     				/**< The maximum length of an AVL tree name.
                               	  	 	 	 	 	 	 	 */
 #define AVL_GROWTH_FACTOR (2)								/**< The growth factor when an AVL tree is enlarged.
                                 	 	 	 	 	 	 	 */

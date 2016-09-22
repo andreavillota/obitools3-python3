@@ -26,7 +26,7 @@
 #include "obitypes.h"
 
 
-#define OBIDMS_MAX_NAME (2048) 	    			/**< The maximum length of an OBIDMS name.
+#define OBIDMS_MAX_NAME (247) 	    			/**< The maximum length of an OBIDMS name.
  	 	 	 	 	 	 	 	 	 	 	 	 */
 #define INDEXER_DIR_NAME "OBIBLOB_INDEXERS"  	/**< The name of the Obiblob indexer directory.
                                 	 	 	 	 */
@@ -34,11 +34,11 @@
 												 */
 #define TAXONOMY_DIR_NAME "TAXONOMY"    		/**< The name of the taxonomy directory.
                                 	 	 	 	 */
-#define MAX_NB_OPENED_COLUMNS (100) 			/**< The maximum number of columns open at the same time.
+#define MAX_NB_OPENED_COLUMNS (1000) 			/**< The maximum number of columns open at the same time.
                                 	 	 	 	 */
-#define MAX_NB_OPENED_INDEXERS (100) 			/**< The maximum number of indexers open at the same time.
+#define MAX_NB_OPENED_INDEXERS (1000) 			/**< The maximum number of indexers open at the same time.
                                 	 	 	 	 */
-#define MAX_PATH_LEN 4096						/**< Maximum length for the character string defining a
+#define MAX_PATH_LEN (1024)						/**< Maximum length for the character string defining a
  	 	 	 	 	 	 	 	 	 	 	 	 *	 file or directory path.
  	 	 	 	 	 	 	 	 	 	 	 	 */
 

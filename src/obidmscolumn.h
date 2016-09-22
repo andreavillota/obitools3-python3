@@ -28,7 +28,7 @@
 #include "obiblob_indexer.h"
 
 
-#define ELEMENTS_NAMES_MAX (2048)     	/**< The maximum length of the list of elements names.
+#define ELEMENTS_NAMES_MAX (2048)     	/**< The maximum length of the list of elements names.	// TODO Discuss
                                 	     */
 #define COLUMN_GROWTH_FACTOR (2)	 	/**< The growth factor when a column is enlarged.
                                 	   	 */
