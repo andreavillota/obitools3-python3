@@ -70,8 +70,6 @@ from .capi.obiview cimport Obiview_p, \
                            obi_view_create_column_alias, \
                            obi_view_get_column, \
                            obi_view_get_pointer_on_column_in_view, \
-                           obi_select_line, \
-                           obi_select_lines, \
                            obi_save_and_close_view, \
                            VIEW_TYPE_NUC_SEQS, \
                            NUC_SEQUENCE_COLUMN, \
@@ -436,21 +434,6 @@ cdef class OBIView :
         elif type(item) == int :
             return OBIView_line(self, item)
 
-
-    cpdef select_line(self, index_t line_nb) :
-        if obi_select_line(self.pointer, line_nb) < 0 :
-            raise Exception("Problem selecting a line")
-
-    
-    cpdef select_lines(self, list line_selection) :
-        cdef index_t* line_selection_p
-        line_selection_p = <index_t*> malloc((len(line_selection) + 1) * sizeof(index_t))
-        for i in range(len(line_selection)) :
-            line_selection_p[i] = line_selection[i]
-        line_selection_p[len(line_selection)] = -1
-        if obi_select_lines(self.pointer, line_selection_p) < 0 :
-            raise Exception("Problem selecting a list of lines")
-    
     
     def __contains__(self, str column_name):
         return (column_name in self.columns)

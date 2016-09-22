@@ -53,7 +53,6 @@ cdef extern from "obiview.h" nogil:
         OBIDMS_p            dms
         bint                read_only
         OBIDMS_column_p     line_selection
-        OBIDMS_column_p     new_line_selection
         OBIDMS_column_p     columns
         int                 nb_predicates
         # TODO declarations for column dictionary and predicate function array?
@@ -90,11 +89,7 @@ cdef extern from "obiview.h" nogil:
                             bint create)
 
     int obi_view_delete_column(Obiview_p view, const_char_p column_name)
-    
-    int obi_select_line(Obiview_p view, index_t line_nb)
-
-    int obi_select_lines(Obiview_p view, index_t* line_nbs)
-        
+            
     OBIDMS_column_p obi_view_get_column(Obiview_p view, const_char_p column_name)
 
     OBIDMS_column_p* obi_view_get_pointer_on_column_in_view(Obiview_p view, const_char_p column_name)

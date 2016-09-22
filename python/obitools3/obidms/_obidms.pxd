@@ -65,8 +65,6 @@ cdef class OBIView:
                     )
     cpdef change_column_alias(self, str current_alias, str new_alias)
     cpdef update_column_pointers(self)
-    cpdef select_line(self, index_t line_nb)
-    cpdef select_lines(self, list line_selection)
     cpdef save_and_close(self)
     cpdef str get_name(self)
     cpdef dict get_columns(self)
