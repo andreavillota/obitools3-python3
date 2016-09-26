@@ -9,8 +9,8 @@ from ._obitaxo          cimport OBI_Taxonomy
 
 cdef class OBIDMS_column:
 
-    cdef  str                column_name
     cdef  str                column_alias               # associated property: alias
+    cdef  str                original_name              # associated_property: original_name
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
