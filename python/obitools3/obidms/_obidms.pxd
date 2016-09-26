@@ -9,12 +9,13 @@ from ._obitaxo          cimport OBI_Taxonomy
 
 cdef class OBIDMS_column:
 
+    cdef  str                column_name
+    cdef  str                column_alias
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
     cdef  str                data_type
     cdef  str                dms_name
-    cdef  str                column_name
     cdef  index_t            nb_elements_per_line
     cdef  list               elements_names
         
