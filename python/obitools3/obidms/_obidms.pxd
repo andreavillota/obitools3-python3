@@ -10,16 +10,15 @@ from ._obitaxo          cimport OBI_Taxonomy
 cdef class OBIDMS_column:
 
     cdef  str                column_name
-    cdef  str                column_alias
+    cdef  str                column_alias              # associated property: alias
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
     cdef  str                data_type
     cdef  str                dms_name
     cdef  index_t            nb_elements_per_line
-    cdef  list               elements_names
+    cdef  list               elements_names            # associated property: elements_names
         
-    cpdef list    get_elements_names(self)
     cpdef str     get_data_type(self)
     cpdef index_t get_nb_lines_used(self)
     cpdef str     get_creation_date(self)

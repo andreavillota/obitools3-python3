@@ -124,10 +124,7 @@ cdef class OBIDMS_column :
         lines_used = (self.pointer)[0].header.lines_used
         for line_nb in range(lines_used):
             yield self.get_line(line_nb)
-    
-    cpdef list get_elements_names(self):
-        return self.elements_names
-         
+             
     cpdef str get_data_type(self):
         return self.data_type
     
@@ -167,6 +164,11 @@ cdef class OBIDMS_column :
     @alias.setter
     def alias(self, new_alias):
         self.view.change_column_alias(self.column_alias, new_alias)
+
+    # Element names property getter
+    @property
+    def elements_names(self):
+        return self.elements_names
 
     @staticmethod
     cdef object get_subclass_type(OBIDMS_column_p column_p) :
