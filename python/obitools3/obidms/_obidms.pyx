@@ -124,9 +124,6 @@ cdef class OBIDMS_column :
         lines_used = (self.pointer)[0].header.lines_used
         for line_nb in range(lines_used):
             yield self.get_line(line_nb)
-             
-    cpdef str get_data_type(self):
-        return self.data_type
     
     cpdef index_t get_nb_lines_used(self):
         return (self.pointer)[0].header.lines_used
@@ -174,6 +171,11 @@ cdef class OBIDMS_column :
     @property
     def nb_elements_per_line(self):
         return self.nb_elements_per_line
+
+    # data_type property getter
+    @property
+    def data_type(self):
+        return self.data_type
 
     @staticmethod
     cdef object get_subclass_type(OBIDMS_column_p column_p) :

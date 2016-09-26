@@ -14,12 +14,11 @@ cdef class OBIDMS_column:
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
-    cdef  str                data_type
+    cdef  str                data_type                  # associated property: data_type
     cdef  str                dms_name
     cdef  index_t            nb_elements_per_line       # associated property: nb_elements_per_line
     cdef  list               elements_names             # associated property: elements_names
         
-    cpdef str     get_data_type(self)
     cpdef index_t get_nb_lines_used(self)
     cpdef str     get_creation_date(self)
     cpdef str     get_comments(self)
