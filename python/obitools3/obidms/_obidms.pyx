@@ -125,10 +125,7 @@ cdef class OBIDMS_column :
         lines_used = (self.pointer)[0].header.lines_used
         for line_nb in range(lines_used):
             yield self.get_line(line_nb)
-    
-    cpdef index_t get_nb_lines_used(self):
-        return (self.pointer)[0].header.lines_used
-        
+                
     cpdef str get_creation_date(self):
         return bytes2str(obi_format_date((self.pointer)[0].header.creation_date))
     
@@ -181,12 +178,17 @@ cdef class OBIDMS_column :
     # original_name property getter
     @property
     def original_name(self):
-        return self.original_name
+        return self.original_name   # TODO go get in header
 
     # version property getter
     @property
     def version(self):
-        return self.version
+        return self.version     # TODO go get in header
+
+    # lines_used property getter
+    @property
+    def lines_used(self):
+        return (self.pointer)[0].header.lines_used
 
     @staticmethod
     cdef object get_subclass_type(OBIDMS_column_p column_p) :

@@ -15,13 +15,13 @@ cdef class OBIDMS_column:
     cdef  str                data_type                  # associated property: data_type
     cdef  index_t            nb_elements_per_line       # associated property: nb_elements_per_line
     cdef  list               elements_names             # associated property: elements_names
-
+    cdef  index_t            lines_used                 # associated property: lines_used
+    
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
     cdef  str                dms_name
         
-    cpdef index_t get_nb_lines_used(self)
     cpdef str     get_creation_date(self)
     cpdef str     get_comments(self)
     cpdef dict    get_references(self)
