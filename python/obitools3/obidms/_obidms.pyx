@@ -98,6 +98,7 @@ cdef class OBIDMS_column :
         self.view = view
         self.data_type = bytes2str(name_data_type((column_p.header).returned_data_type))
         self.original_name = bytes2str((column_p.header).name)
+        self.version = (column_p.header).version
         self.column_alias = column_alias
         self.nb_elements_per_line = (column_p.header).nb_elements_per_line
         self.elements_names = (bytes2str((column_p.header).elements_names)).split(';')
@@ -181,6 +182,11 @@ cdef class OBIDMS_column :
     @property
     def original_name(self):
         return self.original_name
+
+    # version property getter
+    @property
+    def version(self):
+        return self.version
 
     @staticmethod
     cdef object get_subclass_type(OBIDMS_column_p column_p) :
