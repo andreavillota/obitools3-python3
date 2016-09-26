@@ -165,10 +165,15 @@ cdef class OBIDMS_column :
     def alias(self, new_alias):
         self.view.change_column_alias(self.column_alias, new_alias)
 
-    # Element names property getter
+    # elements_names property getter
     @property
     def elements_names(self):
         return self.elements_names
+
+    # nb_elements_per_line property getter
+    @property
+    def nb_elements_per_line(self):
+        return self.nb_elements_per_line
 
     @staticmethod
     cdef object get_subclass_type(OBIDMS_column_p column_p) :
