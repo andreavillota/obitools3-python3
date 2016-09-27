@@ -10,23 +10,12 @@ from ._obitaxo          cimport OBI_Taxonomy
 cdef class OBIDMS_column:
 
     cdef  str                column_alias               # associated property: alias
-    cdef  str                original_name              # associated_property: original_name
-    cdef  int                version                    # associated_property: version
-    cdef  str                data_type                  # associated property: data_type
-    cdef  index_t            nb_elements_per_line       # associated property: nb_elements_per_line
-    cdef  list               elements_names             # associated property: elements_names
-    cdef  index_t            lines_used                 # associated property: lines_used
-    
     cdef  OBIDMS_column_p*   pointer
     cdef  OBIDMS             dms
     cdef  OBIView            view
-    cdef  str                dms_name
         
-    cpdef str     get_creation_date(self)
-    cpdef str     get_comments(self)
-    cpdef dict    get_references(self)
+    cpdef close(self)
     
-    cpdef         close(self)
     @staticmethod
     cdef  object  get_subclass_type(OBIDMS_column_p column_p)
 
