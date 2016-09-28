@@ -28,16 +28,14 @@ cdef class OBIDMS_column_multi_elts(OBIDMS_column):
 cdef class OBIDMS_column_line:
 
     cdef OBIDMS_column column
-    cdef index_t index
+    cdef index_t       index
 
 
 cdef class OBIView:
     
     cdef Obiview_p pointer
-    cdef str       name
-    cdef str       comments
-    cdef dict      columns
     cdef OBIDMS    dms
+    cdef dict      columns
     
     cpdef delete_column(self, str column_name)
     cpdef add_column(self, 
@@ -57,14 +55,10 @@ cdef class OBIView:
     cpdef change_column_alias(self, str current_alias, str new_alias)
     cpdef update_column_pointers(self)
     cpdef save_and_close(self)
-    cpdef str get_name(self)
-    cpdef dict get_columns(self)
-    cpdef int get_line_count(self)
     
 
 cdef class OBIView_NUC_SEQS(OBIView):
     
-    cpdef delete_column(self, str column_name)
     cpdef align(self,
                 OBIView oview, 
                 OBIView iview2=*, 
