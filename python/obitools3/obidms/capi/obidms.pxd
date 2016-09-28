@@ -4,7 +4,7 @@ from .obitypes cimport const_char_p
 
 cdef extern from "obidms.h" nogil:
     struct OBIDMS_t:
-        pass
+        const_char_p dms_name
 
     ctypedef OBIDMS_t* OBIDMS_p 
 

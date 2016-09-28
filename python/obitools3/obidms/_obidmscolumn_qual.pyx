@@ -29,7 +29,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         cdef int             value_length
         cdef object          result
         cdef int             i
-        value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, &value_length)
+        value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0, &value_length)
         if obi_errno > 0 :
             raise IndexError(line_nb)
         if value == OBIQual_int_NA :
@@ -44,7 +44,7 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         cdef char*  value
         cdef object result
         cdef int    i
-        value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0)
+        value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0)
         if obi_errno > 0 :
             raise IndexError(line_nb)
         if value == OBIQual_char_NA :
@@ -58,28 +58,28 @@ cdef class OBIDMS_column_qual(OBIDMS_column):
         cdef uint8_t* value_b
         cdef int      value_length
         if value is None :
-            if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBIQual_int_NA, 0) < 0:
+            if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0, OBIQual_int_NA, 0) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
             value_length = len(value)
             value_b = <uint8_t*> malloc(value_length * sizeof(uint8_t))
             for i in range(value_length) :
                 value_b[i] = <uint8_t>value[i]
-            if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b, value_length) < 0:
+            if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0, value_b, value_length) < 0:
                 raise Exception("Problem setting a value in a column")
             free(value_b)
 
     cpdef set_str_line(self, index_t line_nb, object value):
         cdef bytes value_b        
         if value is None :
-            if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, OBIQual_char_NA) < 0:
+            if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0, OBIQual_char_NA) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
             if type(value) == str:
                 value_b = str2bytes(value)
             else :
                 value_b = value
-            if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, 0, value_b) < 0:
+            if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0, value_b) < 0:
                 raise Exception("Problem setting a value in a column")
 
 
@@ -90,7 +90,7 @@ cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
         cdef int             value_length
         cdef object          result
         cdef int             i
-        value = obi_get_qual_int_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), &value_length)
+        value = obi_get_qual_int_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), &value_length)
         if obi_errno > 0 :
             raise IndexError(line_nb, element_name)
         if value == OBIQual_int_NA :
@@ -104,7 +104,7 @@ cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
     cpdef object get_str_item(self, index_t line_nb, str element_name):
         cdef char*  value
         cdef object result
-        value = obi_get_qual_char_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name))
+        value = obi_get_qual_char_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name))
         if obi_errno > 0 :
             raise IndexError(line_nb, element_name)
         if value == OBIQual_char_NA :
@@ -125,7 +125,7 @@ cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
-            value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, i, &value_length)
+            value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, i, &value_length)
             if obi_errno > 0 :
                 raise IndexError(line_nb)
             if value == OBIQual_int_NA :
@@ -150,7 +150,7 @@ cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
-            value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, i)
+            value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, i)
             if obi_errno > 0 :
                 raise IndexError(line_nb)
             if value == OBIQual_char_NA :
@@ -169,21 +169,21 @@ cdef class OBIDMS_column_multi_elts_qual(OBIDMS_column_multi_elts):
         cdef uint8_t* value_b
         cdef int      value_length
         if value is None :
-            if obi_set_qual_int_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), OBIQual_int_NA, 0) < 0:
+            if obi_set_qual_int_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), OBIQual_int_NA, 0) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
             value_length = len(value)
             value_b = <uint8_t*> malloc(value_length * sizeof(uint8_t))
             for i in range(value_length) :
                 value_b[i] = <uint8_t>value[i]
-            if obi_set_qual_int_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), value_b, value_length) < 0:
+            if obi_set_qual_int_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), value_b, value_length) < 0:
                 raise Exception("Problem setting a value in a column")
             free(value_b)
 
     cpdef set_str_item(self, index_t line_nb, str element_name, object value):
         if value is None :
-            if obi_set_qual_char_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), OBIQual_char_NA) < 0:
+            if obi_set_qual_char_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), OBIQual_char_NA) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
-            if obi_set_qual_char_with_elt_name_and_col_p_in_view(self.view.pointer, (self.pointer)[0], line_nb, str2bytes(element_name), str2bytes(value)) < 0:
+            if obi_set_qual_char_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), str2bytes(value)) < 0:
                 raise Exception("Problem setting a value in a column")

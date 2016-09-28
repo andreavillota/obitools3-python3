@@ -16,7 +16,7 @@ cdef class OBI_Taxonomy :
     def __init__(self, OBIDMS dms, str name) :
         
         self.name = name
-        self.pointer = obi_read_taxonomy(dms.pointer, str2bytes(name), True)    # TODO discuss
+        self.pointer = obi_read_taxonomy(dms._pointer, str2bytes(name), True)    # TODO discuss
     
     
     def __getitem__(self, object ref):

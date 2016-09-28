@@ -7,6 +7,7 @@ from .capi.obiview cimport NUC_SEQUENCE_COLUMN, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
 
+
 cdef class OBI_Seq(dict) :
 
     def __init__(self, object id, object seq, object definition=None) :

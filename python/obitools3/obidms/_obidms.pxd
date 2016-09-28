@@ -9,10 +9,9 @@ from ._obitaxo          cimport OBI_Taxonomy
 
 cdef class OBIDMS_column:
 
-    cdef  str                column_alias               # associated property: alias
-    cdef  OBIDMS_column_p*   pointer
-    cdef  OBIDMS             dms
-    cdef  OBIView            view
+    cdef  str                _alias               # associated property: alias
+    cdef  OBIDMS_column_p*   _pointer
+    cdef  OBIView            _view
         
     cpdef close(self)
     
@@ -27,15 +26,14 @@ cdef class OBIDMS_column_multi_elts(OBIDMS_column):
 
 cdef class OBIDMS_column_line:
 
-    cdef OBIDMS_column column
-    cdef index_t       index
+    cdef OBIDMS_column _column
+    cdef index_t       _index
 
 
 cdef class OBIView:
     
-    cdef Obiview_p pointer
-    cdef OBIDMS    dms
-    cdef dict      columns
+    cdef Obiview_p _pointer
+    cdef dict      _columns
     
     cpdef delete_column(self, str column_name)
     cpdef add_column(self, 
@@ -71,14 +69,13 @@ cdef class OBIView_NUC_SEQS(OBIView):
 
 cdef class OBIView_line :
 
-    cdef index_t index
-    cdef OBIView view
+    cdef index_t _index
+    cdef OBIView _view
 
 
 cdef class OBIDMS:
 
-    cdef OBIDMS_p pointer
-    cdef str dms_name
+    cdef OBIDMS_p _pointer
     
     cpdef close(self)
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
