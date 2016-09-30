@@ -52,7 +52,7 @@ cdef class OBIView:
                     )
     cpdef change_column_alias(self, str current_alias, str new_alias)
     cpdef update_column_pointers(self)
-    cpdef save_and_close(self)
+    cpdef close(self)
     
 
 cdef class OBIView_NUC_SEQS(OBIView):
@@ -73,6 +73,12 @@ cdef class OBIView_line :
     cdef OBIView _view
 
 
+cdef class OBIView_line_selection(list):
+    
+    cdef OBIView _view
+    cdef str     _view_name
+    
+        
 cdef class OBIDMS:
 
     cdef OBIDMS_p _pointer
@@ -80,7 +86,7 @@ cdef class OBIDMS:
     cpdef close(self)
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
     cpdef OBIView open_view(self, str view_name)
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, list line_selection=*, str view_type=*, str comments=*, bint quality_column=*)
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=*, OBIView_line_selection line_selection=*, str view_type=*, str comments=*, bint quality_column=*)
     cpdef dict read_view_infos(self, str view_name)
 #    cpdef dict read_views(self)    TODO
 

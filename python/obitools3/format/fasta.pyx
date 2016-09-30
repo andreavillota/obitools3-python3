@@ -1,6 +1,4 @@
 cimport cython
-from libc.stdlib cimport malloc, free, realloc
-from libc.string cimport strncpy
 
 cdef class FastaFormat:
 	

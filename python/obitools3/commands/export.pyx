@@ -85,7 +85,7 @@ def run(config):
         print(toprint)
         i+=1
         
-    iview.save_and_close()
+    iview.close()
     d.close()
     
     print("Done.")

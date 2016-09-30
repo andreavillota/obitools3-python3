@@ -273,7 +273,7 @@ cdef class OBIDMS_column_line :
 
 cdef class OBIView :
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments="", bint quality_column=False):     
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, OBIView_line_selection line_selection=None, str comments="", bint quality_column=False):     
         # TODO quality_column is only here because it's needed for OBIView_NUC_SEQS views, not clean?
                 
         cdef Obiview_p       view = NULL
@@ -420,9 +420,11 @@ cdef class OBIView :
             column._pointer = <OBIDMS_column_p*> obi_view_get_pointer_on_column_in_view(self._pointer, str2bytes(column_n))
 
     
-    cpdef save_and_close(self) :
+    cpdef close(self) :
         if (obi_save_and_close_view(self._pointer) < 0) :
             raise Exception("Problem closing a view")
+        self._pointer = NULL
+        self._columns = {}
     
 
     def __iter__(self):
@@ -483,11 +485,13 @@ cdef class OBIView :
         return bytes2str(self._pointer.infos.comments)
     # TODO setter that concatenates new comments?
 
-#############################################
+
+######################################################################################################
+
 
 cdef class OBIView_NUC_SEQS(OBIView):
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, list line_selection=None, str comments="", bint quality_column=False): 
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, OBIView_line_selection line_selection=None, str comments="", bint quality_column=False): 
         
         cdef Obiview_p       view = NULL
         cdef index_t*        line_selection_p
@@ -497,10 +501,20 @@ cdef class OBIView_NUC_SEQS(OBIView):
         cdef object          subclass
                 
         if line_selection is not None :
-            line_selection_p = <index_t*> malloc((len(line_selection) + 1) * sizeof(index_t))
+            # Check that the line selection is associated with the view to clone
+            if view_to_clone is None :
+                raise Exception("Error creating a view: there is a new line selection but no associated view to clone")
+            if type(view_to_clone) == str :
+                if line_selection._view_name != view_to_clone :
+                    raise Exception("Error creating a view: the new line selection isn't associated with the view to clone")
+            elif line_selection._view != view_to_clone :
+                raise Exception("Error creating a view: the new line selection isn't associated with the view to clone")
+            
+            # Build the C array corresponding to the line selection
+            line_selection_p = <index_t*> malloc((len(line_selection) + 1) * sizeof(index_t))   # +1 for the -1 flagging the end of the array
             for i in range(len(line_selection)) :
                 line_selection_p[i] = line_selection[i]
-            line_selection_p[len(line_selection)] = -1
+            line_selection_p[len(line_selection)] = -1      # flagging the end of the array
         else :
             line_selection_p = NULL
        
@@ -602,7 +616,8 @@ cdef class OBIView_NUC_SEQS(OBIView):
             raise Exception("Error aligning sequences")
         
 
-#############################################
+######################################################################################################
+
 
 cdef class OBIView_line :
 
@@ -656,7 +671,29 @@ cdef class OBIView_line :
             line[column_name] = self[column_name]
         return str(line)
 
-##########################################
+
+######################################################################################################
+
+
+cdef class OBIView_line_selection(list):
+    
+    def __init__(self, OBIView view) :
+        if view._pointer == NULL:
+            raise Exception("Error: trying to create a line selection with an invalidated view")
+        self._view = view
+        self._view_name = view.name
+        
+    def append(self, index_t idx) :
+        if idx >= self._view.line_count :
+            raise Exception("Error: trying to select a line beyond the line count of a view")
+ #       if idx in self :    # TODO discuss. Discuss order too
+ #           pass    
+ #       else :
+        super(OBIView_line_selection, self).append(idx)
+
+
+######################################################################################################
+
 
 cdef class OBIDMS :
     
@@ -704,7 +741,7 @@ cdef class OBIDMS :
         return view_class(self, view_name)
     
 
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, list line_selection=None, str view_type=None, str comments="", bint quality_column=False) :
+    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, OBIView_line_selection line_selection=None, str view_type=None, str comments="", bint quality_column=False) :
         
         cdef object view_class
         

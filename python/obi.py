@@ -21,7 +21,9 @@ default_config = { 'software'       : "The OBITools",
                    'log'            : False,
                    'loglevel'       : 'INFO',
                    'progress'       : True,
-                   'defaultdms'     : None
+                   'defaultdms'     : None,
+                   'inputview'      : None,
+                   'outputview'     : None
                   }
 
 root_config_name='obi'
