@@ -35,6 +35,16 @@ cdef class OBIView:
     cdef Obiview_p _pointer
     cdef dict      _columns
     
+    cdef Obiview_p _open_or_create_view(self,
+                                         OBIDMS dms, 
+                                         str view_name, 
+                                         bint new=*, 
+                                         object view_to_clone=*, 
+                                         index_t* line_selection_p=*, 
+                                         str comments=*, 
+                                         bint quality_column=*, 
+                                         str view_type=*)
+
     cpdef delete_column(self, str column_name)
     cpdef add_column(self, 
                      str column_name, 
