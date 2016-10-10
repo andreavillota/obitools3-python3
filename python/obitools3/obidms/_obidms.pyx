@@ -78,7 +78,6 @@ from .capi.obiview cimport Obiview_p, \
                            QUALITY_COLUMN
                            
 from libc.stdlib cimport malloc
-from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
 
 
 cdef class OBIDMS_column :
