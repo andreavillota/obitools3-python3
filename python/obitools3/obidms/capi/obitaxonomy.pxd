@@ -7,9 +7,6 @@ from libc.stdint   cimport int32_t
 
 cdef extern from "obidms_taxonomy.h" nogil:
 
-    struct OBIDMS_taxonomy_t
-    ctypedef OBIDMS_taxonomy_t* OBIDMS_taxonomy_p
-    
     struct ecotxnode :
         int32_t           taxid
         int32_t           rank
@@ -20,8 +17,27 @@ cdef extern from "obidms_taxonomy.h" nogil:
     ctypedef ecotxnode ecotx_t
 
 
-    OBIDMS_taxonomy_p obi_read_taxonomy(OBIDMS_p dms, const_char_p taxonomy_name, bint read_alternative_names)
+    struct ecotxidx_t :   
+        int32_t  count
+        int32_t  max_taxid
+        int32_t  buffer_size
+        ecotx_t* taxon
+
+
+    struct OBIDMS_taxonomy_t :
+#        ecorankidx_t* ranks
+#        econameidx_t* names
+        ecotxidx_t*   taxa
+
+    ctypedef OBIDMS_taxonomy_t* OBIDMS_taxonomy_p
     
+
+    OBIDMS_taxonomy_p obi_read_taxonomy(OBIDMS_p dms, const_char_p taxonomy_name, bint read_alternative_names)
+
+    OBIDMS_taxonomy_p obi_read_taxdump(const_char_p taxdump)
+    
+    int obi_write_taxonomy(OBIDMS_p dms, OBIDMS_taxonomy_p tax, const_char_p tax_name)
+
     int obi_close_taxonomy(OBIDMS_taxonomy_p taxonomy)
     
     ecotx_t* obi_taxo_get_parent_at_rank(ecotx_t* taxon, int32_t rankidx)
@@ -40,7 +56,3 @@ cdef extern from "obidms_taxonomy.h" nogil:
     
     ecotx_t* obi_taxo_get_superkingdom(ecotx_t* taxon, OBIDMS_taxonomy_p taxonomy)
     
-    
-    int write_rankidx(OBIDMS_p dms, OBIDMS_taxonomy_p tax, const_char_p taxonomy_name)
-    int write_taxonomyidx(OBIDMS_p dms, OBIDMS_taxonomy_p tax, const_char_p taxonomy_name)
-    int write_nameidx(OBIDMS_p dms, OBIDMS_taxonomy_p tax, const_char_p taxonomy_name)

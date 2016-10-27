@@ -3,11 +3,11 @@
 from obitools3.utils   cimport bytes2str, str2bytes
 
 from .capi.obitaxonomy cimport obi_read_taxonomy, \
+                               obi_read_taxdump, \
+                               obi_write_taxonomy, \
                                obi_close_taxonomy, \
-                               obi_taxo_get_taxon_with_taxid, \
-                               write_rankidx, \
-                               write_taxonomyidx, \
-                               write_nameidx
+                               obi_taxo_get_taxon_with_taxid                               
+
 
 from ._obidms cimport OBIDMS
 
@@ -19,11 +19,14 @@ cdef class OBI_Taxonomy :
 
     # TODO function to import taxonomy?
 
-    def __init__(self, OBIDMS dms, str name) :
+    def __init__(self, OBIDMS dms, str name, bint taxdump=False) :
         
         self._dms = dms
         self._name = name
-        self._pointer = obi_read_taxonomy(dms._pointer, str2bytes(name), True)    # TODO discuss
+        if taxdump :
+            self._pointer = obi_read_taxdump(str2bytes(name))
+        else :
+            self._pointer = obi_read_taxonomy(dms._pointer, str2bytes(name), True)    # TODO discuss
         # TODO if not found in DMS, try to import?
         
     
@@ -40,19 +43,31 @@ cdef class OBI_Taxonomy :
             raise Exception("Not implemented")
         
     
+#     def __iter__(self):
+#         
+#         cdef ecotx_t* taxa
+#         cdef ecotx_t* taxon_p
+#         cdef object   taxon_capsule
+# 
+#         taxa = self._pointer.taxa.taxon
+# 
+#         # Yield each taxid
+#         for t in range(self._pointer.taxa.count):
+#             taxon_p = taxa+t    # TODO not compiling for mysterious cython reasons
+#             taxon_capsule = PyCapsule_New(taxon_p, NULL, NULL)
+#             yield OBI_Taxon(taxon_capsule)
+
+
+    cpdef write(self, str prefix) :
+        if obi_write_taxonomy(self._dms._pointer, self._pointer, str2bytes(prefix)) < 0 :
+            raise Exception("Error writing the taxonomy to binary files")
+
+
     cpdef close(self) :
         if (obi_close_taxonomy(self._pointer) < 0) :
             raise Exception("Error closing the taxonomy")
     
     
-    cpdef _write(self, str prefix) :
-        if (write_rankidx(self._dms._pointer, self._pointer, str2bytes(prefix)) < 0) :
-            raise Exception("Error writing the taxonomy rank file")
-        if (write_taxonomyidx(self._dms._pointer, self._pointer, str2bytes(prefix)) < 0) :
-            raise Exception("Error writing the taxonomy taxa file")
-        if (write_nameidx(self._dms._pointer, self._pointer, str2bytes(prefix)) < 0) :
-            raise Exception("Error writing the taxonomy taxa file")
-
 
 cdef class OBI_Taxon :    # TODO dict subclass?
 

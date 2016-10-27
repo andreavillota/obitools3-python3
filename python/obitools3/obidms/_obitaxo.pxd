@@ -11,7 +11,7 @@ cdef class OBI_Taxonomy :
     cdef OBIDMS            _dms
     
     cpdef close(self)
-    cpdef _write(self, str prefix)
+    cpdef write(self, str prefix)
 
  
 cdef class OBI_Taxon :
