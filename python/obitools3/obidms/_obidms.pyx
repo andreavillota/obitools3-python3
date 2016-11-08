@@ -489,7 +489,12 @@ cdef class OBIView :
     @property
     def name(self):
         return bytes2str(self._pointer.infos.name)
-    
+
+    # view type property getter
+    @property
+    def type(self):
+        return bytes2str(self._pointer.infos.view_type)
+
     # columns property getter
     @property
     def columns(self):
@@ -724,8 +729,8 @@ cdef class OBIDMS :
         # Check the type of the view to clone if there is one    # TODO make generic for future other view types
         if (view_to_clone is not None and \
             ((type(view_to_clone) == str and self.read_view_infos(view_to_clone)["view_type"] == bytes2str(VIEW_TYPE_NUC_SEQS)) or \
-             isinstance(view_to_clone, OBIView_NUC_SEQS))) or \
-             (line_selection is not None and isinstance(line_selection._view, OBIView_NUC_SEQS)) :
+             (view_to_clone.type == bytes2str(VIEW_TYPE_NUC_SEQS)))) or \
+             (line_selection is not None and (line_selection._view.type == bytes2str(VIEW_TYPE_NUC_SEQS))) :
                 view_type = bytes2str(VIEW_TYPE_NUC_SEQS)
                 view_class = OBIView_NUC_SEQS
         
