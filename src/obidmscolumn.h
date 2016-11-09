@@ -238,6 +238,20 @@ OBIDMS_column_p obi_clone_column(OBIDMS_p dms, OBIDMS_column_p line_selection, c
 
 
 /**
+ * @brief Clones a column indexer to have it writable.
+ *
+ * @param column A pointer on an OBIDMS column.
+ *
+ * @retval 0 if the operation was successfully completed.
+ * @retval -1 if an error occurred.
+ *
+ * @since November 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int obi_clone_column_indexer(OBIDMS_column_p column);
+
+
+/**
  * @brief Truncates a column to the number of lines used if it is not read-only and closes it.
  *
  * @param column A pointer on an OBIDMS column.
