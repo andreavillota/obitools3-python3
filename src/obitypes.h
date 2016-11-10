@@ -24,6 +24,7 @@
 #define OBIChar_NA (0)				/**< NA value for the type OBI_CHAR */ // TODO not sure about this one as it can be impossible to distinguish from uninitialized values
 #define OBISeq_NA (NULL)			/**< NA value for the type OBI_SEQ */  // TODO discuss
 #define OBIStr_NA (NULL)			/**< NA value for the type OBI_STR */  // TODO discuss
+#define OBIBlob_NA (NULL)			/**< NA value for the type Obiblobs */  // TODO discuss
 #define OBIQual_char_NA (NULL)		/**< NA value for the type OBI_QUAL if the quality is in character string format */
 #define OBIQual_int_NA (NULL)		/**< NA value for the type OBI_QUAL if the quality is in integer format */
 

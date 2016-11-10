@@ -25,6 +25,8 @@
 ../../../src/obidms_taxonomy.c
 ../../../src/obidms.h
 ../../../src/obidms.c
+../../../src/obidmscolumn_blob.c
+../../../src/obidmscolumn_blob.h
 ../../../src/obidmscolumn_bool.c
 ../../../src/obidmscolumn_bool.h
 ../../../src/obidmscolumn_char.c
