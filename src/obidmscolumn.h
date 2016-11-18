@@ -181,6 +181,7 @@ size_t obi_get_platform_header_size();
  * @param nb_elements_per_line The number of elements per line.								// TODO talk about default values
  * @param elements_names The names of the elements with ';' as separator.
  * @param indexer_name The name of the indexer if there is one associated with the column.
+ *                     If NULL or "", the indexer name is set as the column name.
  * @param associated_column_name The name of the associated column if there is one.
  * @param associated_column_version The version of the associated column if there is one.
  * @param comments Optional comments associated with the column.
