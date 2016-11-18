@@ -12,6 +12,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "obiblob.h"
+
+
 #define ALILEN (0)	// TODO enum
 #define MAXLEN (1)
 #define MINLEN (2)
@@ -19,5 +22,6 @@
 // TODO doc
 int calculateLCSmin(int l1, int l2, double threshold, bool normalize, int reference, bool lcsmode);
 double generic_sse_banded_lcs_align(char* seq1, char* seq2, double threshold, bool normalize, int reference, bool similarity_mode);
+double obiblob_sse_banded_lcs_align(Obi_blob_p seq1, Obi_blob_p seq2, double threshold, bool normalize, int reference, bool similarity_mode);
 
 #endif

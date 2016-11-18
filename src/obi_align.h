@@ -19,6 +19,7 @@
 #include <stdbool.h>
 
 #include "obidms.h"
+#include "obiview.h"
 #include "obidmscolumn.h"
 #include "obitypes.h"
 

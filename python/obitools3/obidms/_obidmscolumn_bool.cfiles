@@ -59,5 +59,7 @@
 ../../../src/sse_banded_LCS_alignment.c
 ../../../src/uint8_indexer.h
 ../../../src/uint8_indexer.c
+../../../src/upperband.h
+../../../src/upperband.c
 ../../../src/utils.h
 ../../../src/utils.c
