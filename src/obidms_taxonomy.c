@@ -1782,7 +1782,7 @@ int obi_taxonomy_add_local_taxon(OBIDMS_taxonomy_p tax, const char* name, const 
 	((tax->taxa)->local_count)++;
 	(tax->taxa)->buffer_size = (tax->taxa)->count;
 
-	// Add new name in names structure
+	// Add new name in names structure		// TODO discuss because in OBITools1 the new names were not written in .ndx
 	// Allocate memory for new name
 	tax->names = (econameidx_t*) realloc(tax->names, sizeof(econameidx_t) + sizeof(econame_t) * ((tax->names)->count + 1));
 	if (tax->names == NULL)
