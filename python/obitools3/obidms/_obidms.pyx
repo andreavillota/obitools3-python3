@@ -581,7 +581,7 @@ cdef class OBIView_NUC_SEQS(OBIView):
         id1_col_p = id1_col_pp[0]
         id2_col_p = id2_col_pp[0]
 
-        if obi_align_one_column(iview1_p, icol1_p, oview_p, id1_col_p, id2_col_p, ocol_p, threshold, normalize, reference, similarity_mode) < 0 :
+        if obi_align_one_column(iview1_p, icol1_p, NULL, oview_p, id1_col_p, id2_col_p, ocol_p, threshold, normalize, reference, similarity_mode) < 0 :
             raise Exception("Error aligning sequences")
         
 
