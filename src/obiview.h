@@ -299,8 +299,10 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
  * @param data_type The OBIType code of the data.
  * @param nb_lines The number of lines to be stored.
  * @param nb_elements_per_line The number of elements per line.
- * @param elements_names The names of the elements with ';' as separator.
+ * @param elements_names The names of the elements with ';' as separator (no terminal ';'),
+ *                       NULL or "" if the default names are to be used ("0;1;2;...;n").
  * @param indexer_name The name of the indexer if there is one associated with the column.
+ *                     If NULL or "", the indexer name is set as the column name.
  * @param comments Optional comments associated with the column.
  * @param create Whether the column should be created (create == true) or opened (create == false).
  *
