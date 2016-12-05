@@ -197,16 +197,16 @@ size_t obi_get_platform_header_size();
  * @since May 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-OBIDMS_column_p obi_create_column(OBIDMS_p dms,
-		                          const char* column_name,
-								  OBIType_t data_type,
-								  index_t nb_lines,
-								  index_t nb_elements_per_line,
-								  const char* elements_names,
-								  const char* indexer_name,
+OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
+		                          const char*  column_name,
+								  OBIType_t    data_type,
+								  index_t      nb_lines,
+								  index_t      nb_elements_per_line,
+								  char*        elements_names,
+								  const char*  indexer_name,
 								  const char*  associated_column_name,
 								  obiversion_t associated_column_version,
-								  const char* comments
+								  const char*  comments
 								 );
 
 

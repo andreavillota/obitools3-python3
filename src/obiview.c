@@ -1721,19 +1721,19 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name)
 }
 
 
-int obi_view_add_column(Obiview_p view,
-						const char* column_name,
+int obi_view_add_column(Obiview_p    view,
+						const char*  column_name,
 						obiversion_t version_number,
-						const char* alias,
-						OBIType_t data_type,
-						index_t nb_lines,
-						index_t nb_elements_per_line,
-						const char* elements_names,
-						const char* indexer_name,
-						const char* associated_column_name,
+						const char*  alias,
+						OBIType_t    data_type,
+						index_t      nb_lines,
+						index_t      nb_elements_per_line,
+						char*        elements_names,
+						const char*  indexer_name,
+						const char*  associated_column_name,
 						obiversion_t associated_column_version,
 						const char* comments,
-						bool create)	// all infos for creation or open
+						bool        create)	// all infos for creation or open
 {
 	int             			i;
 	OBIDMS_column_p 			column;
