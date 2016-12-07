@@ -272,7 +272,7 @@ cdef class OBIDMS_column_line :
 
 cdef class OBIView :
     
-    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, OBIView_line_selection line_selection=None, str comments="", bint quality_column=False, str view_type=None):     
+    def __init__(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, OBIView_line_selection line_selection=None, str comments="", bint quality_column=False, str view_type=""):     
                 
         cdef index_t*        line_selection_p = NULL
         cdef int             i
@@ -300,13 +300,13 @@ cdef class OBIView :
             self._columns[col_alias] = subclass(self, col_alias)
     
     
-    cdef Obiview_p _open_or_create_view(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, index_t* line_selection_p=NULL, str comments="", bint quality_column=False, str view_type=None):
+    cdef Obiview_p _open_or_create_view(self, OBIDMS dms, str view_name, bint new=False, object view_to_clone=None, index_t* line_selection_p=NULL, str comments="", bint quality_column=False, str view_type=""):
         
         cdef Obiview_p view = NULL
         
         # Create the view if needed, with the right type
         if new :
-            if view_type is None :
+            if view_type == "" :
                 if view_to_clone is not None :
                     if type(view_to_clone) == str :
                         view = obi_new_view_cloned_from_name(dms._pointer, str2bytes(view_name), str2bytes(view_to_clone), line_selection_p, str2bytes(comments))
@@ -507,6 +507,16 @@ cdef class OBIView :
     # TODO setter that concatenates new comments?
 
 
+    @staticmethod
+    cdef object get_view_subclass(str view_type) :
+        cdef object subclass
+        if view_type == bytes2str(VIEW_TYPE_NUC_SEQS) :
+                view_class = OBIView_NUC_SEQS
+        else :
+            view_class = OBIView  
+        return view_class
+
+
 ######################################################################################################
 
 
@@ -682,42 +692,38 @@ cdef class OBIDMS :
     
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name) :
         return OBI_Taxonomy(self, taxo_name)
-    
+
 
     cpdef OBIView open_view(self, str view_name) :
-        
         cdef object view_class
-        cdef dict view_infos
-        
-        view_infos = self.read_view_infos(view_name)
-        
-        if view_infos["view_type"] == bytes2str(VIEW_TYPE_NUC_SEQS) :
-            view_class = OBIView_NUC_SEQS
-        else :
-            view_class = OBIView
-                
+        view_class = OBIView.get_view_subclass(self.read_view_infos(view_name)["view_type"])
         return view_class(self, view_name)
     
 
-    cpdef OBIView new_view(self, str view_name, object view_to_clone=None, OBIView_line_selection line_selection=None, str view_type=None, str comments="", bint quality_column=False) :
-        
-        cdef object view_class
-                
+    cpdef OBIView new_view(self, str view_name, str view_type="", bint quality_column=False, str comments="") :
+        cdef object view_class      
         # Get right subclass depending on view type
-        if view_type is not None :
-            if view_type == bytes2str(VIEW_TYPE_NUC_SEQS) :
-                view_class = OBIView_NUC_SEQS
+        view_class = OBIView.get_view_subclass(view_type)
+        return view_class(self, view_name, new=True, comments=comments, quality_column=quality_column, view_type=view_type)
+
+
+    cpdef OBIView clone_view(self, str view_name, object view_to_clone, str comments="") :
+        cdef object view_class
+        cdef str    view_type   
+        # Get right subclass depending on view type
+        if type(view_to_clone) == str :
+            view_type = self.read_view_infos(view_to_clone)["view_type"]
         else :
-            view_class = OBIView
-        # Check the type of the view to clone if there is one    # TODO make generic for future other view types
-        if (view_to_clone is not None and \
-            ((type(view_to_clone) == str and self.read_view_infos(view_to_clone)["view_type"] == bytes2str(VIEW_TYPE_NUC_SEQS)) or \
-             (type(view_to_clone) != str and view_to_clone.type == bytes2str(VIEW_TYPE_NUC_SEQS)))) or \
-             (line_selection is not None and (line_selection._view.type == bytes2str(VIEW_TYPE_NUC_SEQS))) :
-                view_type = bytes2str(VIEW_TYPE_NUC_SEQS)
-                view_class = OBIView_NUC_SEQS
-        
-        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, line_selection=line_selection, comments=comments, quality_column=quality_column, view_type=view_type)
+            view_type = view_to_clone.type
+        view_class = OBIView.get_view_subclass(view_type)
+        return view_class(self, view_name, new=True, view_to_clone=view_to_clone, comments=comments, view_type=view_type)
+    
+    
+    cpdef OBIView clone_view_with_line_selection(self, str view_name, OBIView_line_selection line_selection, str comments="") :
+        cdef object view_class
+        # Get right subclass depending on view type
+        view_class = OBIView.get_view_subclass(line_selection._view.type)
+        return view_class(self, view_name, new=True, view_to_clone=line_selection._view, line_selection=line_selection, comments=comments)
 
 
     cpdef dict read_view_infos(self, str view_name) :
