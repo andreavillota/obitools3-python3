@@ -10,8 +10,6 @@ from .capi.obidmscolumn cimport obi_close_column, \
                                 OBIDMS_column_header_p
 
 from .capi.obiutils cimport obi_format_date
-
-from .capi.obialign cimport obi_align_one_column
                    
 from .capi.obitypes cimport const_char_p, \
                             OBIType_t, \
@@ -534,49 +532,6 @@ cdef class OBIView_NUC_SEQS(OBIView):
         for key in sequence_obj :
             self[line_idx][key] = sequence_obj[key]
 
-
-    # TODO discuss
-    cpdef align(self, OBIView oview, OBIView iview2=None,
-                double threshold=0.0, bint normalize=True, int reference=0, bint similarity_mode=True) :
-        pass
-#                 
-#         cdef OBIView iview1
-# 
-#         cdef Obiview_p iview1_p
-#         cdef Obiview_p iview2_p
-#         cdef Obiview_p oview_p
-#         
-#         cdef OBIDMS_column icol1
-#         cdef OBIDMS_column_p icol1_p
-#         cdef OBIDMS_column_p* icol1_pp
-#         
-#         cdef OBIDMS_column id1_col
-#         cdef OBIDMS_column_p id1_col_p
-#         cdef OBIDMS_column_p* id1_col_pp
-# 
-#         cdef OBIDMS_column id2_col
-#         cdef OBIDMS_column_p id2_col_p
-#         cdef OBIDMS_column_p* id2_col_pp
-# 
-#         cdef OBIDMS_column ocol
-#         cdef OBIDMS_column_p ocol_p
-#         cdef OBIDMS_column_p* ocol_pp
-#         
-#         cdef str id1_col_name
-#         cdef str id2_col_name
-#         cdef str score_col_name
-# 
-#         score_col_name = "score"
-#         
-#         iview1= self
-#         iview1_p = iview1._pointer
-#         icol1 = iview1[bytes2str(NUC_SEQUENCE_COLUMN)]
-#         icol1_pp = icol1._pointer
-#         icol1_p = icol1_pp[0]
-# 
-#         if obi_align_one_column(iview1_p, icol1_p, threshold, normalize, reference, similarity_mode) < 0 :
-#             raise Exception("Error aligning sequences")
-        
 
 ######################################################################################################
 

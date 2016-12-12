@@ -102,12 +102,12 @@ cdef class OBI_Nuc_Seq_Stored(OBIView_line) :
         return self[bytes2str(QUALITY_COLUMN)]
     @quality.setter
     def quality(self, object new_qual):
-        if (type(new_qual) == list) or (new_qual is None) :
+        if (type(new_qual) == list) or (new_qual is None) : # TODO check that quality column exists
             self[bytes2str(QUALITY_COLUMN)] = new_qual
         else :  # Quality is in str form
             (((self._view).columns)[bytes2str(QUALITY_COLUMN)]).set_str_line(self._index, new_qual)
 
-    cpdef object get_str_quality(self) :    # TODO not ideal
+    cpdef object get_str_quality(self) :    # TODO not ideal. Make quality_int and quality_str properties
         return ((self._view).columns)[bytes2str(QUALITY_COLUMN)].get_str_line(self._index)
     
 #    cpdef str reverse_complement(self) :    TODO in C ?

@@ -67,16 +67,8 @@ cdef class OBIView:
     cdef object get_view_subclass(str view_type)
  
 
-cdef class OBIView_NUC_SEQS(OBIView):
-    
-    cpdef align(self,
-                OBIView oview, 
-                OBIView iview2=*, 
-                double threshold=*, 
-                bint normalize=*, 
-                int reference=*, 
-                bint similarity_mode=*
-               )
+cdef class OBIView_NUC_SEQS(OBIView) :
+    pass
 
 
 cdef class OBIView_line :

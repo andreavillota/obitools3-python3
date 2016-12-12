@@ -4,7 +4,6 @@ from .capi.obiview      cimport obi_get_seq_with_elt_name_and_col_p_in_view, \
                                 obi_get_seq_with_elt_idx_and_col_p_in_view, \
                                 obi_set_seq_with_elt_name_and_col_p_in_view, \
                                 obi_set_seq_with_elt_idx_and_col_p_in_view
-from .capi.obialign     cimport obi_align_one_column
 from .capi.obierrno     cimport obi_errno
 from .capi.obitypes     cimport OBISeq_NA, const_char_p
 
