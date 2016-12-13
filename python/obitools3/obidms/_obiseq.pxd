@@ -11,9 +11,11 @@ cdef class OBI_Seq(dict) :
 
 cdef class OBI_Nuc_Seq(OBI_Seq) :
     cdef object _quality   
+    cpdef object get_str_quality(self)
+    
     #cpdef object reverse_complement(self)    
-
 
 cdef class OBI_Nuc_Seq_Stored(OBIView_line) :
     cpdef object get_str_quality(self)
+    
     #cpdef object reverse_complement(self)
