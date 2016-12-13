@@ -67,10 +67,6 @@ cdef class OBIView:
     cdef object get_view_subclass(str view_type)
  
 
-cdef class OBIView_NUC_SEQS(OBIView) :
-    pass
-
-
 cdef class OBIView_line :
 
     cdef index_t _index
