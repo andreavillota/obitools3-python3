@@ -30,42 +30,7 @@ cdef class OBIDMS_column_line:
     cdef index_t       _index
 
 
-cdef class OBIView:
-    
-    cdef Obiview_p _pointer
-    cdef dict      _columns
-    
-    cdef Obiview_p _open_or_create_view(self,
-                                        OBIDMS dms, 
-                                        str view_name, 
-                                        bint new=*, 
-                                        object view_to_clone=*, 
-                                        index_t* line_selection_p=*, 
-                                        str comments=*, 
-                                        bint quality_column=*, 
-                                        str view_type=*)
 
-    cpdef delete_column(self, str column_name)
-    cpdef add_column(self, 
-                     str column_name, 
-                     obiversion_t version_number=*, 
-                     str alias=*,
-                     str type=*,
-                     index_t nb_lines=*, 
-                     index_t nb_elements_per_line=*,
-                     list elements_names=*,
-                     str indexer_name=*,
-                     str associated_column_name=*,
-                     obiversion_t associated_column_version=*,
-                     str comments=*,
-                     bint create=*
-                    )
-    cpdef change_column_alias(self, str current_alias, str new_alias)
-    cpdef update_column_pointers(self)
-    cpdef close(self)
-    @staticmethod
-    cdef object get_view_subclass(str view_type)
- 
 
 cdef class OBIView_line :
 
@@ -85,7 +50,6 @@ cdef class OBIDMS:
     
     cpdef close(self)
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
-    cpdef OBIView open_view(self, str view_name)
     
     cpdef OBIView new_view(self, str view_name, str view_type=*, bint quality_column=*, str comments=*)
     cpdef OBIView clone_view(self, str view_name, object view_to_clone, str comments=*)

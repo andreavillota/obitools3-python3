@@ -6,6 +6,7 @@ from .capi.obiview cimport NUC_SEQUENCE_COLUMN, \
                            ID_COLUMN, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
+from docutils.nodes import definition
 
 
 cdef str __str__ID_COLUMN__ = bytes2str(ID_COLUMN)
@@ -16,14 +17,23 @@ cdef str __str__NUC_SEQUENCE_COLUMN__ = bytes2str(NUC_SEQUENCE_COLUMN)
 
 cdef class OBI_Seq(dict) :
 
-    def __init__(self, str id, 
+    def __init__(self, str    id, 
                        object seq, 
-                       str definition=None,
-                       dict attributes=None) :
-        self.id = id
-        self.seq = seq
+                       str    definition=None,
+                       dict   tags=None) :
+        
+        if tags is not None:
+            self.update(tags)
+            
+        self._id = id
+        self._seq = seq
+        
         if definition is not None :
-            self.definition = definition
+            self._definition = definition
+        else:
+            self._definition = None
+            
+            
             
     def __getitem__(self,str key):
         if key == __str__ID_COLUMN__:
@@ -32,6 +42,14 @@ cdef class OBI_Seq(dict) :
             return self._definition
         else:
             return dict.__getitem__(self,key)
+        
+    def __setitem__(self,str key,object value):
+        if key == __str__ID_COLUMN__:
+            self._id=value
+        elif key == __str__DEFINITION_COLUMN__:
+            self._definition=value
+        else:
+            dict.__setitem__(self,key,value)
         
     # sequence id property getter and setter
     @property
@@ -61,13 +79,36 @@ cdef class OBI_Seq(dict) :
 
 cdef class OBI_Nuc_Seq(OBI_Seq) :
     
+    def __init__(self, str    id, 
+                       object seq, 
+                       str    quality=None,
+                       str    definition=None,
+                       dict   tags=None) :
+        OBI_Seq.__init__(self,id,seq,tags)
+        if quality is not None:
+            self._quality=quality
+        else:
+            self._quality=None
+            
+
+    
     def __getitem__(self,str key):
         if key == __str__NUC_SEQUENCE_COLUMN__:
-            return self._id
+            return self._seq
         elif key == __str__QUALITY_COLUMN__:
             return self._quality
         else:
             return OBI_Seq.__getitem__(self,key)
+        
+    def __setitem__(self,str key, object value):
+        if key == __str__NUC_SEQUENCE_COLUMN__:
+            self._seq = value
+        elif key == __str__QUALITY_COLUMN__:
+            self._quality=value
+        else:
+            OBI_Seq.__setitem__(self,key,value)
+        
+    
         
     cpdef object get_str_quality(self) :    # TODO not ideal. Make quality_int and quality_str properties
         return self._quality
