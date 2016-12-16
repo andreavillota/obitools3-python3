@@ -4,7 +4,8 @@ from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
 from obitools3.obidms._obidms cimport OBIDMS    # TODO cimport doesn't work
 from obitools3.utils cimport str2bytes
 
-from obitools3.obidms.capi.obialign cimport obi_lcs_align_one_column
+from obitools3.obidms.capi.obialign cimport obi_lcs_align_one_column, \
+                                            obi_lcs_align_two_columns
 
 
 import time
@@ -161,19 +162,35 @@ cpdef align(str dms_n,
     cdef OBIDMS d         
     d = OBIDMS(dms_n)
 
-    # Align 1 column (2 columns not implemented yet)
-    if obi_lcs_align_one_column(d._pointer, \
-                                str2bytes(input_view_1_n), \
-                                str2bytes(input_column_1_n), \
-                                str2bytes(input_elt_1_n), \
-                                str2bytes(id_column_1_n), \
-                                str2bytes(output_view_n), \
-                                str2bytes(comments), \
-                                print_seq, \
-                                print_count, \
-                                threshold, normalize, reference, similarity_mode) < 0 :
-        raise Exception("Error aligning sequences")
-
+    if input_view_2_n == "" and input_column_2_n == "" :
+        if obi_lcs_align_one_column(d._pointer, \
+                                    str2bytes(input_view_1_n), \
+                                    str2bytes(input_column_1_n), \
+                                    str2bytes(input_elt_1_n), \
+                                    str2bytes(id_column_1_n), \
+                                    str2bytes(output_view_n), \
+                                    str2bytes(comments), \
+                                    print_seq, \
+                                    print_count, \
+                                    threshold, normalize, reference, similarity_mode) < 0 :
+            raise Exception("Error aligning sequences")
+    else :
+        if obi_lcs_align_two_columns(d._pointer, \
+                                     str2bytes(input_view_1_n), \
+                                     str2bytes(input_view_2_n), \
+                                     str2bytes(input_column_1_n), \
+                                     str2bytes(input_column_2_n), \
+                                     str2bytes(input_elt_1_n), \
+                                     str2bytes(input_elt_2_n), \
+                                     str2bytes(id_column_1_n), \
+                                     str2bytes(id_column_2_n), \
+                                     str2bytes(output_view_n), \
+                                     str2bytes(comments), \
+                                     print_seq, \
+                                     print_count, \
+                                     threshold, normalize, reference, similarity_mode) < 0 :
+            raise Exception("Error aligning sequences")        
+        
     d.close()
 
 
