@@ -4,6 +4,7 @@ from .capi.obidmscolumn cimport OBIDMS_column_p
 from .capi.obiview      cimport Obiview_p
 from .capi.obitypes     cimport obiversion_t, OBIType_t, index_t
 
+
 from ._obidmscolumn_int cimport OBIDMS_column_int, \
                                 OBIDMS_column_multi_elts_int
                                 
@@ -49,4 +50,5 @@ cdef class OBIDMS_column_line:
 
     cdef OBIDMS_column _column
     cdef index_t       _index
-
+    
+cdef register_column_class(OBIType_t obitype,type classe)

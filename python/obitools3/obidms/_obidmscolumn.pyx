@@ -1,5 +1,7 @@
 #cython: language_level=3
 
+cdef dict __OBIDMS_COLUMN_CLASS__ = {}
+
 cdef class OBIDMS_column :
 
     # Note: should only be initialized through a subclass
@@ -15,6 +17,8 @@ cdef class OBIDMS_column :
         self._alias   = column_alias
         self._pointer = column_pp
         self._view     = view
+        
+    cpdef getitem(self,index_t line_nb, str element_name):
 
     def __setitem__(self, index_t line_nb, object value):
         self.set_line(line_nb, value)
@@ -189,3 +193,8 @@ cdef class OBIDMS_column_line :
 
 ######################################################################################################
 
+
+cdef register_column_class(OBIType_t obitype,type classe):
+    assert issubclass(classe,OBIDMS_column)
+    
+    __OBIDMS_COLUMN_CLASS__[obitype]=classe
