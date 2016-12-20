@@ -14,11 +14,7 @@ cdef class OBIDMS:
     
     cpdef close(self)
     cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
-    
-    cpdef OBIView new_view(self, str view_name, str view_type=*, bint quality_column=*, str comments=*)
-    cpdef OBIView clone_view(self, str view_name, object view_to_clone, str comments=*)
-    cpdef OBIView clone_view_with_line_selection(self, str view_name, OBIView_line_selection line_selection, str comments=*)
-    
+        
     cpdef dict read_view_infos(self, str view_name)
 #    cpdef dict read_views(self)    TODO
 
