@@ -9,6 +9,10 @@
  * @brief Functions handling LCS sequence alignments.
  */
 
+//#define OMP_SUPPORT // TODO
+#ifdef OMP_SUPPORT
+#include <omp.h>
+#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -389,7 +393,8 @@ int obi_lcs_align_one_column(OBIDMS_p dms, const char* seq_view_name, const char
 							 const char* id_column_name,
 					         const char* output_view_name, const char* output_view_comments,
 							 bool print_seq, bool print_count,
-						     double threshold, bool normalize, int reference, bool similarity_mode)
+						     double threshold, bool normalize, int reference, bool similarity_mode,
+							 int thread_count)
 {
 	index_t         i, j, k;
 	index_t         seq_count;
@@ -536,6 +541,11 @@ int obi_lcs_align_one_column(OBIDMS_p dms, const char* seq_view_name, const char
 	}
 
 	seq_count = (seq_view->infos)->line_count;
+
+	#ifdef OMP_SUPPORT
+	omp_set_num_threads(thread_count);
+	#pragma omp parallel for
+	#endif
 
 	for (i=0; i < (seq_count - 1); i++)
 	{
