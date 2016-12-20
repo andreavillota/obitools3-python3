@@ -1,5 +1,27 @@
 #cython: language_level=3
 
+from .capi.obiview cimport Obiview_p, \
+                           Obiview_infos_p, \
+                           Alias_column_pair_p, \
+                           obi_new_view_nuc_seqs, \
+                           obi_new_view, \
+                           obi_new_view_cloned_from_name, \
+                           obi_new_view_nuc_seqs_cloned_from_name, \
+                           obi_view_map_file, \
+                           obi_view_unmap_file, \
+                           obi_open_view,  \
+                           obi_view_delete_column, \
+                           obi_view_add_column, \
+                           obi_view_create_column_alias, \
+                           obi_view_get_column, \
+                           obi_view_get_pointer_on_column_in_view, \
+                           obi_save_and_close_view, \
+                           VIEW_TYPE_NUC_SEQS, \
+                           NUC_SEQUENCE_COLUMN, \
+                           ID_COLUMN, \
+                           DEFINITION_COLUMN, \
+                           QUALITY_COLUMN
+
 cdef class OBIView:
     
     cdef Obiview_p _pointer
@@ -52,3 +74,9 @@ cdef class OBIView_line_selection(list):
                               str view_name,
                               str comments=*)
     
+cdef class OBIView_line :
+
+    cdef index_t _index
+    cdef OBIView _view
+    
+

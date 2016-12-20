@@ -322,3 +322,63 @@ cdef class OBIView_line_selection(list):
         return view
 
 
+cdef class OBIView_line :
+
+    def __init__(self, OBIView view, index_t line_nb) :
+        self._index = line_nb
+        self._view = view
+    
+    def __getitem__(self, str column_name) :
+        return ((self._view)._columns)[column_name][self._index]
+    
+    def __setitem__(self, str column_name, object value):
+        # TODO detect multiple elements (dict type)? put somewhere else? but more risky (in get)
+        # TODO OBI_QUAL ?
+        cdef type  value_type
+        cdef str   value_obitype
+        cdef bytes value_b
+                
+        if column_name not in self._view :
+            if value == None :
+                raise Exception("Trying to create a column from a None value (can't guess type)")
+            value_type = type(value)
+            if value_type == int :
+                value_obitype = 'OBI_INT'
+            elif value_type == float :
+                value_obitype = 'OBI_FLOAT'
+            elif value_type == bool :
+                value_obitype = 'OBI_BOOL'            
+            elif value_type == str or value_type == bytes :
+                if value_type == str :
+                    value_b = str2bytes(value)
+                else :
+                    value_b = value
+                if only_ATGC(value_b) :    # TODO detect IUPAC
+                    value_obitype = 'OBI_SEQ'
+                elif len(value) == 1 :
+                    value_obitype = 'OBI_CHAR'
+                elif (len(value) > 1) :
+                    value_obitype = 'OBI_STR'
+            else :
+                raise Exception("Could not guess the type of a value to create a new column")
+            self._view.add_column(column_name, type=value_obitype)
+
+        (((self._view)._columns)[column_name]).set_line(self._index, value)
+
+    def __iter__(self):
+        for column_name in ((self._view)._columns) :
+            yield column_name
+
+    def __contains__(self, str column_name):
+        return (column_name in self._view._columns)
+        
+    def __repr__(self):
+        cdef dict line
+        cdef str column_name
+        line = {}
+        for column_name in self._view._columns :
+            line[column_name] = self[column_name]
+        return str(line)
+
+
+
