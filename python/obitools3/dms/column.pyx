@@ -1,12 +1,13 @@
 #cython: language_level=3
 
-cdef dict __OBIDMS_COLUMN_CLASS__ = {}
+from .dms  cimport __OBIDMS_COLUMN_CLASS__
+
 
 cdef class Column :
     """
-    The OBIDMS.Column class 
+    The obitools3.dms.column.Column class wraps a c instance of a column in the context of a View 
     """
-
+    
     # Note: should only be initialized through a subclass
     def __init__(self,
                  View view,
@@ -172,11 +173,15 @@ cdef class OBIDMS_column_line :
 ######################################################################################################
 
 
-cdef register_column_class(OBIType_t obitype,type classe):
+cdef register_column_class(OBIType_t obitype,
+                           type classe,
+                           type python):
     """
     Each sub class of `OBIDMS_column` needs to be registered after its declaration
     to declare its relationship with an `OBIType_t`
     """
-    assert issubclass(classe,OBIDMS_column)
+    global __OBIDMS_COLUMN_CLASS__
+
+    assert issubclass(classe,Column)
     
-    __OBIDMS_COLUMN_CLASS__[obitype]=classe
+    __OBIDMS_COLUMN_CLASS__[obitype]=(classe,python)

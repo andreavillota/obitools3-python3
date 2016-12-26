@@ -15,9 +15,9 @@ from .capi.obitypes     cimport obiversion_t, \
                                 
 from .capi.obiutils     cimport obi_format_date
 
-from ._obiview cimport OBIView
+from .view cimport View
 
-cdef class OBIDMS_column:
+cdef class Column:
 
     cdef  bytes              _alias               # associated property: alias
     cdef  OBIDMS_column_p*   _pointer
@@ -28,7 +28,7 @@ cdef class OBIDMS_column:
     @staticmethod
     cdef type get_subclass_type(OBIDMS_column_p column_p)
 
-cdef class OBIDMS_column_line:
+cdef class Column_line:
 
     cdef OBIDMS_column    _column
     cdef OBIDMS_column_p  _column_p
@@ -38,4 +38,4 @@ cdef class OBIDMS_column_line:
 
     cpdef update(self, data)
     
-cdef register_column_class(OBIType_t obitype,type classe)
+cdef register_column_class(OBIType_t obitype,type classe, type python)

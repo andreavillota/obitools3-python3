@@ -32,7 +32,6 @@ from obitools3.utils cimport tobytes, \
                            
 from .dms cimport DMS
 
-
 cdef class View:
     
     cdef DMS       _dms

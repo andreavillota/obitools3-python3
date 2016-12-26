@@ -36,13 +36,27 @@ from obitools3.utils cimport bytes2str, \
                             
 from .taxonomy cimport Taxonomy
 
-
                            
-
-
+__OBIDMS_COLUMN_CLASS__ = {}
 
 cdef class DMS :
     
+    @staticmethod
+    cdef type get_column_class(obitype_t obitype):
+        """
+        Internal function returning the python class representing 
+        a column for a given obitype.
+        """
+        return __OBIDMS_COLUMN_CLASS__[obitype][0]
+    
+    @staticmethod
+    cdef type get_python_type(obitype_t obitype):
+        """
+        Internal function returning the python type representing 
+        an instance for a given obitype.
+        """
+        return __OBIDMS_COLUMN_CLASS__[obitype][1]
+
     def __init__(self, object dms_name) :
         '''
         Constructor of a obitools3.dms.DMS instance.
