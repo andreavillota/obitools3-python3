@@ -8,13 +8,13 @@ from ._obitaxo          cimport OBI_Taxonomy
 
 
         
-cdef class OBIDMS:
+cdef class DMS:
 
     cdef OBIDMS_p _pointer
     
     cpdef close(self)
-    cpdef OBI_Taxonomy open_taxonomy(self, str taxo_name)
-        
-    cpdef dict read_view_infos(self, str view_name)
+    cpdef Taxonomy open_taxonomy(self, str taxo_name)
+    cpdef dict read_view_infos(self, objec view_name)
+
 #    cpdef dict read_views(self)    TODO
 
