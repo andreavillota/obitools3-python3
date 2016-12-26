@@ -26,71 +26,61 @@ from .capi.obiview cimport Obiview_p, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
                            
-from ._obidmscolumn cimport OBIDMS_column_p, \
-                            OBIDMS_column
-                           
-from ._obidms cimport OBIDMS
 from obitools3.utils cimport tobytes, \
                              bytes2str, \
                              tostr
+                           
+from .dms cimport DMS
 
-cdef class OBIView:
+
+cdef class View:
     
-    cdef OBIDMS    _dms
+    cdef DMS       _dms
     cdef Obiview_p _pointer
     cdef dict      _columns
     
     cdef __init_columns__(self)
 
-    cpdef OBIView clone(self, 
-                        view_name, 
-                        comments=*)
+    cpdef View clone(self, 
+                     object view_name, 
+                     object comments=*)
     
     @staticmethod
-    cdef OBIView _new(OBIDMS dms, 
-                      bytes view_name, 
-                      bytes comments=*)
+    cdef View _new(DMS dms, 
+                   bytes view_name, 
+                   bytes comments=*)
 
     @staticmethod
-    cdef OBIView _open(OBIDMS dms, 
-                       bytes view_name)
+    cdef View _open(DMS dms, 
+                    bytes view_name)
     
-    cpdef delete_column(self, column_name)
-    cpdef add_column(self, 
-                     str column_name, 
-                     obiversion_t version_number=*, 
-                     object alias=*,
-                     object type=*,
-                     index_t nb_lines=*, 
-                     index_t nb_elements_per_line=*,
-                     list elements_names=*,
-                     object indexer_name=*,
-                     object associated_column_name=*,
-                     obiversion_t associated_column_version=*,
-                     object comments=*,
-                     bint create=*
-                     )
+    cpdef close(self)
     
+    cpdef delete_column(self, 
+                        object column_name)
     
-    cpdef change_column_alias(self, bytes current_alias, bytes new_alias)
+    cpdef rename_column(self, 
+                        object current_name, 
+                        object new_name)
+    
     cdef update_column_pointers(self)
     
     cpdef OBIView_line_selection new_selection(self,
                                                list lines=*)
 
-cdef class OBIView_line_selection(list):
+cdef class View_line_selection(list):
     
-    cdef OBIView _view
-    cdef str     _view_name
+    cdef View  _view
 
     cdef index_t* __build_binary_list__(self)
-    cpdef OBIView materialize(self,
-                              str view_name,
-                              str comments=*)
+
+    cpdef View materialize(self,
+                           object view_name,
+                           object comments=*)
     
-cdef class OBIView_line :
+cdef class View_line :
 
     cdef index_t _index
-    cdef OBIView _view
+    cdef View _view
     
 
