@@ -62,9 +62,7 @@ cdef extern from "obidmscolumn.h" nogil:
     OBIDMS_column_p obi_open_column(OBIDMS_p dms, 
                                     const_char_p column_name, 
                                     obiversion_t version_number)
-        
-    int obi_close_column(OBIDMS_column_p column)
-        
+                
     OBIDMS_column_p obi_clone_column(OBIDMS_p dms, 
                                      OBIDMS_column_p line_selection,
                                      const_char_p column_name, 
@@ -83,6 +81,8 @@ cdef extern from "obidmscolumn.h" nogil:
     int obi_close_header(OBIDMS_column_header_p header)
 
     int obi_select(OBIDMS_column_p line_selection_column, index_t line_to_grep)
+    
+    int obi_column_prepare_to_get_value(OBIDMS_column_p column, index_t line_nb)
 
 
 cdef extern from "obidmscolumn_int.h" nogil:

@@ -1,5 +1,9 @@
 #cython: language_level=3
 
+from .capi.obitypes cimport obiversion_t, \
+                            index_t, \
+                            only_ATGC
+
 from .capi.obiview cimport Obiview_p, \
                            Obiview_infos_p, \
                            Alias_column_pair_p, \
@@ -21,45 +25,55 @@ from .capi.obiview cimport Obiview_p, \
                            ID_COLUMN, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
+                           
+from ._obidmscolumn cimport OBIDMS_column_p, \
+                            OBIDMS_column
+                           
+from ._obidms cimport OBIDMS
+from obitools3.utils cimport tobytes, \
+                             bytes2str, \
+                             tostr
 
 cdef class OBIView:
     
+    cdef OBIDMS    _dms
     cdef Obiview_p _pointer
     cdef dict      _columns
     
-    cdef __init_columns__(self):
+    cdef __init_columns__(self)
 
     cpdef OBIView clone(self, 
-                        str view_name, 
-                        OBIView_line_selection line_selection=*, 
-                        str comments=*)
+                        view_name, 
+                        comments=*)
     
     @staticmethod
-    cpdef OBIView new(OBIDMS dms, 
-                      str view_name, 
-                      str comments=*)
+    cdef OBIView _new(OBIDMS dms, 
+                      bytes view_name, 
+                      bytes comments=*)
 
     @staticmethod
-    cpdef OBIView open(OBIDMS dms, 
-                       str view_name)
+    cdef OBIView _open(OBIDMS dms, 
+                       bytes view_name)
     
-    cpdef delete_column(self, str column_name)
+    cpdef delete_column(self, column_name)
     cpdef add_column(self, 
                      str column_name, 
                      obiversion_t version_number=*, 
-                     str alias=*,
-                     str type=*,
+                     object alias=*,
+                     object type=*,
                      index_t nb_lines=*, 
                      index_t nb_elements_per_line=*,
                      list elements_names=*,
-                     str indexer_name=*,
-                     str associated_column_name=*,
+                     object indexer_name=*,
+                     object associated_column_name=*,
                      obiversion_t associated_column_version=*,
-                     str comments=*,
+                     object comments=*,
                      bint create=*
-                    )
-    cpdef change_column_alias(self, str current_alias, str new_alias)
-    cpdef update_column_pointers(self)
+                     )
+    
+    
+    cpdef change_column_alias(self, bytes current_alias, bytes new_alias)
+    cdef update_column_pointers(self)
     
     cpdef OBIView_line_selection new_selection(self,
                                                list lines=*)

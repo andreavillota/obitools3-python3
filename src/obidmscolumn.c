@@ -639,7 +639,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
 		obidebug(1, "\nCan't create column because of empty column name");
 		return NULL;
 	}
-	if ((data_type < 1) || (data_type > 8))		// TODO check in more robust way
+	if ((data_type < 1) || (data_type > 8))		// TODO check in more robust way and use macro define somewhere
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
 		obidebug(1, "\nCan't create column because of invalid data type");
@@ -665,7 +665,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
 	// Build the indexer name if needed
 	if ((data_type == OBI_STR) || (data_type == OBI_SEQ) || (data_type == OBI_QUAL))
 	{
-		if ((indexer_name == NULL) || (strcmp(indexer_name, "") == 0))
+		if ((indexer_name == NULL) || (*indexer_name == 0))
 		{
 			final_indexer_name = obi_build_indexer_name(column_name, version_number);
 			if (final_indexer_name == NULL)

@@ -3,84 +3,100 @@
 
 cdef class OBIView :
     
-    def __init__(self,int __internalCall__):
+    def __init__(self,dms,int __internalCall__):
         if __internalCall__!=987654:
             raise RuntimeError('OBIView constructor cannot be called directly')
+        self._dms     = dms
         self._pointer = NULL
         self._columns = {}
             
     cdef __init_columns__(self):
         cdef size_t          i
-        cdef str             col_alias
+        cdef bytes           col_alias
         cdef OBIDMS_column_p column_p
         cdef Obiview_p       pointer = self._pointer
         
         self._columns = {}
         
         for i in range(pointer.infos.column_count) :
-            col_alias                = bytes2str(pointer.infos.column_references[i].alias)
+            col_alias                = pointer.infos.column_references[i].alias
             column_p                 = <OBIDMS_column_p> (pointer.columns)[i]
             subclass                 = OBIDMS_column.get_subclass_type(column_p)
             self._columns[col_alias] = subclass(self, col_alias)
     
     
     cpdef OBIView clone(self, 
-                          str view_name,
-                          str comments=""):
+                        view_name,
+                        comments=b""):
                           
-        cdef OBIView view = OBIView(987654)
+        cdef OBIView view = OBIView(self._dms,
+                                    987654)
                                 
         view._pointer = obi_new_view(self._pointer.dms, 
-                                     str2bytes(view_name), 
+                                     tobytes(view_name), 
                                      self._pointer, 
                                      NULL, 
-                                     str2bytes(comments))
+                                     tobytes(comments))
         
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot clone view %s into view %s" 
                                % (str(self.name),
-                                  view_name)
+                                  tobytes(view_name))
                               )
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
     
     @staticmethod
-    cpdef OBIView new(OBIDMS dms, 
-                      str view_name, 
-                      str comments=""):
+    cdef OBIView _new(OBIDMS dms, 
+                      bytes view_name, 
+                      bytes comments=b""):
 
-        cdef OBIView view = OBIView(987654)  # @DuplicatedSignature
+        cdef OBIView view = OBIView(dms,
+                                    987654)  # @DuplicatedSignature
                                 
         view._pointer = obi_new_view(dms._pointer, 
-                                     str2bytes(view_name), 
+                                     view_name, 
                                      NULL, 
                                      NULL, 
-                                     str2bytes(comments))
+                                     comments)
         
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot create view %s" % view_name)
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
-
+    
     @staticmethod
-    cpdef OBIView open(OBIDMS dms, 
-                       str view_name):
+    def new(OBIDMS dms, 
+            view_name, 
+            comments=b""):
+        return OBIView._new(dms,tobytes(view_name),tobytes(comments))
+    
+    
+    @staticmethod
+    cdef OBIView _open(OBIDMS dms, 
+                       bytes view_name):
 
-        cdef OBIView view = OBIView(987654)  # @DuplicatedSignature
+        cdef OBIView view = OBIView(dms,
+                                    987654)  # @DuplicatedSignature
                 
         view._pointer = obi_open_view(dms._pointer, 
-                                      str2bytes(view_name))                
+                                      view_name)                
 
         if view._pointer == NULL :
-            raise RuntimeError("Error : Cannot open view %s" % view_name)
+            raise RuntimeError("Error : Cannot open view %s" % bytes2str(view_name))
         
-        view.__init_columns__(self)
+        view.__init_columns__()
 
         return view
+    
+    @staticmethod
+    def open(OBIDMS dms,                                        # @ReservedAssignment
+             view_name):
+        return OBIView._open(dms,tobytes(view_name))
 
     def __dealloc__(self):
         if (obi_save_and_close_view(self._pointer) < 0) :
@@ -95,46 +111,45 @@ cdef class OBIView :
         return s
         
     
-    cpdef delete_column(self, str column_name) :
-        cdef str column_n
-        if obi_view_delete_column(self._pointer, str2bytes(column_name)) < 0 :
-            raise Exception("Problem deleting a column from a view")
+    cpdef delete_column(self, column_name) :
+        if obi_view_delete_column(self._pointer, tobytes(column_name)) < 0 :
+            raise Exception("Problem deleting column %s from a view",
+                            tostr(column_name))
         # Update the dictionary of column objects:
         (self._columns).pop(column_name)
         self.update_column_pointers()
-    
-    
+            
     cpdef add_column(self, 
                      str column_name, 
                      obiversion_t version_number=-1, 
-                     str alias='',
-                     str type='',
+                     object alias=None,
+                     object type=b'',
                      index_t nb_lines=0, 
                      index_t nb_elements_per_line=1,
                      list elements_names=None,
-                     str indexer_name="",
-                     str associated_column_name="",
+                     object indexer_name=b"",
+                     object associated_column_name=b"",
                      obiversion_t associated_column_version=-1,
-                     str comments="",
+                     object comments=b"",
                      bint create=True
                      ) :
         
         cdef bytes           column_name_b
         cdef bytes           elements_names_b
+        cdef bytes           alias_b
         cdef object          subclass
         cdef OBIDMS_column_p column_p
         
-        column_name_b = str2bytes(column_name)
-        if alias == '' :
-            alias = column_name
+        column_name_b = tobytes(column_name)
+        if alias is None :
             alias_b = column_name_b
         else :
-            alias_b = str2bytes(alias)
+            alias_b = tobytes(alias)
         
         if elements_names is None :
-            elements_names_b = str2bytes("")
+            elements_names_b = b""
         else :
-            elements_names_b = str2bytes(';'.join(elements_names))
+            elements_names_b = b';'.join([tobytes(i) for i in elements_names])
     
         if type :                       # TODO make C function that does that
             if type == 'OBI_INT' :
@@ -169,9 +184,9 @@ cdef class OBIView :
         (self._columns)[alias] = subclass(self, alias)
 
 
-    cpdef change_column_alias(self, str current_alias, str new_alias):
+    cpdef change_column_alias(self, bytes current_alias, bytes new_alias):
         cdef OBIDMS_column column
-        if (obi_view_create_column_alias(self._pointer, str2bytes(current_alias), str2bytes(new_alias)) < 0) :
+        if (obi_view_create_column_alias(self._pointer, current_alias, new_alias) < 0) :
             raise Exception("Problem changing a column alias")
         # Update the dictionaries of column objects
         self._columns[new_alias] = self._columns[current_alias]
@@ -180,7 +195,7 @@ cdef class OBIView :
         (self._columns).pop(current_alias)
     
     
-    cpdef update_column_pointers(self):
+    cdef update_column_pointers(self):
         cdef str              column_n
         cdef OBIDMS_column    column
         for column_n in self._columns :
@@ -226,6 +241,10 @@ cdef class OBIView :
             to_print = to_print + str(line) + "\n"
         return to_print
     
+    
+    @property
+    def dms(self):
+        return self._dms
     
     # line_count property getter
     @property
@@ -317,7 +336,7 @@ cdef class OBIView_line_selection(list):
                                   view_name)
                               )
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
 

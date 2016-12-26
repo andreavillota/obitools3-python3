@@ -10,7 +10,13 @@ from .capi.obidmscolumn cimport obi_close_column, \
                                 OBIDMS_column_header_p
 
 from .capi.obiutils cimport obi_format_date
-                   
+
+from .capi.obiview cimport Obiview_p, \
+                           Obiview_infos_p, \
+                           Alias_column_pair_p, \
+                           obi_view_map_file, \
+                           obi_view_unmap_file
+                                              
 from .capi.obitypes cimport const_char_p, \
                             OBIType_t, \
                             OBI_INT, \
@@ -23,11 +29,6 @@ from .capi.obitypes cimport const_char_p, \
                             name_data_type, \
                             only_ATGC    # discuss
                             
-from ._obidms cimport OBIDMS, \
-                      OBIDMS_column, \
-                      OBIView, \
-                      OBIView_line
-
 from ._obitaxo cimport OBI_Taxonomy
 
 
