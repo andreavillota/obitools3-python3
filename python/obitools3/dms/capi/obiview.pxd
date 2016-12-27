@@ -1,7 +1,7 @@
 #cython: language_level=3
 
 from .obitypes           cimport const_char_p, \
-                                 OBIType_t, \
+                                 obitype_t, \
                                  obiversion_t, \
                                  obiint_t, \
                                  obibool_t, \
@@ -78,7 +78,7 @@ cdef extern from "obiview.h" nogil:
                             const_char_p column_name,
                             obiversion_t version_number,
                             const_char_p alias,
-                            OBIType_t data_type,
+                            obitype_t data_type,
                             index_t nb_lines,
                             index_t nb_elements_per_line,
                             char* elements_names,

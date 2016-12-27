@@ -1,6 +1,4 @@
 #cython: language_level=3
-from IPython.utils._tokenize_py2 import String
-
 
 cdef bytes str2bytes(str string):
     """

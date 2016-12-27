@@ -2,7 +2,7 @@
 
 from ..capi.obidms   cimport OBIDMS_p
 from ..capi.obitypes cimport const_char_p, \
-                             OBIType_t, \
+                             obitype_t, \
                              obiversion_t, \
                              obiint_t, \
                              obibool_t, \
@@ -29,8 +29,8 @@ cdef extern from "obidmscolumn.h" nogil:
         index_t             lines_used
         index_t             nb_elements_per_line
         const_char_p        elements_names
-        OBIType_t           returned_data_type
-        OBIType_t           stored_data_type
+        obitype_t           returned_data_type
+        obitype_t           stored_data_type
         time_t              creation_date
         obiversion_t        version
         obiversion_t        cloned_from
@@ -50,7 +50,7 @@ cdef extern from "obidmscolumn.h" nogil:
 
     OBIDMS_column_p obi_create_column(OBIDMS_p dms, 
                                       const_char_p column_name, 
-                                      OBIType_t type, 
+                                      obitype_t type, 
                                       index_t nb_lines, 
                                       index_t nb_elements_per_line, 
                                       const_char_p elements_names,

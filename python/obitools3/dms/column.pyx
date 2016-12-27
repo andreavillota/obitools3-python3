@@ -1,6 +1,16 @@
 #cython: language_level=3
 
+from .capi.obitypes cimport name_data_type
+
+from .capi.obidmscolumn cimport OBIDMS_column_header_p, \
+                                obi_close_column, \
+                                obi_column_prepare_to_get_value
+                                    
+from .capi.obiutils cimport obi_format_date
+
 from .dms  cimport __OBIDMS_COLUMN_CLASS__
+
+from obitools3.utils cimport bytes2str
 
 
 cdef class Column :
@@ -9,9 +19,9 @@ cdef class Column :
     """
     
     # Note: should only be initialized through a subclass
-    def __init__(self,
-                 View view,
-                 object name):
+    def __init__(self, 
+                 View view, 
+                 int __internalCall__):
         '''
         Create a new OBDMS column objected referring to a already created column
         in the context of a view. 
@@ -20,22 +30,19 @@ cdef class Column :
         
             @param view: The view object containing the column.
             @type  view: OBIView
-            @param name: The name of the column in the view
-            @type  name: a `str` or a `bytes`
         '''
         
         cdef OBIDMS_column_p* column_pp
 
+        if __internalCall__!=987654:
+            raise RuntimeError('OBIView constructor cannot be called directly')
+        
         # Check that the class is only created as a subclass instance
         if type(self)==Column or not isinstance(self, Column):
             raise RuntimeError('OBIDMS.Column constructor cannot be called directly')
-        
-        column_pp = obi_view_get_pointer_on_column_in_view(view._pointer, 
-                                                           tobytes(column_alias))
-        
+
         # Fill structure
-        self._alias    = column_alias
-        self._pointer  = column_pp
+        self._pointer  = NULL
         self._view     = view
         
     def __len__(self):
@@ -75,15 +82,16 @@ cdef class Column :
                 )
         
     cpdef close(self):
-        if obi_close_column((self._pointer)[0]) < 0 :
-            raise Exception("Problem closing a column")
+        if self._pointer != NULL:
+            if obi_close_column(self._pointer[0]) < 0 :
+                raise Exception("Problem closing column %s" % bytes2str(self.name))
 
     # Column alias property getter and setter
     @property
-    def alias(self):
+    def name(self):
         return self._alias
-    @alias.setter
-    def alias(self, new_alias):  # @DuplicatedSignature
+    @name.setter
+    def name(self, new_alias):  # @DuplicatedSignature
         self._view.change_column_alias(self._alias, new_alias)
 
     # elements_names property getter
@@ -126,38 +134,23 @@ cdef class Column :
     def creation_date(self):
         return obi_format_date((self._pointer)[0].header.creation_date)
     
-    @staticmethod
-    cdef type get_subclass_type(OBIDMS_column_p column_p) :
-        
-        cdef type                   subclass
-        cdef OBIType_t              col_type
-
-        col_type = column_p.header.returned_data_type         
-        subclass = __OBIDMS_COLUMN_CLASS__[col_type]
-
-        return subclass
-
-    
-
 
 ######################################################################################################
 
 
-cdef class OBIDMS_column_line :
+cdef class Column_line :
 
-    def __init__(self, OBIDMS_column column, index_t line_nb) :
+    def __init__(self, Column column, index_t line_nb) :
         self._index = line_nb
         self._column = column
-        self._column_pp = column._pointer
-        self._column_p  = NULL
-        self._len = self._column_pp[0].header.nb_elements_per_line
 
-        if obi_column_prepare_to_get_value(self._column_pp[0],line_nb) < 0:
+        if obi_column_prepare_to_get_value(self._column._pointer[0],line_nb) < 0:
             raise IndexError("Cannot access to the line %d" % line_nb)
         
         
     def __contains__(self, str element_name):
-        return (element_name in self._column.elements_names)
+        pass
+        #return (element_name in self._column.elements_names)
 
     def __repr__(self) :
         return str(self._column.get_line(self._index))
@@ -173,7 +166,7 @@ cdef class OBIDMS_column_line :
 ######################################################################################################
 
 
-cdef register_column_class(OBIType_t obitype,
+cdef register_column_class(obitype_t obitype,
                            type classe,
                            type python):
     """

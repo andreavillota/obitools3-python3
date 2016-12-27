@@ -1,5 +1,19 @@
 #cython: language_level=3
 
+from libc.stdlib cimport malloc
+
+from .capi.obiview cimport obi_new_view, \
+                           obi_open_view, \
+                           obi_save_and_close_view, \
+                           obi_view_get_pointer_on_column_in_view, \
+                           obi_view_delete_column, \
+                           obi_view_create_column_alias
+                           
+from .capi.obidmscolumn cimport OBIDMS_column_p
+
+from obitools3.utils cimport tobytes, \
+                             bytes2str
+                             
 
 cdef class View :
 
@@ -46,8 +60,8 @@ cdef class View :
                    bytes view_name, 
                    bytes comments=b""):
 
-        cdef View view = OBIView(dms,
-                                 987654)  # @DuplicatedSignature
+        cdef View view = View(dms,
+                              987654)  # @DuplicatedSignature
                                 
         view._pointer = obi_new_view(dms._pointer, 
                                      view_name, 
@@ -61,7 +75,7 @@ cdef class View :
         return view
     
     @staticmethod
-    def new(OBIDMS dms, 
+    def new(DMS dms, 
             object view_name, 
             object comments=None):
 
@@ -104,35 +118,65 @@ cdef class View :
     
     cpdef close(self):
         if (obi_save_and_close_view(self._pointer) < 0) :
-            raise Exception("Problem closing a view")
+            raise Exception("Problem closing view %s" % 
+                            bytes2str(self.name))
 
     def __dealloc__(self):
         self.close()
         
     def __repr__(self) :
-        cdef str s
-        s = str(self.name) + "\n" + str(self.comments) + "\n" + str(self.line_count) + " lines\n" 
-        for column_name in self._columns :
-            s = s + repr(self._columns[column_name]) + '\n'
+        cdef str s = "{name:s}\n{comments:s}\n{line_count:d} lines\n".format(name       = str(self.name),
+                                                                             comments   = str(self.comments),
+                                                                             line_count = self.line_count)
+
+        #for column_name in self._columns :
+        #    s = s + repr(self._columns[column_name]) + '\n'
+        
         return s
         
+    cpdef get_column(self,
+                     object column_name):
+        cdef bytes            column_name_b = tobytes(column_name)
+        cdef OBIDMS_column_p* column_pp
+        cdef OBIDMS_column_p  column_p
+        cdef Column           column
+        cdef obitype_t        column_type
+                
+        column_pp = obi_view_get_pointer_on_column_in_view(self._pointer, 
+                                                           column_name_b)
+        
+        if column_pp == NULL:
+            raise KeyError("Cannot access to column %s in view %s" % (
+                    bytes2str(column_name_b),
+                    bytes2str(self.name)
+                ))
+            
+        column_p = column_pp[0]
+        column_type = column_p.header.returned_data_type
+        
+        column = DMS.get_column_class(column_type)(self)
+        column._pointer = column_pp
+        
+        return column 
     
     cpdef delete_column(self, 
                         object column_name) :
-        if obi_view_delete_column(self._pointer, tobytes(column_name)) < 0 :
+                        
+        cdef bytes column_name_b = tobytes(column_name)
+
+        if obi_view_delete_column(self._pointer, column_name_b) < 0 :
             raise Exception("Problem deleting column %s from a view",
-                            tostr(column_name))
-        # Update the dictionary of column objects:
-        self.update_column_pointers()
+                            bytes2str(column_name_b))
+
             
 
     cpdef rename_column(self, 
                         object current_name, 
                         object new_name):
                         
-        cdef OBIDMS_column column
+        cdef Column column
         cdef bytes current_name_b = tobytes(current_name)
-        cdef bytes new_name_b     = tobyes(new_name)
+        cdef bytes new_name_b     = tobytes(new_name)
         
         if (obi_view_create_column_alias(self._pointer, 
                                          tobytes(current_name_b), 
@@ -142,15 +186,15 @@ cdef class View :
                                 bytes2str(new_name_b)))
 
         
-    cpdef OBIView_line_selection new_selection(self,list lines=None):
-        return OBIView_line_selection(self,lines)
+    cpdef View_line_selection new_selection(self,list lines=None):
+        return View_line_selection(self,lines)
 
     def __iter__(self):
         # Iteration on each line of all columns
         
         # Declarations
         cdef index_t      line_nb
-        cdef OBIView_line line
+        cdef View_line line
         
         # Yield each line    
         for line_nb in range(self.line_count) :
@@ -162,7 +206,7 @@ cdef class View :
         if type(item) == str :
             return (self._columns)[item]
         elif type(item) == int :
-            return OBIView_line(self, item)
+            return View_line(self, item)
 
     
     def __contains__(self, str column_name):
@@ -174,7 +218,7 @@ cdef class View :
 
 
     def __str__(self) :
-        cdef OBIView_line line
+        cdef View_line line
         cdef str to_print
         to_print = ""
         for line in self :
@@ -194,28 +238,23 @@ cdef class View :
     # name property getter
     @property
     def name(self):
-        return bytes2str(self._pointer.infos.name)
+        return <bytes> self._pointer.infos.name
 
     # view type property getter
     @property
     def type(self):  # @ReservedAssignment
         return bytes2str(self._pointer.infos.view_type)
 
-    # columns property getter
-    @property
-    def columns(self):
-        return self._columns
-
     # comments property getter
     @property
     def comments(self):
-        return bytes2str(self._pointer.infos.comments)
+        return <bytes> self._pointer.infos.comments
     # TODO setter that concatenates new comments?
 
 
-cdef class OBIView_line_selection(list):
+cdef class View_line_selection(list):
     
-    def __init__(self, OBIView view, lines=None) :
+    def __init__(self, View view, lines=None) :
         if view._pointer == NULL:
             raise Exception("Error: trying to create a line selection with an invalidated view")
         self._view = view
@@ -239,10 +278,10 @@ cdef class OBIView_line_selection(list):
         
     def append(self, index_t idx) :
         if idx >= self._view.line_count :
-            raise RuntimeError("Error: trying to select line %d beyond the line count %d of view %s" %
-                               (i,
-                                max_i,
-                                self._view_name)
+            raise IndexError("Error: trying to select line %d beyond the line count %d of view %s" %
+                               (idx,
+                                self._view.line_count,
+                                bytes2str(self.name))
                                )
         list.append(self,idx)
         
@@ -253,22 +292,23 @@ cdef class OBIView_line_selection(list):
                 
         line_selection_p = <index_t*> malloc((l_selection + 1) * sizeof(index_t))   # +1 for the -1 flagging the end of the array
         for i in range(l_selection) :
-                line_selection_p[i] = line_selection[i]
+                line_selection_p[i] = self[i]
         line_selection_p[l_selection] = -1      # flagging the end of the array
 
         return line_selection_p
         
-    cpdef OBIView materialize(self,
-                              str view_name,
-                              str comments=""):
+    cpdef View materialize(self,
+                           object view_name,
+                           object comments=""):
                               
-        cdef OBIView view = OBIView(987654)
-                                
+        cdef View view = View(987654)
+        cdef bytes view_name_b=tobytes(view_name)
+        
         view._pointer = obi_new_view(self._view._pointer.dms, 
-                                     str2bytes(view_name), 
+                                     view_name_b, 
                                      self._view._pointer, 
                                      self.__build_binary_list__(), 
-                                     str2bytes(comments))
+                                     tobytes(comments))
         
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot clone view %s into view %s" 
@@ -276,104 +316,102 @@ cdef class OBIView_line_selection(list):
                                   view_name)
                               )
         
-        view.__init_columns__()
-        
         return view
 
 
-cdef class OBIView_line :
+cdef class View_line :
 
-    def __init__(self, OBIView view, index_t line_nb) :
+    def __init__(self, View view, index_t line_nb) :
         self._index = line_nb
         self._view = view
     
     def __getitem__(self, str column_name) :
         return ((self._view)._columns)[column_name][self._index]
     
-    def __setitem__(self, str column_name, object value):
-        # TODO detect multiple elements (dict type)? put somewhere else? but more risky (in get)
-        # TODO OBI_QUAL ?
-        cdef type  value_type
-        cdef str   value_obitype
-        cdef bytes value_b
-                
-        if column_name not in self._view :
-            if value == None :
-                raise Exception("Trying to create a column from a None value (can't guess type)")
-            value_type = type(value)
-            if value_type == int :
-                value_obitype = 'OBI_INT'
-            elif value_type == float :
-                value_obitype = 'OBI_FLOAT'
-            elif value_type == bool :
-                value_obitype = 'OBI_BOOL'            
-            elif value_type == str or value_type == bytes :
-                if value_type == str :
-                    value_b = str2bytes(value)
-                else :
-                    value_b = value
-                if only_ATGC(value_b) :    # TODO detect IUPAC
-                    value_obitype = 'OBI_SEQ'
-                elif len(value) == 1 :
-                    value_obitype = 'OBI_CHAR'
-                elif (len(value) > 1) :
-                    value_obitype = 'OBI_STR'
-            else :
-                raise Exception("Could not guess the type of a value to create a new column")
-            self._view.add_column(column_name, type=value_obitype)
-
-        (((self._view)._columns)[column_name]).set_line(self._index, value)
-
-    def __iter__(self):
-        for column_name in ((self._view)._columns) :
-            yield column_name
-
-    def __contains__(self, str column_name):
-        return (column_name in self._view._columns)
+#     def __setitem__(self, str column_name, object value):
+#         # TODO detect multiple elements (dict type)? put somewhere else? but more risky (in get)
+#         # TODO OBI_QUAL ?
+#         cdef type  value_type
+#         cdef str   value_obitype
+#         cdef bytes value_b
+#                 
+#         if column_name not in self._view :
+#             if value == None :
+#                 raise Exception("Trying to create a column from a None value (can't guess type)")
+#             value_type = type(value)
+#             if value_type == int :
+#                 value_obitype = 'OBI_INT'
+#             elif value_type == float :
+#                 value_obitype = 'OBI_FLOAT'
+#             elif value_type == bool :
+#                 value_obitype = 'OBI_BOOL'            
+#             elif value_type == str or value_type == bytes :
+#                 if value_type == str :
+#                     value_b = str2bytes(value)
+#                 else :
+#                     value_b = value
+#                 if only_ATGC(value_b) :    # TODO detect IUPAC
+#                     value_obitype = 'OBI_SEQ'
+#                 elif len(value) == 1 :
+#                     value_obitype = 'OBI_CHAR'
+#                 elif (len(value) > 1) :
+#                     value_obitype = 'OBI_STR'
+#             else :
+#                 raise Exception("Could not guess the type of a value to create a new column")
+#             self._view.add_column(column_name, type=value_obitype)
+# 
+#         (((self._view)._columns)[column_name]).set_line(self._index, value)
+# 
+#     def __iter__(self):
+#         for column_name in ((self._view)._columns) :
+#             yield column_name
+# 
+#     def __contains__(self, str column_name):
+#         return (column_name in self._view._columns)
         
     def __repr__(self):
         cdef dict line
         cdef str column_name
         line = {}
-        for column_name in self._view._columns :
-            line[column_name] = self[column_name]
+#         for column_name in self._view._columns :
+#             line[column_name] = self[column_name]
         return str(line)
 
 
-    cpdef dict get_view_infos(self, str view_name) :
-        
-        cdef Obiview_infos_p      view_infos_p
-        cdef dict                 view_infos_d
-        cdef Alias_column_pair_p  column_refs
-        cdef int                  i, j
-        cdef str                  column_name
-
-        view_infos_p = obi_view_map_file(self._pointer, 
-                                         tobytes(view_name))
-        view_infos_d = {}
-        view_infos_d["name"] = bytes2str(view_infos_p.name)
-        view_infos_d["comments"] = bytes2str(view_infos_p.comments)
-        view_infos_d["view_type"] = bytes2str(view_infos_p.view_type)
-        view_infos_d["column_count"] = <int> view_infos_p.column_count
-        view_infos_d["line_count"] = <int> view_infos_p.line_count
-        view_infos_d["created_from"] = bytes2str(view_infos_p.created_from)
-        view_infos_d["creation_date"] = bytes2str(obi_format_date(view_infos_p.creation_date))
-        if (view_infos_p.all_lines) :
-            view_infos_d["line_selection"] = None
-        else :
-            view_infos_d["line_selection"] = {}
-            view_infos_d["line_selection"]["column_name"] = bytes2str((view_infos_p.line_selection).column_name)
-            view_infos_d["line_selection"]["version"] = <int> (view_infos_p.line_selection).version
-        view_infos_d["column_references"] = {}
-        column_references = view_infos_p.column_references
-        for j in range(view_infos_d["column_count"]) :
-            column_name = bytes2str((column_references[j]).alias)
-            view_infos_d["column_references"][column_name] = {}
-            view_infos_d["column_references"][column_name]["original_name"] = bytes2str((column_references[j]).column_refs.column_name)
-            view_infos_d["column_references"][column_name]["version"] = (column_references[j]).column_refs.version
-        
-        obi_view_unmap_file(self._pointer, view_infos_p)
-
-        return view_infos_d
+#     cpdef dict get_view_infos(self, str view_name) :
+#         
+#         cdef Obiview_infos_p      view_infos_p
+#         cdef dict                 view_infos_d
+#         cdef Alias_column_pair_p  column_refs
+#         cdef int                  i, j
+#         cdef str                  column_name
+# 
+#         view_infos_p = obi_view_map_file(self._pointer, 
+#                                          tobytes(view_name))
+#         view_infos_d = {}
+#         view_infos_d["name"] = bytes2str(view_infos_p.name)
+#         view_infos_d["comments"] = bytes2str(view_infos_p.comments)
+#         view_infos_d["view_type"] = bytes2str(view_infos_p.view_type)
+#         view_infos_d["column_count"] = <int> view_infos_p.column_count
+#         view_infos_d["line_count"] = <int> view_infos_p.line_count
+#         view_infos_d["created_from"] = bytes2str(view_infos_p.created_from)
+#         view_infos_d["creation_date"] = bytes2str(obi_format_date(view_infos_p.creation_date))
+#         if (view_infos_p.all_lines) :
+#             view_infos_d["line_selection"] = None
+#         else :
+#             view_infos_d["line_selection"] = {}
+#             view_infos_d["line_selection"]["column_name"] = bytes2str((view_infos_p.line_selection).column_name)
+#             view_infos_d["line_selection"]["version"] = <int> (view_infos_p.line_selection).version
+#         view_infos_d["column_references"] = {}
+#         column_references = view_infos_p.column_references
+#         for j in range(view_infos_d["column_count"]) :
+#             column_name = bytes2str((column_references[j]).alias)
+#             view_infos_d["column_references"][column_name] = {}
+#             view_infos_d["column_references"][column_name]["original_name"] = bytes2str((column_references[j]).column_refs.column_name)
+#             view_infos_d["column_references"][column_name]["version"] = (column_references[j]).column_refs.version
+#         
+#         obi_view_unmap_file(self._pointer, view_infos_p)
+# 
+#         return view_infos_d
 
 

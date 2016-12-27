@@ -1,9 +1,10 @@
 #cython: language_level=3
 
-from libc.stdlib cimport malloc
+from libc.stdlib cimport malloc,free
 
 from .capi.obidms cimport obi_dms, \
-                          obi_close_dms
+                          obi_close_dms, \
+                          obi_dms_get_full_path
                           
 from .capi.obidmscolumn cimport obi_close_column, \
                                 OBIDMS_column_p, \
@@ -18,26 +19,18 @@ from .capi.obiview cimport Obiview_p, \
                            obi_view_unmap_file
                                               
 from .capi.obitypes cimport const_char_p, \
-                            OBIType_t, \
-                            OBI_INT, \
-                            OBI_FLOAT, \
-                            OBI_BOOL, \
-                            OBI_CHAR, \
-                            OBI_QUAL, \
-                            OBI_STR, \
-                            OBI_SEQ, \
                             name_data_type, \
                             only_ATGC    # discuss
           
 from obitools3.utils cimport bytes2str, \
                              str2bytes, \
-                             tobytes
+                             tobytes, \
+                             tostr
           
-                            
-from .taxonomy cimport Taxonomy
-
+from pathlib import Path
                            
 __OBIDMS_COLUMN_CLASS__ = {}
+__OBIDMS_VIEW_CLASS__= {}
 
 cdef class DMS :
     
@@ -66,7 +59,7 @@ cdef class DMS :
         '''
         
         # Declarations
-        cdef bytes dms_name_b = tobytes(dms_name):
+        cdef bytes dms_name_b = tobytes(dms_name)
                 
         # Fill structure and create or open the DMS
         self._pointer = obi_dms(<const_char_p> dms_name_b)
@@ -79,7 +72,7 @@ cdef class DMS :
         """
         Destructor of the DMS instance.
         
-        The destructor automatically call the `close` methode and
+        The destructor automatically call the `close` method and
         therefore free all the associated memory.
         """
         
@@ -91,8 +84,10 @@ cdef class DMS :
     def name(self):
         """
         Returns the name of the DMS instance
+        
+            @rtype: bytes
         """
-        return bytes2str(self._pointer.dms_name)
+        return <bytes> self._pointer.dms_name
         
     cpdef close(self) :
         """
@@ -100,9 +95,36 @@ cdef class DMS :
         
         the `close` method is automatically called by the object destructor.
         """
+        
         if (obi_close_dms(self._pointer)) < 0 :
             raise Exception("Problem closing an OBIDMS")
 
+    def keys(self):
+        cdef const_char_p path = obi_dms_get_full_path(self._pointer,
+                                                       b"VIEWS"
+                                                       )
+        
+        if path==NULL:
+            raise RuntimeError("Cannot retreive the Dataabase path")
+        
+        p = Path(bytes2str(path))
+        
+        free(path)
+        
+        for v in p.glob("*.obiview"):
+            yield str2bytes(v.stem)
+    
+    def __contains__(self,key):
+        cdef str key_s = tostr(key)
+        cdef const_char_p path = obi_dms_get_full_path(self._pointer,
+                                                       b"VIEWS"
+                                                       )
+        p = Path(bytes2str(path),key_s)
 
-
+        free(path)
+        
+        return p.with_suffix(".obiview").is_file()
+    
+    cpdef int view_count(self):
+        return PyList_Size(list(self.keys()))
     

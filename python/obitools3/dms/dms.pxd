@@ -1,20 +1,25 @@
 #cython: language_level=3
 
 from .capi.obidms       cimport OBIDMS_p
-from .capi.obidmscolumn cimport OBIDMS_column_p
-from .capi.obiview      cimport Obiview_p
-from .capi.obitypes     cimport obiversion_t, OBIType_t, index_t
-from ._obitaxo          cimport OBI_Taxonomy
+from .capi.obitypes     cimport obiversion_t, \
+                                obitype_t, \
+                                index_t
 
-
+cdef dict __OBIDMS_COLUMN_CLASS__
+cdef dict __OBIDMS_VIEW_CLASS__
         
 cdef class DMS:
 
     cdef OBIDMS_p _pointer
     
+    @staticmethod
+    cdef type get_column_class(obitype_t obitype)
+    
+    @staticmethod
+    cdef type get_python_type(obitype_t obitype)
+
     cpdef close(self)
-    cpdef Taxonomy open_taxonomy(self, str taxo_name)
-    cpdef dict read_view_infos(self, objec view_name)
+    cpdef int view_count(self)
 
 #    cpdef dict read_views(self)    TODO
 

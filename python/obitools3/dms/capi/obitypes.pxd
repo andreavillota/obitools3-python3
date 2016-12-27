@@ -53,3 +53,4 @@ cdef extern from "obitypes.h" nogil:
 
     const_char_p name_data_type(int data_type)
 
+ctypedef OBIType_t obitype_t

@@ -10,3 +10,7 @@ cdef extern from "obidms.h" nogil:
 
     OBIDMS_p obi_dms(const_char_p dms_name)
     int obi_close_dms(OBIDMS_p dms)
+    char* obi_dms_get_dms_path(OBIDMS_p dms)
+    char* obi_dms_get_full_path(OBIDMS_p dms, const_char_p path_name)
+
+
