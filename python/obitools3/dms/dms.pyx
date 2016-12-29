@@ -1,6 +1,7 @@
 #cython: language_level=3
 
-from libc.stdlib cimport malloc,free
+from libc.stdlib  cimport malloc,free
+from cpython.list cimport PyList_Size
 
 from .capi.obidms cimport obi_dms, \
                           obi_close_dms, \
