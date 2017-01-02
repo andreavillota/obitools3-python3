@@ -51,6 +51,11 @@ cdef class DMS :
         """
         return __OBIDMS_COLUMN_CLASS__[obitype][1]
 
+    @staticmethod
+    cdef type get_view_class(bytes viewtype):
+        return __OBIDMS_VIEW_CLASS__[viewtype]
+        
+    
     def __init__(self, object dms_name) :
         '''
         Constructor of a obitools3.dms.DMS instance.
@@ -114,6 +119,18 @@ cdef class DMS :
         
         for v in p.glob("*.obiview"):
             yield str2bytes(v.stem)
+            
+    def values(self):
+        cdef bytes view_name
+        
+        for view_name in self.keys():
+            yield self.get_view(view_name)
+                
+    def items(self):
+        cdef bytes view_name
+        
+        for view_name in self.keys():
+            yield (view_name,self.get_view(view_name))
     
     def __contains__(self,key):
         cdef str key_s = tostr(key)
@@ -128,4 +145,21 @@ cdef class DMS :
     
     cpdef int view_count(self):
         return PyList_Size(list(self.keys()))
+    
+    def get_view(self):
+        raise NotImplemented
+    
+    def __len__(self):
+        return self.view_count()
+    
+    def __getitem__(self, object view_name):
+        return self.get_view(view_name)
+    
+    def __iter__(self):
+        return self.keys()
+    
+    cpdef bint is_view_writable(self, object view_name):
+        raise NotImplemented
+    
+        
     

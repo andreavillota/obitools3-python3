@@ -22,4 +22,5 @@ cdef class Column_line:
     
 cdef register_column_class(obitype_t obitype,
                            type classe, 
+                           type matrix,
                            type python)
