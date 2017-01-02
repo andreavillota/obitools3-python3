@@ -1,10 +1,10 @@
 #cython: language_level=3
 
-from .capi.obitypes     cimport index_t, \
-                                obitype_t
-from .capi.obidmscolumn cimport OBIDMS_column_p
+from ..capi.obitypes     cimport index_t, \
+                                 obitype_t
+from ..capi.obidmscolumn cimport OBIDMS_column_p
                                                                 
-from .view cimport View
+from ..view cimport View
 
 cdef class Column:
 
