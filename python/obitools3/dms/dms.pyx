@@ -33,7 +33,7 @@ from pathlib import Path
 __OBIDMS_COLUMN_CLASS__ = {}
 __OBIDMS_VIEW_CLASS__= {}
 
-cdef class DMS :
+cdef class DMS(OBIObject):
     
     @staticmethod
     cdef type get_column_class(obitype_t obitype):
@@ -63,6 +63,8 @@ cdef class DMS :
             @param dms_name: The name of the DMS
             @type  dms_name: a `str` or a `bytes` instance   
         '''
+        
+        OBIObject.__init__(self)
         
         # Declarations
         cdef bytes dms_name_b = tobytes(dms_name)
@@ -95,16 +97,19 @@ cdef class DMS :
         """
         return <bytes> self._pointer.dms_name
         
-    cpdef close(self) :
+    def close(self) :
         """
         Closes the DNS instance and free the associated memory
         
         the `close` method is automatically called by the object destructor.
         """
         
-        if (obi_close_dms(self._pointer)) < 0 :
-            raise Exception("Problem closing an OBIDMS")
-
+        if self._pointer!=NULL:
+            if (obi_close_dms(self._pointer)) < 0 :
+                raise Exception("Problem closing an OBIDMS")
+        else:
+            raise OBIObjectClosedInstance()
+        
     def keys(self):
         cdef const_char_p path = obi_dms_get_full_path(self._pointer,
                                                        b"VIEWS"

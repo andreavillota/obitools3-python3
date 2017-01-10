@@ -4,11 +4,13 @@ from .capi.obidms       cimport OBIDMS_p
 from .capi.obitypes     cimport obiversion_t, \
                                 obitype_t, \
                                 index_t
+                                
+from .object cimport OBIObject
 
 cdef dict __OBIDMS_COLUMN_CLASS__
 cdef dict __OBIDMS_VIEW_CLASS__
         
-cdef class DMS:
+cdef class DMS(OBIObject):
 
     cdef OBIDMS_p _pointer
     
