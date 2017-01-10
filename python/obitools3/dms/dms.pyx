@@ -27,6 +27,8 @@ from obitools3.utils cimport bytes2str, \
                              str2bytes, \
                              tobytes, \
                              tostr
+                             
+from .object cimport OBIObjectClosedInstance
           
 from pathlib import Path
                            
@@ -74,18 +76,6 @@ cdef class DMS(OBIObject):
 
         if self._pointer == NULL :
             raise Exception("Failed opening or creating an OBIDMS")
-
-    
-    def __dealloc__(self):
-        """
-        Destructor of the DMS instance.
-        
-        The destructor automatically call the `close` method and
-        therefore free all the associated memory.
-        """
-        
-        self.close()
-        self._pointer=NULL
         
     # name property getter
     @property
@@ -103,9 +93,13 @@ cdef class DMS(OBIObject):
         
         the `close` method is automatically called by the object destructor.
         """
+        cdef OBIDMS_p pointer = self._pointer
         
-        if self._pointer!=NULL:
-            if (obi_close_dms(self._pointer)) < 0 :
+        OBIObject.close(self)
+        self._pointer=NULL
+
+        if pointer!=NULL:
+            if (obi_close_dms(pointer)) < 0 :
                 raise Exception("Problem closing an OBIDMS")
         else:
             raise OBIObjectClosedInstance()

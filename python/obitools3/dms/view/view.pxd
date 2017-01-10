@@ -3,13 +3,15 @@
 from ..capi.obiview cimport Obiview_p
 from ..capi.obitypes cimport index_t, \
                              obitype_t
-                          
+
+from ..object cimport OBIObject                          
 from ..dms cimport DMS
+
 from ..column.column cimport Column
 
 
 
-cdef class View:
+cdef class View(OBIObject):
     
     cdef DMS       _dms
     cdef Obiview_p _pointer
