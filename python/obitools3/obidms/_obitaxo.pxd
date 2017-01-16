@@ -17,4 +17,5 @@ cdef class OBI_Taxonomy :
  
 cdef class OBI_Taxon :
 
-    cdef ecotx_t* _pointer
+    cdef ecotx_t*      _pointer
+    cdef OBI_Taxonomy  _tax
