@@ -7,7 +7,8 @@ from .capi.obidms cimport obi_dms, \
                           
 from .capi.obidmscolumn cimport obi_close_column, \
                                 OBIDMS_column_p, \
-                                OBIDMS_column_header_p
+                                OBIDMS_column_header_p, \
+                                obi_get_elements_names
 
 from .capi.obiutils cimport obi_format_date
                    
@@ -75,7 +76,7 @@ from .capi.obiview cimport Obiview_p, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
                            
-from libc.stdlib cimport malloc
+from libc.stdlib cimport malloc, free
 
 
 cdef class OBIDMS_column :
@@ -138,7 +139,12 @@ cdef class OBIDMS_column :
     # elements_names property getter
     @property
     def elements_names(self):
-        return (bytes2str(((self._pointer)[0].header).elements_names)).split(';')
+        cdef char* elts_names_b
+        cdef str   elts_names
+        elts_names_b = obi_get_elements_names((self._pointer)[0])
+        elts_names = bytes2str(elts_names_b)
+        free(<char*>elts_names_b)
+        return elts_names.split(';')
 
     # nb_elements_per_line property getter
     @property
@@ -376,7 +382,7 @@ cdef class OBIView :
             elements_names_b = str2bytes("")
         else :
             elements_names_b = str2bytes(';'.join(elements_names))
-    
+            
         if type :                       # TODO make C function that does that
             if type == 'OBI_INT' :
                 data_type = OBI_INT

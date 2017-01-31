@@ -97,8 +97,7 @@ def test_set_and_get(config, infos):
         return
     idx = random_int(config)
     value = infos['random_generator'][data_type](config)
-    
-    if len(element_names) > 1 :
+    if col.nb_elements_per_line > 1 :
         elt = random.choice(element_names)
         col[idx][elt] = value
         assert col[idx][elt] == value, "Set value != gotten value "+str(col[idx][elt])+" != "+str(value)
@@ -187,6 +186,7 @@ def create_random_column(config, infos) :
     elements_names = []
     for i in range(nb_elements_per_line) :
         elements_names.append(random_unique_element_name(config, infos))
+    elements_names = random.choice([None, elements_names])
     name = random_unique_name(infos)
     infos['view'].add_column(name, 
                              alias=alias, 
@@ -358,7 +358,9 @@ def run(config):
     config['test']['elt_name_max_len'] = int((COL_COMMENTS_MAX_LEN - config['test']['maxelts']) / config['test']['maxelts'])
 
     print("Initializing the DMS and the first view...")
-            
+    
+    shutil.rmtree(config['obi']['defaultdms']+'.obidms', ignore_errors=True)
+
     ini_dms_and_first_view(config, infos)
     print_test(config, repr(infos['view']))
     
