@@ -18,7 +18,8 @@ cdef extern from "obi_align.h" nogil:
                                  double threshold, 
                                  bint normalize, 
                                  int reference, 
-                                 bint similarity_mode)
+                                 bint similarity_mode,
+                                 int thread_count)
 
 
     int obi_lcs_align_two_columns(OBIDMS_p dms,
