@@ -690,7 +690,7 @@ cdef class OBIDMS :
         cdef int                  i, j
         cdef str                  column_name
 
-        view_infos_p = obi_view_map_file(self._pointer, str2bytes(view_name))
+        view_infos_p = obi_view_map_file(self._pointer, str2bytes(view_name), True)
         view_infos_d = {}
         view_infos_d["name"] = bytes2str(view_infos_p.name)
         view_infos_d["comments"] = bytes2str(view_infos_p.comments)

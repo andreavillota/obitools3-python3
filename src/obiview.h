@@ -242,6 +242,7 @@ Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_
  *
  * @param dms A pointer on the OBIDMS.
  * @param view_name The unique name identifying the view.
+ * @param finished Whether the view is finished or not.
  *
  * @returns A pointer on the mapped view infos structure.
  * @retval NULL if an error occurred.
@@ -249,7 +250,7 @@ Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_
  * @since June 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-Obiview_infos_p obi_view_map_file(OBIDMS_p dms, const char* view_name);
+Obiview_infos_p obi_view_map_file(OBIDMS_p dms, const char* view_name, bool finished);
 
 
 /**
@@ -442,42 +443,6 @@ int obi_select_line(Obiview_p view, index_t line_nb);
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int obi_select_lines(Obiview_p view, index_t* line_nbs);
-
-
-/**
- * @brief Saves a view, writing it in the view file.
- *
- * The view is written at the end of the view file, following the latest written view.
- *
- * @warning The view must be writable.
- *
- * @param view A pointer on the view.
- *
- * @returns A value indicating the success of the operation.
- * @retval 0 if the operation was successfully completed.
- * @retval -1 if an error occurred.
- *
- * @since February 2016
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-int obi_save_view(Obiview_p view);
-
-
-/**
- * @brief Closes an opened view.
- *
- * @warning Uses obi_save_and_close_view() to automatically save the view if it's not already saved in the view file.
- *
- * @param view A pointer on the view.
- *
- * @returns A value indicating the success of the operation.
- * @retval 0 if the operation was successfully completed.
- * @retval -1 if an error occurred.
- *
- * @since February 2016
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-int obi_close_view(Obiview_p view);
 
 
 /**
