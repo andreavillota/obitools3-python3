@@ -47,30 +47,7 @@ cdef extern from "obidmscolumn.h" nogil:
         bint                   writable
         
     ctypedef OBIDMS_column_t* OBIDMS_column_p
-
-    OBIDMS_column_p obi_create_column(OBIDMS_p dms, 
-                                      const_char_p column_name, 
-                                      OBIType_t type, 
-                                      index_t nb_lines, 
-                                      index_t nb_elements_per_line, 
-                                      const_char_p elements_names,
-                                      const_char_p indexer_name,
-                                      const_char_p associated_colum_name,
-                                      obiversion_t associated_colum_version,
-                                      const_char_p comments)
-                
-    OBIDMS_column_p obi_open_column(OBIDMS_p dms, 
-                                    const_char_p column_name, 
-                                    obiversion_t version_number)
         
-    int obi_close_column(OBIDMS_column_p column)
-        
-    OBIDMS_column_p obi_clone_column(OBIDMS_p dms, 
-                                     OBIDMS_column_p line_selection,
-                                     const_char_p column_name, 
-                                     obiversion_t version_number, 
-                                     bint clone_data)
-    
     int obi_close_column(OBIDMS_column_p column)
     
     obiversion_t obi_column_get_latest_version_from_name(OBIDMS_p dms, 
@@ -81,9 +58,9 @@ cdef extern from "obidmscolumn.h" nogil:
                                                            obiversion_t version_number)
     
     int obi_close_header(OBIDMS_column_header_p header)
-
-    int obi_select(OBIDMS_column_p line_selection_column, index_t line_to_grep)
-
+    
+    char* obi_get_elements_names(OBIDMS_column_p column)
+    
 
 cdef extern from "obidmscolumn_int.h" nogil:
 
