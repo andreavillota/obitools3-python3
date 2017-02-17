@@ -6,7 +6,6 @@ from .capi.obiview cimport NUC_SEQUENCE_COLUMN, \
                            ID_COLUMN, \
                            DEFINITION_COLUMN, \
                            QUALITY_COLUMN
-from docutils.nodes import definition
 
 
 cdef str __str__ID_COLUMN__ = bytes2str(ID_COLUMN)

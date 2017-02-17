@@ -1,5 +1,33 @@
 #cython: language_level=3
 
+from obitools3.utils cimport bytes2str, str2bytes
+
+from .capi.obitypes cimport OBI_INT, \
+                            OBI_FLOAT, \
+                            OBI_BOOL, \
+                            OBI_CHAR, \
+                            OBI_QUAL, \
+                            OBI_STR, \
+                            OBI_SEQ, \
+                            only_ATGC
+
+from .capi.obiview cimport Obiview_p, \
+                           obi_new_view, \
+                           obi_open_view,  \
+                           obi_view_delete_column, \
+                           obi_view_add_column, \
+                           obi_view_create_column_alias, \
+                           obi_view_get_column, \
+                           obi_view_get_pointer_on_column_in_view, \
+                           obi_save_and_close_view
+
+from .capi.obidmscolumn cimport OBIDMS_column_p
+
+from ._obidms cimport OBIDMS, \
+                      OBIDMS_column
+
+from libc.stdlib cimport malloc
+
 
 cdef class OBIView :
     
@@ -8,7 +36,8 @@ cdef class OBIView :
             raise RuntimeError('OBIView constructor cannot be called directly')
         self._pointer = NULL
         self._columns = {}
-            
+    
+    
     cdef __init_columns__(self):
         cdef size_t          i
         cdef str             col_alias
@@ -42,12 +71,13 @@ cdef class OBIView :
                                   view_name)
                               )
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
     
+    
     @staticmethod
-    cpdef OBIView new(OBIDMS dms, 
+    cdef OBIView new(OBIDMS dms, 
                       str view_name, 
                       str comments=""):
 
@@ -62,12 +92,13 @@ cdef class OBIView :
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot create view %s" % view_name)
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
 
+
     @staticmethod
-    cpdef OBIView open(OBIDMS dms, 
+    cdef OBIView open(OBIDMS dms, 
                        str view_name):
 
         cdef OBIView view = OBIView(987654)  # @DuplicatedSignature
@@ -78,9 +109,10 @@ cdef class OBIView :
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot open view %s" % view_name)
         
-        view.__init_columns__(self)
+        view.__init_columns__()
 
         return view
+
 
     def __dealloc__(self):
         if (obi_save_and_close_view(self._pointer) < 0) :
@@ -187,8 +219,10 @@ cdef class OBIView :
             column = self._columns[column_n]
             column._pointer = <OBIDMS_column_p*> obi_view_get_pointer_on_column_in_view(self._pointer, str2bytes(column_n))
     
+    
     cpdef OBIView_line_selection new_selection(self,list lines=None):
         return OBIView_line_selection(self,lines)
+
 
     def __iter__(self):
         # Iteration on each line of all columns
@@ -254,6 +288,70 @@ cdef class OBIView :
     # TODO setter that concatenates new comments?
 
 
+cdef class OBIView_line :
+
+    def __init__(self, OBIView view, index_t line_nb) :
+        self._index = line_nb
+        self._view = view
+    
+    
+    def __getitem__(self, str column_name) :
+        return ((self._view)._columns)[column_name][self._index]
+    
+    
+    def __setitem__(self, str column_name, object value):
+        # TODO detect multiple elements (dict type)? put somewhere else? but more risky (in get)
+        # TODO OBI_QUAL ?
+        cdef type  value_type
+        cdef str   value_obitype
+        cdef bytes value_b
+                
+        if column_name not in self._view :
+            if value == None :
+                raise Exception("Trying to create a column from a None value (can't guess type)")
+            value_type = type(value)
+            if value_type == int :
+                value_obitype = 'OBI_INT'
+            elif value_type == float :
+                value_obitype = 'OBI_FLOAT'
+            elif value_type == bool :
+                value_obitype = 'OBI_BOOL'            
+            elif value_type == str or value_type == bytes :
+                if value_type == str :
+                    value_b = str2bytes(value)
+                else :
+                    value_b = value
+                if only_ATGC(value_b) :    # TODO detect IUPAC
+                    value_obitype = 'OBI_SEQ'
+                elif len(value) == 1 :
+                    value_obitype = 'OBI_CHAR'
+                elif (len(value) > 1) :
+                    value_obitype = 'OBI_STR'
+            else :
+                raise Exception("Could not guess the type of a value to create a new column")
+            self._view.add_column(column_name, type=value_obitype)
+
+        (((self._view)._columns)[column_name]).set_line(self._index, value)
+
+
+    def __iter__(self):
+        for column_name in ((self._view)._columns) :
+            yield column_name
+
+
+    def __contains__(self, str column_name):
+        return (column_name in self._view._columns)
+        
+        
+    def __repr__(self):
+        cdef dict line
+        cdef str column_name
+        line = {}
+        for column_name in self._view._columns :
+            line[column_name] = self[column_name]
+        return str(line)
+
+
 cdef class OBIView_line_selection(list):
     
     def __init__(self, OBIView view, lines=None) :
@@ -264,7 +362,8 @@ cdef class OBIView_line_selection(list):
         
         if lines is not None:
             self.extend(lines)
-        
+    
+    
     def extend(self, iterable):
         cdef index_t i
         cdef index_t max_i = self._view.line_count
@@ -277,28 +376,31 @@ cdef class OBIView_line_selection(list):
                                     self._view_name)
                                    )
             list.append(self,i)
-        
+    
+    
     def append(self, index_t idx) :
         if idx >= self._view.line_count :
             raise RuntimeError("Error: trying to select line %d beyond the line count %d of view %s" %
-                               (i,
-                                max_i,
+                               (idx,
+                                self._view.line_count,
                                 self._view_name)
                                )
         list.append(self,idx)
-        
+    
+    
     cdef index_t* __build_binary_list__(self):
         cdef index_t*        line_selection_p = NULL
         cdef int             i
-        cdef size_t          l_selection = len(self)
+        cdef size_t          len_selection = len(self)
                 
-        line_selection_p = <index_t*> malloc((l_selection + 1) * sizeof(index_t))   # +1 for the -1 flagging the end of the array
-        for i in range(l_selection) :
-                line_selection_p[i] = line_selection[i]
-        line_selection_p[l_selection] = -1      # flagging the end of the array
+        line_selection_p = <index_t*> malloc((len_selection + 1) * sizeof(index_t))   # +1 for the -1 flagging the end of the array
+        for i in range(len_selection) :
+            line_selection_p[i] = self[i]
+        line_selection_p[len_selection] = -1      # flagging the end of the array
 
         return line_selection_p
-        
+    
+    
     cpdef OBIView materialize(self,
                               str view_name,
                               str comments=""):
@@ -312,12 +414,12 @@ cdef class OBIView_line_selection(list):
                                      str2bytes(comments))
         
         if view._pointer == NULL :
-            raise RuntimeError("Error : Cannot clone view %s into view %s" 
+            raise RuntimeError("Error: Cannot clone view %s into view %s" 
                                % (str(self.name),
                                   view_name)
                               )
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
 

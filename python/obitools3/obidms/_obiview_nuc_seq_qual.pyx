@@ -2,12 +2,17 @@
 
 from .capi.obitypes cimport index_t
 
+from .capi.obiview cimport obi_new_view_nuc_seqs, \
+                           obi_open_view
+
+from obitools3.utils cimport bytes2str, str2bytes
+
 
 cdef class OBIView_NUC_SEQS_QUAL(OBIView_NUC_SEQS):
     
     cpdef OBIView clone(self, 
-                          str view_name,
-                          str comments=""):
+                        str view_name,
+                        str comments=""):
                           
         cdef OBIView view = OBIView_NUC_SEQS_QUAL(987654)
                                 
@@ -20,18 +25,17 @@ cdef class OBIView_NUC_SEQS_QUAL(OBIView_NUC_SEQS):
         
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot clone view %s into view %s" 
-                               % (str(self.name),
-                                  view_name)
-                              )
+                               % (str(self.name), view_name))
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
     
+    
     @staticmethod
-    cpdef OBIView new(OBIDMS dms, 
-                      str view_name, 
-                      str comments=""):
+    cdef OBIView new(OBIDMS dms, 
+                     str view_name, 
+                     str comments=""):
 
         cdef OBIView view = OBIView_NUC_SEQS_QUAL(987654)  # @DuplicatedSignature
                                 
@@ -43,15 +47,16 @@ cdef class OBIView_NUC_SEQS_QUAL(OBIView_NUC_SEQS):
                                               True)
         
         if view._pointer == NULL :
-            raise RuntimeError("Error : Cannot create view %s" % view_name)
+            raise RuntimeError("Error: Cannot create view %s" % view_name)
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view
 
+
     @staticmethod
-    cpdef OBIView open(OBIDMS dms, 
-                       str view_name):
+    cdef OBIView open(OBIDMS dms, 
+                      str view_name):
 
         cdef OBIView view = OBIView_NUC_SEQS_QUAL(987654)  # @DuplicatedSignature
                 
@@ -59,12 +64,13 @@ cdef class OBIView_NUC_SEQS_QUAL(OBIView_NUC_SEQS):
                                       str2bytes(view_name))                
 
         if view._pointer == NULL :
-            raise RuntimeError("Error : Cannot open view %s" % view_name)
+            raise RuntimeError("Error: Cannot open view %s" % view_name)
         
-        view.__init_columns__(self)
+        view.__init_columns__()
 
         return view
-    
+
+
 cdef class OBIView_NUC_SEQS_QUAL_line_selection(OBIView_NUC_SEQS_line_selection):
 
     cpdef OBIView materialize(self,
@@ -73,11 +79,12 @@ cdef class OBIView_NUC_SEQS_QUAL_line_selection(OBIView_NUC_SEQS_line_selection)
                               
         cdef OBIView view = OBIView_NUC_SEQS_QUAL(987654)
                                 
-        view._pointer = obi_new_view(self._view._pointer.dms, 
-                                     str2bytes(view_name), 
-                                     self._view._pointer, 
-                                     self.__build_binary_list__(), 
-                                     str2bytes(comments))
+        view._pointer = obi_new_view_nuc_seqs(self._view._pointer.dms, 
+                                              str2bytes(view_name), 
+                                              self._view._pointer, 
+                                              self.__build_binary_list__(), 
+                                              str2bytes(comments),
+                                              True)
         
         if view._pointer == NULL :
             raise RuntimeError("Error : Cannot clone view %s into view %s" 
@@ -85,6 +92,6 @@ cdef class OBIView_NUC_SEQS_QUAL_line_selection(OBIView_NUC_SEQS_line_selection)
                                   view_name)
                               )
         
-        view.__init_columns__(self)
+        view.__init_columns__()
         
         return view

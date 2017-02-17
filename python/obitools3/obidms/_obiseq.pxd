@@ -1,6 +1,6 @@
 #cython: language_level=3
 
-from ._obidms cimport OBIView_line
+from ._obiview cimport OBIView_line
 
 
 cdef class OBI_Seq(dict) :

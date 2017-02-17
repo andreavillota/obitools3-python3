@@ -75,3 +75,4 @@ cdef class OBIDMS_column_multi_elts_bool(OBIDMS_column_multi_elts):
             value = OBIBool_NA
         if obi_set_bool_with_elt_name_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, str2bytes(element_name), <obibool_t> value) < 0:
             raise Exception("Problem setting a value in a column")
+
