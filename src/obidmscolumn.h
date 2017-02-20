@@ -112,18 +112,22 @@ typedef struct OBIDMS_column_header {
  * creating, opening or cloning an OBIDMS column.
  */
 typedef struct OBIDMS_column {
-	OBIDMS_p                	dms;			 	/**< A pointer to the OBIDMS structure to which the column belongs.
+	OBIDMS_p                	dms;			 	/**< A pointer to the OBIDMS structure to
+	                                                 *   which the column belongs.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	OBIDMS_column_directory_p   column_directory;	/**< A pointer to the OBIDMS column directory structure to which the column belongs.
+	OBIDMS_column_directory_p   column_directory;	/**< A pointer to the OBIDMS column directory
+	                                                 *   structure to which the column belongs.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	OBIDMS_column_header_p		header; 		 	/**< A pointer to the header of the column.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	Obi_indexer_p    			indexer;		    /**< A pointer to the blob indexer associated with the column if there is one.
+	Obi_indexer_p    			indexer;		    /**< A pointer to the blob indexer associated
+	                                                 *   with the column if there is one.
 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	void*                   	data;   		 	/**< A `void` pointer to the beginning of the data.
 	                                 	 	         *
-													 *   @warning Never use this member directly outside of the code of the
-													 *            low level functions of the OBIDMS.
+													 *   @warning Never use this member directly outside
+													 *            of the code of the low level functions
+													 *            of the OBIDMS.
 													 */
 	bool						writable;	     	/**< Indicates if the column is writable or not.
 													 *       - `true` the column is writable
@@ -132,7 +136,8 @@ typedef struct OBIDMS_column {
 													 * A column is writable only by its creator
 													 * until it closes it.
 													 */
-	size_t						counter;			/**< Indicates by how many threads/programs (TODO) the column is used.
+	size_t						counter;			/**< Indicates by how many threads/programs
+	                                                 *   (TODO) the column is used.
 													 */
 } OBIDMS_column_t, *OBIDMS_column_p;
 

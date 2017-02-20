@@ -11,7 +11,7 @@ OBITools3 documentation
 
    Programming guidelines <guidelines>
    Data structures <data>
-
+   Code documentation <code_doc/codedoc>
 
 Indices and tables
 ------------------

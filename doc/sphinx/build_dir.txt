@@ -1,1 +1,1 @@
-build/lib.macosx-10.6-intel-3.5
+build/lib.macosx-10.6-intel-3.4

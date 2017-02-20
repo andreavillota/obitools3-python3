@@ -12,6 +12,7 @@
 #include "obilittlebigman.h"
 
 
+// TODO this function does not seem to work properly
 bool obi_is_little_endian() {
     union { int entier;
             char caractere[4] ;
