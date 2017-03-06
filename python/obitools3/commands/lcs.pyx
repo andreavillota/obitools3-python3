@@ -1,11 +1,11 @@
 #cython: language_level=3
 
 from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
-from obitools3.obidms._obidms cimport OBIDMS    # TODO cimport doesn't work
+from obitools3.dms.dms import OBIDMS       # TODO cimport doesn't work
 from obitools3.utils cimport str2bytes
 
-from obitools3.obidms.capi.obialign cimport obi_lcs_align_one_column, \
-                                            obi_lcs_align_two_columns
+from obitools3.dms.capi.obialign cimport obi_lcs_align_one_column, \
+                                         obi_lcs_align_two_columns
 
 
 import time
@@ -155,82 +155,82 @@ def addOptions(parser):
                        help="Number of threads to use for the computation. Default: one.")
 
 
-cpdef align(str dms_n, 
-            str input_view_1_n, str output_view_n,
-            str input_view_2_n="",
-            str input_column_1_n="", str input_column_2_n="",
-            str input_elt_1_n="", str input_elt_2_n="",
-            str id_column_1_n="", str id_column_2_n="",
-            double threshold=0.0, bint normalize=True, 
-            int reference=0, bint similarity_mode=True,
-            bint print_seq=False, bint print_count=False,
-            comments="",
-            int thread_count=1) :
-                 
-    cdef OBIDMS d         
-    d = OBIDMS(dms_n)
-
-    if input_view_2_n == "" and input_column_2_n == "" :
-        if obi_lcs_align_one_column(d._pointer, \
-                                    str2bytes(input_view_1_n), \
-                                    str2bytes(input_column_1_n), \
-                                    str2bytes(input_elt_1_n), \
-                                    str2bytes(id_column_1_n), \
-                                    str2bytes(output_view_n), \
-                                    str2bytes(comments), \
-                                    print_seq, \
-                                    print_count, \
-                                    threshold, normalize, reference, similarity_mode,
-                                    thread_count) < 0 :
-            raise Exception("Error aligning sequences")
-    else :
-        if obi_lcs_align_two_columns(d._pointer, \
-                                     str2bytes(input_view_1_n), \
-                                     str2bytes(input_view_2_n), \
-                                     str2bytes(input_column_1_n), \
-                                     str2bytes(input_column_2_n), \
-                                     str2bytes(input_elt_1_n), \
-                                     str2bytes(input_elt_2_n), \
-                                     str2bytes(id_column_1_n), \
-                                     str2bytes(id_column_2_n), \
-                                     str2bytes(output_view_n), \
-                                     str2bytes(comments), \
-                                     print_seq, \
-                                     print_count, \
-                                     threshold, normalize, reference, similarity_mode) < 0 :
-            raise Exception("Error aligning sequences")        
-        
-    d.close()
-
-
-def run(config):
-    
-    # TODO: Build formatted comments with all parameters etc
-    comments = "Obi align"
-    
-    # Call cython alignment function
-    align(config['obi']['defaultdms'],  \
-          config['obi']['inputview1'],  \
-          config['obi']['outputview'],  \
-          input_view_2_n   = config['obi']['inputview2'],  \
-          input_column_1_n = config['obi']['inputcolumn1'],  \
-          input_column_2_n = config['obi']['inputcolumn2'], \
-          input_elt_1_n    = config['obi']['inputelement1'],  \
-          input_elt_2_n    = config['obi']['inputelement2'], \
-          id_column_1_n    = config['obi']['idcolumn1'],  \
-          id_column_2_n    = config['obi']['idcolumn2'], \
-          threshold        = config['align']['threshold'], \
-          normalize        = config['align']['normalize'],  \
-          reference        = config['align']['reflength'],  \
-          similarity_mode  = config['align']['similarity'],  \
-          print_seq        = config['align']['printseq'],  \
-          print_count      = config['align']['printcount'], \
-          comments         = comments, \
-          thread_count     = config['align']['threadcount'])
-
-    print("Done.")
-
-    
-    
-    
-    
+# cpdef align(str dms_n, 
+#             str input_view_1_n, str output_view_n,
+#             str input_view_2_n="",
+#             str input_column_1_n="", str input_column_2_n="",
+#             str input_elt_1_n="", str input_elt_2_n="",
+#             str id_column_1_n="", str id_column_2_n="",
+#             double threshold=0.0, bint normalize=True, 
+#             int reference=0, bint similarity_mode=True,
+#             bint print_seq=False, bint print_count=False,
+#             comments="",
+#             int thread_count=1) :
+#                  
+#     cdef OBIDMS d         
+#     d = OBIDMS(dms_n)
+# 
+#     if input_view_2_n == "" and input_column_2_n == "" :
+#         if obi_lcs_align_one_column(d._pointer, \
+#                                     str2bytes(input_view_1_n), \
+#                                     str2bytes(input_column_1_n), \
+#                                     str2bytes(input_elt_1_n), \
+#                                     str2bytes(id_column_1_n), \
+#                                     str2bytes(output_view_n), \
+#                                     str2bytes(comments), \
+#                                     print_seq, \
+#                                     print_count, \
+#                                     threshold, normalize, reference, similarity_mode,
+#                                     thread_count) < 0 :
+#             raise Exception("Error aligning sequences")
+#     else :
+#         if obi_lcs_align_two_columns(d._pointer, \
+#                                      str2bytes(input_view_1_n), \
+#                                      str2bytes(input_view_2_n), \
+#                                      str2bytes(input_column_1_n), \
+#                                      str2bytes(input_column_2_n), \
+#                                      str2bytes(input_elt_1_n), \
+#                                      str2bytes(input_elt_2_n), \
+#                                      str2bytes(id_column_1_n), \
+#                                      str2bytes(id_column_2_n), \
+#                                      str2bytes(output_view_n), \
+#                                      str2bytes(comments), \
+#                                      print_seq, \
+#                                      print_count, \
+#                                      threshold, normalize, reference, similarity_mode) < 0 :
+#             raise Exception("Error aligning sequences")        
+#         
+#     d.close()
+# 
+# 
+# def run(config):
+#     
+#     # TODO: Build formatted comments with all parameters etc
+#     comments = "Obi align"
+#     
+#     # Call cython alignment function
+#     align(config['obi']['defaultdms'],  \
+#           config['obi']['inputview1'],  \
+#           config['obi']['outputview'],  \
+#           input_view_2_n   = config['obi']['inputview2'],  \
+#           input_column_1_n = config['obi']['inputcolumn1'],  \
+#           input_column_2_n = config['obi']['inputcolumn2'], \
+#           input_elt_1_n    = config['obi']['inputelement1'],  \
+#           input_elt_2_n    = config['obi']['inputelement2'], \
+#           id_column_1_n    = config['obi']['idcolumn1'],  \
+#           id_column_2_n    = config['obi']['idcolumn2'], \
+#           threshold        = config['align']['threshold'], \
+#           normalize        = config['align']['normalize'],  \
+#           reference        = config['align']['reflength'],  \
+#           similarity_mode  = config['align']['similarity'],  \
+#           print_seq        = config['align']['printseq'],  \
+#           print_count      = config['align']['printcount'], \
+#           comments         = comments, \
+#           thread_count     = config['align']['threadcount'])
+# 
+#     print("Done.")
+# 
+#     
+#     
+#     
+#     

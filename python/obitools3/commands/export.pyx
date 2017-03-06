@@ -1,5 +1,5 @@
 from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
-from obitools3.obidms._obidms import OBIDMS       # TODO cimport doesn't work
+from obitools3.dms.dms import OBIDMS       # TODO cimport doesn't work
 from obitools3.utils cimport bytes2str
 
 import time

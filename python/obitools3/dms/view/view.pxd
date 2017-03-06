@@ -4,18 +4,18 @@ from ..capi.obiview cimport Obiview_p
 from ..capi.obitypes cimport index_t, \
                              obitype_t
 
-from ..object cimport OBIObject                          
+from ..object cimport OBIWrapper                          
 from ..dms cimport DMS
 
 from ..column.column cimport Column
 
 
-
-cdef class View(OBIObject):
+cdef class View(OBIWrapper):
     
-    cdef DMS       _dms
-    cdef Obiview_p _pointer
+    cdef DMS _dms
     
+    cdef inline Obiview_p pointer(self)   
+     
     cpdef delete_column(self, 
                         object column_name)
     
@@ -23,8 +23,16 @@ cdef class View(OBIObject):
                         object current_name, 
                         object new_name)
         
-    cpdef View_line_selection new_selection(self,
-                                            list lines=*)
+    cpdef Line_selection new_selection(self,
+                                       list lines=*)
+
+    @staticmethod
+    cdef type get_view_class(bytes viewtype)
+
+    @staticmethod
+    cdef register_view_class(bytes viewtype,
+                            type classe)
+
 
 cdef class Line_selection(list):
     

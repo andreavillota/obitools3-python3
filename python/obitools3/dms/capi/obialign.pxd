@@ -1,7 +1,7 @@
 #cython: language_level=3
 
-from obitools3.obidms.capi.obidms       cimport OBIDMS_p
-from obitools3.obidms.capi.obitypes     cimport const_char_p
+from obitools3.dms.capi.obidms       cimport OBIDMS_p
+from obitools3.dms.capi.obitypes     cimport const_char_p
 
 
 cdef extern from "obi_align.h" nogil:
