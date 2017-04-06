@@ -1,14 +1,16 @@
 #cython: language_level=3
 
+
 from libc.stdlib  cimport free
 from cpython.list cimport PyList_Size
 
-from .capi.obidms cimport obi_dms, \
+from .capi.obidms cimport obi_open_dms, \
+                          obi_create_dms, \
                           obi_close_dms, \
                           obi_dms_get_full_path
-                                              
+                                                      
 from .capi.obitypes cimport const_char_p
-          
+                            
 from obitools3.utils cimport bytes2str, \
                              str2bytes, \
                              tobytes, \
@@ -18,115 +20,96 @@ from .object cimport OBIObjectClosedInstance
 
 from pathlib import Path
 
-                     
-__OBIDMS_COLUMN_CLASS__ = {}
+from .view import view
 
 
 cdef class DMS(OBIWrapper):    
     
-    @staticmethod
-    cdef type get_python_type(obitype_t obitype):
-        """
-        Internal function returning the python type representing 
-        an instance for a given obitype.
-        """
-        return __OBIDMS_COLUMN_CLASS__[obitype][1]
-    
-    
-#     def __init__(self, size_t pointer) :
-#         '''
-#         Constructor of a obitools3.dms.DMS instance.
-#         
-#             @param dms_name: The name of the DMS
-#             @type  dms_name: a `str` or a `bytes` instance   
-#         '''
-#         
-#         print("hmmmm")
+    cdef inline OBIDMS_p pointer(self):
+        return <OBIDMS_p>(self._pointer)
     
     
     @staticmethod
-    cdef DMS new(object dms_name) :
+    def new(object dms_name) :
         cdef OBIDMS_p pointer
         cdef DMS dms
         cdef bytes dms_name_b = tobytes(dms_name)
-        pointer = obi_dms(<const_char_p> dms_name_b)      
+        pointer = obi_create_dms(<const_char_p> dms_name_b)      
         if pointer == NULL :
-            raise Exception("Failed opening or creating an OBIDMS")
-        dms = OBIWrapper.new_wrapper(DMS, pointer)
+            raise Exception("Failed creating an OBIDMS")
+        dms = OBIWrapper.new(DMS, pointer)
         return dms
-    
-    
-    # name property getter
-    @property
-    def name(self):
-        """
-        Returns the name of the DMS instance
-        
-            @rtype: bytes
-        """
-        cdef OBIDMS_p pointer = <OBIDMS_p>(self._pointer)
-        return <bytes> pointer.dms_name
-        
+
+
+    @staticmethod
+    def open(object dms_name) :
+        cdef OBIDMS_p pointer
+        cdef DMS dms
+        cdef bytes dms_name_b = tobytes(dms_name)
+        pointer = obi_open_dms(<const_char_p> dms_name_b)      
+        if pointer == NULL :
+            raise Exception("Failed opening an OBIDMS")
+        dms = OBIWrapper.new(DMS, pointer)
+        return dms
+   
     
     def close(self) :
-        """
+        '''
         Closes the DMS instance and free the associated memory
         
         The `close` method is automatically called by the object destructor.
-        """
-        cdef OBIDMS_p pointer = <OBIDMS_p>(self._pointer)
+        '''
+        cdef OBIDMS_p pointer = self.pointer()
         
-        if pointer!=NULL:
+        if self.active() :
             OBIWrapper.close(self)
             if (obi_close_dms(pointer)) < 0 :
                 raise Exception("Problem closing an OBIDMS")
-            self._pointer=NULL
-        else:
-            raise OBIObjectClosedInstance()
-      
-        
-    def keys(self):
-        
-        cdef OBIDMS_p pointer = <OBIDMS_p>(self._pointer)
 
-        cdef const_char_p path = obi_dms_get_full_path(pointer,
-                                                       b"VIEWS"
-                                                       )
+
+    # name property getter
+    @property
+    def name(self) :
+        '''
+        Returns the name of the DMS instance
         
-        if path==NULL:
-            raise RuntimeError("Cannot retreive the Dataabase path")
+            @rtype: bytes
+        '''
+        return <bytes> self.pointer().dms_name
+
+
+    def keys(self) :
+        
+        cdef const_char_p path = obi_dms_get_full_path(self.pointer(), b"VIEWS")
+        
+        if path == NULL:
+            raise RuntimeError("Cannot retrieve the view database path")
         
         p = Path(bytes2str(path))
         
         free(path)
         
-        for v in p.glob("*.obiview"):
+        for v in p.glob("*.obiview") :
             yield str2bytes(v.stem)
-     
-            
-    def values(self):
+
+
+    def values(self) :
         cdef bytes view_name
-        
         for view_name in self.keys():
             yield self.get_view(view_name)
     
-                
-    def items(self):
+    
+    def items(self) :
         cdef bytes view_name
-        
         for view_name in self.keys():
-            yield (view_name,self.get_view(view_name))
+            yield (view_name, self.get_view(view_name))
     
     
-    def __contains__(self, key):
+    def __contains__(self, key) :
         
-        cdef OBIDMS_p pointer = <OBIDMS_p>(self._pointer)
-
         cdef str key_s = tostr(key)
         
-        cdef const_char_p path = obi_dms_get_full_path(pointer,
-                                                       b"VIEWS"
-                                                       )
+        cdef const_char_p path = obi_dms_get_full_path(self.pointer(), b"VIEWS")
         p = Path(bytes2str(path),key_s)
 
         free(path)
@@ -134,15 +117,11 @@ cdef class DMS(OBIWrapper):
         return p.with_suffix(".obiview").is_file()
     
     
-    cpdef int view_count(self):
+    cpdef int view_count(self) :
         return PyList_Size(list(self.keys()))
     
     
-    def get_view(self):
-        raise NotImplemented
-    
-    
-    def __len__(self):
+    def __len__(self) :
         return self.view_count()
     
     
@@ -150,11 +129,11 @@ cdef class DMS(OBIWrapper):
         return self.get_view(view_name)
     
     
-    def __iter__(self):
+    def __iter__(self) :
         return self.keys()
     
     
-    cpdef bint is_view_writable(self, object view_name):
-        raise NotImplemented
+    def get_view(self, object view_name) :
+        return view.View.open(self, view_name)
     
-        
+    
