@@ -1,21 +1,142 @@
 #cython: language_level=3
+
+
+from ..column cimport register_column_class
+
+from ...view.view cimport View
+
+from obitools3.utils cimport str2bytes, bytes2str, tobytes
+
+from ...capi.obiview cimport obi_view_add_column, \
+                             obi_get_bool_with_elt_name_and_col_p_in_view, \
+                             obi_get_bool_with_elt_idx_and_col_p_in_view, \
+                             obi_set_bool_with_elt_name_and_col_p_in_view, \
+                             obi_set_bool_with_elt_idx_and_col_p_in_view
+
+from ...capi.obierrno     cimport obi_errno
+from ...capi.obitypes     cimport OBI_BOOL, OBIBool_NA, obibool_t, obitype_t
+
+from cpython.bool cimport PyBool_FromLong
+
+
+cdef class Column_bool(Column):
+
+    @staticmethod
+    def new(View    view,
+            object  column_name,
+            index_t nb_elements_per_line=1,
+            object  elements_names=None,
+            object  comments=b""):
+        
+        return Column.new_column(view, column_name, OBI_BOOL,
+                          nb_elements_per_line=nb_elements_per_line, 
+                          elements_names=elements_names, 
+                          comments=comments)
+                
+
+    cpdef object get_line(self, index_t line_nb):
+        cdef obibool_t value
+        cdef object result
+        global obi_errno
  
+        value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
+        if obi_errno > 0 :
+            raise IndexError(line_nb)
+        if value == OBIBool_NA :
+            result = None
+        else :
+            result = PyBool_FromLong(value)
+        return result
+    
+    
+    cpdef set_line(self, index_t line_nb, object value):
+        if value is None :
+            value = OBIBool_NA
+        if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <obibool_t> value) < 0 :
+            raise Exception("Problem setting a value in a column")
+ 
+ 
+cdef class Column_multi_elts_bool(Column_multi_elts):
+ 
+    cpdef object get_item(self, index_t line_nb, object elt_id) :
+        cdef obibool_t value
+        cdef object    result
+        cdef bytes     elt_name
+        if type(elt_id) == int :
+            value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id)
+        else :
+            elt_name = tobytes(elt_id)
+            value = obi_get_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
+        if obi_errno > 0 :
+            raise IndexError(line_nb, elt_id)
+        if value == OBIBool_NA :
+            result = None
+        else :
+            result = PyBool_FromLong(value)
+        return result
+    
+    cpdef object get_line(self, index_t line_nb) :
+        cdef obibool_t value
+        cdef object value_in_result
+        cdef dict result
+        cdef index_t i
+        cdef bint all_NA
+        result = {}
+        all_NA = True
+        for i in range(self.nb_elements_per_line) :
+            value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
+            if obi_errno > 0 :
+                raise IndexError(line_nb)
+            if value == OBIBool_NA :
+                value_in_result = None
+            else :
+                value_in_result = PyBool_FromLong(value)   
+            result[self.elements_names[i]] = value_in_result
+            if all_NA and (value_in_result is not None) :
+                all_NA = False
+        if all_NA :
+            result = None
+        return result
+    
+    cpdef set_item(self, index_t line_nb, object elt_id, object value) :
+        cdef bytes elt_name
+        if value is None :
+            value = OBIBool_NA
+        if type(elt_id) == int :
+            if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <obibool_t> value) < 0 :
+                raise Exception("Problem setting a value in a column")
+        else :
+            elt_name = tobytes(elt_id)
+            if obi_set_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <obibool_t> value) < 0 :
+                raise Exception("Problem setting a value in a column")
+
+
+def register_class() :
+    register_column_class(OBI_BOOL, False, Column_bool, bool)
+    register_column_class(OBI_BOOL, True, Column_multi_elts_bool, bool)
+
+
+
+
+
+
+
 
 # cdef class Column_line_bool(Column_line) :
 # 
-# #     cdef update_pointer(self):
-# #         """
-# #         Checks if the obicolumn address changed since the last call and update
-# #         if need the `_column_p` and `_data_view` data structure fields.
-# #         """
-# #         cdef OBIDMS_column_p* column_pp
-# #         column_pp = <OBIDMS_column_p*>self._pointer
-# #         cdef OBIDMS_column_p column_p = column_pp[0]
-# #         
-# #         if column_p != self._column_p:
-# #             self._column_p  = column_p
-# # #             self._data_view = (<obibool_t*> (column_p.data)) + \
-# # #                               self._index * column_p.header.nb_elements_per_line
+#     cdef update_pointer(self):
+#         """
+#         Checks if the obicolumn address changed since the last call and update
+#         if need the `_column_p` and `_data_view` data structure fields.
+#         """
+#         cdef OBIDMS_column_p* column_pp
+#         column_pp = <OBIDMS_column_p*>self._pointer
+#         cdef OBIDMS_column_p column_p = column_pp[0]
+#         
+#         if column_p != self._column_p:
+#             self._column_p  = column_p
+#             self._data_view = (<obibool_t*> (column_p.data)) + \
+#                               self._index * column_p.header.nb_elements_per_line
 #     
 #     @staticmethod                      
 #     cdef bool obibool_t2bool(obibool_t value):
@@ -197,109 +318,3 @@
 #     
 #     def __len__(self):
 #         return self._len
-
-
-
-# cdef class Column_bool(Column):
-# 
-#     @staticmethod
-#     def new(View view,
-#             object  column_name,
-#             index_t nb_elements_per_line=1,
-#             object  elements_names=None,
-#             object  comments=b""):
-#                             
-#         cdef bytes column_name_b = tobytes(column_name)
-#         cdef bytes comments_b
-#         cdef bytes elements_names_b
-#         cdef char* elements_names_p
-#         cdef Column new_column
-#         
-#         if comments is not None:
-#             comments_b  = tobytes(comments)
-#         else:
-#             comments_b  = b''
-# 
-#         if elements_names is not None:
-#             elements_names_b = b''.join([tobytes(x) for x in elements_names])
-#             elements_names_p = elements_names_b
-#         else:
-#             elements_names_p = NULL
-#                             
-#         if (obi_view_add_column(view                      = view._pointer,
-#                                 column_name               = column_name_b,
-#                                 version_number            = -1,
-#                                 alias                     = NULL,
-#                                 data_type                 = OBI_BOOL,
-#                                 nb_lines                  = len(view),
-#                                 nb_elements_per_line      = nb_elements_per_line,
-#                                 elements_names            = elements_names_p,
-#                                 indexer_name              = NULL,
-#                                 associated_column_name    = NULL,
-#                                 associated_column_version = -1,
-#                                 comments                  = comments_b,
-#                                 create                    = True)<0):
-#             raise RuntimeError("Cannot create column %s in view %s" % (bytes2str(column_name),
-#                                                                        bytes2str(view.name)))
-#         
-#         view.__init_columns__()
-#         new_column = self._columns[column_name]
-#         
-#         return new_column
-#                 
-#     def add_to_view(self,
-#                     View view,
-#                     object column_name=None,
-#                     object comments=b""):
-#                       
-#         cdef OBIDMS_column_p column_p = (<OBIDMS_column_p*>self._pointer)[0]
-#         cdef bytes alias
-#         
-#         if (column_name is None):
-#             alias = self._alias
-#         else:
-#             alias = tobytes(column_name)
-#                       
-#         if (obi_view_add_column(view                      = view._ponter,
-#                                 column_name               = column_p.header.name,
-#                                 version_number            = column_p.header.version,
-#                                 alias                     = alias,
-#                                 data_type                 = OBI_BOOL,
-#                                 nb_lines                  = column_p.header.lines_used,
-#                                 nb_elements_per_line      = column_p.header.nb_elements_per_line,
-#                                 elements_names            = column_p.header.elements_names,
-#                                 indexer_name              = NULL,
-#                                 associated_column_name    = NULL,
-#                                 associated_column_version = NULL,
-#                                 comments                  = tobytes(comments),
-#                                 create                    = False) < 0):
-#             raise RuntimeError("Cannot insert column %s (%s@%d) into view %s" %
-#                                ( bytes2str(alias),
-#                                  bytes2str(column_p.header.name),
-#                                  column_p.header.version,
-#                                  bytes2str(view.name)
-#                                ))
-# 
-#     cpdef object get_line(self, index_t line_nb):
-#         cdef obibool_t value
-#         cdef object result
-#         global obi_errno
-# 
-#         value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view._pointer, (self._pointer)[0], line_nb, 0)
-#         if obi_errno > 0 :
-#             raise IndexError(line_nb)
-#         if value == OBIBool_NA :
-#             result = None
-#         else :
-#             result = PyBool_FromLong(value)
-#         return result
-#     
-#     cpdef set_line(self, index_t line_nb, object value):
-#         if value is None :
-#             value = OBIBool_NA
-#         if obi_set_bool_with_elt_idx_and_col_p_in_view(<Obiview_p>self._view._pointer, (self._pointer)[0], line_nb, 0, <obibool_t> value) < 0:
-#             raise Exception("Problem setting a value in a column")
-# 
-# 
-# register_column_class(OBI_BOOL, Column_bool, bool)
-
