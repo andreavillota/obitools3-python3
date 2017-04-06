@@ -1,1 +1,1 @@
-from .column import column  # @UnresolvedImport
+from .column import Column  # @UnresolvedImport

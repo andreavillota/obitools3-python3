@@ -1,7 +1,9 @@
 #cython: language_level=3
- 
+
+
 from ..capi.obitypes     cimport index_t, \
                                  obitype_t
+                                 
 from ..capi.obidmscolumn cimport OBIDMS_column_p
                                                                  
 from ..view.view cimport View
@@ -9,26 +11,41 @@ from ..view.view cimport View
 from ..object cimport OBIWrapper                          
 
  
+cdef dict __OBIDMS_COLUMN_CLASS__
+
+
 cdef class Column(OBIWrapper) :
  
-    cdef View _view
-         
+    cdef View  _view
+    cdef bytes _alias
+    
+    cdef inline OBIDMS_column_p pointer(self)
     cpdef close(self)
  
     @staticmethod
-    cdef type get_column_class(obitype_t obitype)
+    cdef type get_column_class(obitype_t obitype, bint multi_elts)
 
+    @staticmethod
+    cdef type get_python_type(obitype_t obitype, bint multi_elts)
+
+
+cdef class Column_multi_elts(Column) :
+
+    cpdef set_line(self, index_t line_nb, dict values)
+
+
+cdef class Column_line:
+ 
+    cdef Column    _column
+    cdef index_t   _index
+
+    cpdef update(self, data)
      
-#
-# cdef class Column_line:
-# 
-#     cdef Column    _column
-#     cdef index_t   _index
-# 
-#     cpdef update(self, data)
-#     
-#     
+    
 cdef register_column_class(obitype_t obitype,
-                           type classe, 
+                           bint multi_elts,
+                           type obiclass, 
                            type python)
+
+cdef register_all_column_classes()
 
