@@ -1,13 +1,16 @@
 #cython: language_level=3
 
+
 from ..capi.obiview cimport Obiview_p
-from ..capi.obitypes cimport index_t, \
-                             obitype_t
+
+from ..capi.obitypes cimport index_t
 
 from ..object cimport OBIWrapper                          
+
 from ..dms cimport DMS
 
-from ..column.column cimport Column
+
+cdef dict __OBIDMS_VIEW_CLASS__
 
 
 cdef class View(OBIWrapper):
@@ -37,13 +40,15 @@ cdef class View(OBIWrapper):
 cdef class Line_selection(list):
     
     cdef View  _view
-
+    cdef bytes _view_name
+    
     cdef index_t* __build_binary_list__(self)
 
     cpdef View materialize(self,
                            object view_name,
                            object comments=*)
-    
+
+
 cdef class Line :
 
     cdef index_t _index
