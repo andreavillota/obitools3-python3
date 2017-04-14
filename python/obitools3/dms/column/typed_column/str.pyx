@@ -38,6 +38,7 @@ cdef class Column_str(Column):
         value = obi_get_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
         if obi_errno > 0 :
             raise IndexError(line_nb)
+        print(value == NULL)
         if value == OBIStr_NA :
             result = None
         else :
@@ -46,11 +47,15 @@ cdef class Column_str(Column):
 
 
     cpdef set_line(self, index_t line_nb, object value):
-        cdef bytes value_b
+        cdef char* value_b
+        cdef bytes value_bytes
+        
         if value is None :
-            value_b = OBIStr_NA
+            value_b = <char*>OBIStr_NA
         else :
-            value_b = tobytes(value)
+            value_bytes = tobytes(value)
+            value_b = <char*>value_bytes
+
         if obi_set_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
             raise Exception("Problem setting a value in a column")
  
@@ -66,6 +71,7 @@ cdef class Column_multi_elts_str(Column_multi_elts):
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_str_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
+        print(value == NULL)
         if obi_errno > 0 :
             raise IndexError(line_nb, elt_id)
         if value == OBIStr_NA :
@@ -86,6 +92,7 @@ cdef class Column_multi_elts_str(Column_multi_elts):
         all_NA = True
         for i in range(self.nb_elements_per_line) :
             value = obi_get_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
+            print(value == NULL)
             if obi_errno > 0 :
                 raise IndexError(line_nb)
             if value == OBIStr_NA :
@@ -101,18 +108,22 @@ cdef class Column_multi_elts_str(Column_multi_elts):
 
 
     cpdef set_item(self, index_t line_nb, object elt_id, object value):
-        cdef bytes value_b
         cdef bytes elt_name
+        cdef char* value_b
+        cdef bytes value_bytes
+
         if value is None :
-            value_b = OBIStr_NA
+            value_b = <char*>OBIStr_NA
         else :
-            value_b = tobytes(value)
+            value_bytes = tobytes(value)
+            value_b = <char*>value_bytes
+                
         if type(elt_id) == int :
-            if obi_set_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, value_b) < 0:
+            if obi_set_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <char*>value_b) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
-            if obi_set_str_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, value_b) < 0:
+            if obi_set_str_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <char*>value_b) < 0:
                 raise Exception("Problem setting a value in a column")
 
 

@@ -51,11 +51,15 @@ cdef class Column_seq(Column):
 
 
     cpdef set_line(self, index_t line_nb, object value):
-        cdef bytes value_b
+        cdef char* value_b
+        cdef bytes value_bytes
+        
         if value is None :
-            value_b = OBISeq_NA
+            value_b = <char*>OBISeq_NA
         else :
-            value_b = tobytes(value)
+            value_bytes = tobytes(value)
+            value_b = <char*>value_bytes
+        
         if obi_set_seq_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
             raise Exception("Problem setting a value in a column")
  
@@ -112,15 +116,21 @@ cdef class Column_multi_elts_seq(Column_multi_elts):
 
 
     cpdef set_item(self, index_t line_nb, object elt_id, object value):
-        cdef bytes value_b
+        
         cdef bytes elt_name
+        cdef char* value_b
+        cdef bytes value_bytes
+        
         if value is None :
-            value_b = OBISeq_NA
+            value_b = <char*>OBISeq_NA
         else :
-            value_b = tobytes(value)
+            value_bytes = tobytes(value)
+            value_b = <char*>value_bytes
+        
         if type(elt_id) == int :
             if obi_set_seq_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, value_b) < 0:
                 raise Exception("Problem setting a value in a column")
+        
         else :
             elt_name = tobytes(elt_id)
             if obi_set_seq_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, value_b) < 0:

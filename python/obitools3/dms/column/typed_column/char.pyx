@@ -31,7 +31,6 @@ cdef class Column_char(Column):
                                  elements_names=elements_names, 
                                  comments=comments)
 
-
     cpdef object get_line(self, index_t line_nb):
         cdef obichar_t value
         cdef object    result
@@ -43,14 +42,16 @@ cdef class Column_char(Column):
         if value == OBIChar_NA :
             result = None
         else :
-            result = value  # TODO return bytes or str?
+            result = <bytes>value  # TODO return bytes or str?
         return result
     
-    
     cpdef set_line(self, index_t line_nb, object value):
+        cdef obichar_t value_b
         if value is None :
-            value = OBIChar_NA
-        if obi_set_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <obichar_t> tobytes(value)[0]) < 0:
+            value_b = OBIChar_NA
+        else :
+            value_b = <obichar_t> tobytes(value)[0]
+        if obi_set_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
             raise Exception("Problem setting a value in a column")
  
  
@@ -70,7 +71,7 @@ cdef class Column_multi_elts_char(Column_multi_elts):
         if value == OBIChar_NA :
             result = None
         else :
-            result = value  # TODO return bytes or str?
+            result = <bytes>value  # TODO return bytes or str?
         return result
     
     cpdef object get_line(self, index_t line_nb) :
@@ -88,7 +89,7 @@ cdef class Column_multi_elts_char(Column_multi_elts):
             if value == OBIChar_NA :
                 value_in_result = None
             else :
-                value_in_result = value     # TODO return bytes or str?
+                value_in_result = <bytes>value     # TODO return bytes or str?
             result[self.elements_names[i]] = value_in_result
             if all_NA and (value_in_result is not None) :
                 all_NA = False
@@ -98,14 +99,17 @@ cdef class Column_multi_elts_char(Column_multi_elts):
     
     cpdef set_item(self, index_t line_nb, object elt_id, object value) :
         cdef bytes elt_name
+        cdef obichar_t value_b
         if value is None :
-            value = OBIChar_NA
+            value_b = OBIChar_NA
+        else :
+            value_b = <obichar_t> tobytes(value)[0]
         if type(elt_id) == int :
-            if obi_set_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <obichar_t> tobytes(value)[0]) < 0 :
+            if obi_set_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, value_b) < 0 :
                 raise Exception("Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
-            if obi_set_char_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <obichar_t> tobytes(value)[0]) < 0 :
+            if obi_set_char_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, value_b) < 0 :
                 raise Exception("Problem setting a value in a column")
 
 
