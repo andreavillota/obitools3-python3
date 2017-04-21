@@ -5,7 +5,7 @@ from ..column cimport register_column_class
 
 from ...view.view cimport View
 
-from obitools3.utils cimport str2bytes, bytes2str, tobytes
+from obitools3.utils cimport tobytes
 
 from ...capi.obiview cimport obi_get_str_with_elt_name_and_col_p_in_view, \
                              obi_get_str_with_elt_idx_and_col_p_in_view, \

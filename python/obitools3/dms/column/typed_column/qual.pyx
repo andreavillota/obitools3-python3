@@ -5,7 +5,7 @@ from ..column cimport register_column_class
 
 from ...view.view cimport View
 
-from obitools3.utils cimport str2bytes, bytes2str, tobytes
+from obitools3.utils cimport tobytes, bytes2str
 
 from ...capi.obiview cimport obi_get_qual_char_with_elt_name_and_col_p_in_view, \
                              obi_get_qual_char_with_elt_idx_and_col_p_in_view, \
@@ -17,10 +17,10 @@ from ...capi.obiview cimport obi_get_qual_char_with_elt_name_and_col_p_in_view, 
                              obi_set_qual_int_with_elt_idx_and_col_p_in_view
 
 from ...capi.obierrno     cimport obi_errno
+
 from ...capi.obitypes     cimport OBI_QUAL, OBIQual_char_NA, OBIQual_int_NA, const_char_p
 
 from libc.stdlib cimport free
-from libc.string cimport strcmp
 from libc.stdint cimport uint8_t
 from libc.stdlib cimport malloc
 
@@ -97,10 +97,7 @@ cdef class Column_qual(Column):
             if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, OBIQual_char_NA) < 0:
                 raise Exception("Problem setting a value in a column")
         else :
-            if type(value) == str:
-                value_b = str2bytes(value)
-            else :
-                value_b = value
+            value_b = tobytes(value)
             if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
                 raise Exception("Problem setting a value in a column")
 
