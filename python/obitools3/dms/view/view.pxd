@@ -30,11 +30,7 @@ cdef class View(OBIWrapper):
                                        list lines=*)
 
     @staticmethod
-    cdef type get_view_class(bytes viewtype)
-
-    @staticmethod
-    cdef register_view_class(bytes viewtype,
-                            type classe)
+    cdef type get_view_class(bytes view_type)
 
 
 cdef class Line_selection(list):
@@ -55,3 +51,7 @@ cdef class Line :
     cdef View    _view
     
 
+cdef register_view_class(bytes view_type_name,
+                         type view_class)
+
+cdef register_all_view_classes()
