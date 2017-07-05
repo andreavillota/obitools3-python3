@@ -3,3 +3,6 @@
 
 cdef extern from "obierrno.h":
     int obi_errno
+
+    extern int OBI_LINE_IDX_ERROR
+    extern int OBI_ELT_IDX_ERROR

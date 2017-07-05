@@ -5,14 +5,13 @@ from ..column cimport register_column_class
 
 from ...view.view cimport View
 
-from obitools3.utils cimport tobytes
+from obitools3.utils cimport tobytes, \
+                             obi_errno_to_exception
 
 from ...capi.obiview cimport obi_get_bool_with_elt_name_and_col_p_in_view, \
                              obi_get_bool_with_elt_idx_and_col_p_in_view, \
                              obi_set_bool_with_elt_name_and_col_p_in_view, \
                              obi_set_bool_with_elt_idx_and_col_p_in_view
-
-from ...capi.obierrno     cimport obi_errno
 
 from ...capi.obitypes     cimport OBI_BOOL, OBIBool_NA, obibool_t
 
@@ -27,7 +26,6 @@ cdef class Column_bool(Column):
             index_t nb_elements_per_line=1,
             object  elements_names=None,
             object  comments=b""):
-        
         return Column.new_column(view, column_name, OBI_BOOL,
                           nb_elements_per_line=nb_elements_per_line, 
                           elements_names=elements_names, 
@@ -35,13 +33,10 @@ cdef class Column_bool(Column):
                 
 
     cpdef object get_line(self, index_t line_nb):
-        cdef obibool_t value
-        cdef object result
-        global obi_errno
- 
+        cdef   obibool_t value
+        cdef   object    result
         value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        if obi_errno > 0 :
-            raise IndexError(line_nb)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIBool_NA :
             result = None
         else :
@@ -53,22 +48,21 @@ cdef class Column_bool(Column):
         if value is None :
             value = OBIBool_NA
         if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <obibool_t> value) < 0 :
-            raise Exception("Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
 cdef class Column_multi_elts_bool(Column_multi_elts):
  
     cpdef object get_item(self, index_t line_nb, object elt_id) :
-        cdef obibool_t value
-        cdef object    result
-        cdef bytes     elt_name
+        cdef   obibool_t value
+        cdef   object    result
+        cdef   bytes     elt_name
         if type(elt_id) == int :
             value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id)
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        if obi_errno > 0 :
-            raise IndexError(line_nb, elt_id)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIBool_NA :
             result = None
         else :
@@ -76,17 +70,16 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         return result
     
     cpdef object get_line(self, index_t line_nb) :
-        cdef obibool_t value
-        cdef object value_in_result
-        cdef dict result
-        cdef index_t i
-        cdef bint all_NA
+        cdef   obibool_t value
+        cdef   object    value_in_result
+        cdef   dict      result
+        cdef   index_t   i
+        cdef   bint      all_NA
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
             value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
-            if obi_errno > 0 :
-                raise IndexError(line_nb)
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value == OBIBool_NA :
                 value_in_result = None
             else :
@@ -99,16 +92,16 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         return result
     
     cpdef set_item(self, index_t line_nb, object elt_id, object value) :
-        cdef bytes elt_name
+        cdef   bytes elt_name
         if value is None :
             value = OBIBool_NA
         if type(elt_id) == int :
             if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <obibool_t> value) < 0 :
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <obibool_t> value) < 0 :
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
 def register_class() :

@@ -5,7 +5,8 @@ from ..column cimport register_column_class
 
 from ...view.view cimport View
 
-from obitools3.utils cimport tobytes, bytes2str
+from obitools3.utils cimport tobytes, bytes2str, \
+                             obi_errno_to_exception
 
 from ...capi.obiview cimport obi_get_qual_char_with_elt_name_and_col_p_in_view, \
                              obi_get_qual_char_with_elt_idx_and_col_p_in_view, \
@@ -15,8 +16,6 @@ from ...capi.obiview cimport obi_get_qual_char_with_elt_name_and_col_p_in_view, 
                              obi_get_qual_int_with_elt_idx_and_col_p_in_view, \
                              obi_set_qual_int_with_elt_name_and_col_p_in_view, \
                              obi_set_qual_int_with_elt_idx_and_col_p_in_view
-
-from ...capi.obierrno     cimport obi_errno
 
 from ...capi.obitypes     cimport OBI_QUAL, OBIQual_char_NA, OBIQual_int_NA, const_char_p
 
@@ -43,12 +42,9 @@ cdef class Column_qual(Column):
     cpdef object get_line(self, index_t line_nb):
         cdef const uint8_t* value
         cdef int            value_length
-        cdef object         result
-        global              obi_errno
- 
+        cdef object         result 
         value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, &value_length)
-        if obi_errno > 0 :
-            raise IndexError(line_nb)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIQual_int_NA :
             result = None
         else :
@@ -59,14 +55,11 @@ cdef class Column_qual(Column):
 
     
     cpdef object get_str_line(self, index_t line_nb):
-        cdef char*  value
-        cdef object result
-        cdef int    i
-        global      obi_errno
-
+        cdef   char*  value
+        cdef   object result
+        cdef   int    i
         value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        if obi_errno > 0 :
-            raise IndexError(line_nb)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIQual_char_NA :
             result = None
         else :  # TODO discuss
@@ -80,14 +73,14 @@ cdef class Column_qual(Column):
         cdef int      value_length
         if value is None :
             if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, OBIQual_int_NA, 0) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
         else :
             value_length = len(value)
             value_b = <uint8_t*> malloc(value_length * sizeof(uint8_t))
             for i in range(value_length) :
                 value_b[i] = <uint8_t>value[i]
             if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b, value_length) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
             free(value_b)
  
  
@@ -95,11 +88,11 @@ cdef class Column_qual(Column):
         cdef bytes value_b        
         if value is None :
             if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, OBIQual_char_NA) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
         else :
             value_b = tobytes(value)
             if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
 
  
 cdef class Column_multi_elts_qual(Column_multi_elts):
@@ -109,15 +102,12 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
         cdef int             value_length
         cdef object          result
         cdef int             i
-        global               obi_errno  # TODO add everywhere
-
         if type(elt_id) == int :
             value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, &value_length)
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_qual_int_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, &value_length)
-        if obi_errno > 0 :
-            raise IndexError(line_nb, elt_id)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIQual_int_NA :
             result = None
         else :
@@ -130,15 +120,12 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
     cpdef object get_str_item(self, index_t line_nb, object elt_id):
         cdef char*  value
         cdef object result
-        global      obi_errno
-        
         if type(elt_id) == int :
             value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id)
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_qual_char_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        if obi_errno > 0 :
-            raise IndexError(line_nb, elt_name)
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIQual_char_NA :
             result = None
         else :
@@ -155,14 +142,11 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
         cdef index_t         i
         cdef int             j
         cdef bint            all_NA
-        global               obi_errno
-        
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
             value = obi_get_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i, &value_length)
-            if obi_errno > 0 :
-                raise IndexError(line_nb)
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value == OBIQual_int_NA :
                 value_in_result = None
             else :
@@ -183,14 +167,11 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
         cdef dict    result
         cdef index_t i
         cdef bint    all_NA
-        global       obi_errno
-        
         result = {}
         all_NA = True
         for i in range(self.nb_elements_per_line) :
             value = obi_get_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
-            if obi_errno > 0 :
-                raise IndexError(line_nb)
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value == OBIQual_char_NA :
                 value_in_result = None
             else :
@@ -220,11 +201,11 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
    
         if type(elt_id) == int :
             if obi_set_qual_int_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, value_b, value_length) < 0 :
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_qual_int_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, value_b, value_length) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         
         if value is not None :
             free(value_b)
@@ -241,11 +222,11 @@ cdef class Column_multi_elts_qual(Column_multi_elts):
    
         if type(elt_id) == int :
             if obi_set_qual_char_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, value_b) < 0 :
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_qual_char_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, value_b) < 0:
-                raise Exception("Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
 
