@@ -406,7 +406,7 @@ char* obi_get_elements_names(OBIDMS_column_p column);
  * @since April 2016
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-int obi_column_prepare_to_set_value(OBIDMS_column_p column, index_t line_nb);
+int obi_column_prepare_to_set_value(OBIDMS_column_p column, index_t line_nb, index_t elt_idx);
 
 
 /**
