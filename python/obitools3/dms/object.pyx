@@ -75,7 +75,7 @@ cdef class OBIWrapper(OBIObject) :
         cdef OBIWrapper o
         
         if (<size_t>pointer in __c_cython_mapping__):
-            print("Pointer already in cython dict")
+            #print("Pointer already in cython dict")
             return __c_cython_mapping__[<size_t>pointer]
         else:
             o = constructor(987654)
