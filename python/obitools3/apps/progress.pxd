@@ -1,7 +1,5 @@
 #cython: language_level=3
 
-from ..utils cimport str2bytes
-
 cdef extern from "stdio.h":
     struct FILE
     int fprintf(FILE *stream, char *format, ...)
