@@ -176,6 +176,24 @@ OBIDMS_p obi_open_dms(const char* dms_path);
 
 
 /**
+ * @brief Opens an existing OBITools Data Management instance (OBIDMS).
+ *
+ * @warning No error is printed or saved if the DMS does not exist. For it to be the case, use obi_open_dms().
+ *
+ * @param dms_path A pointer to a C string containing the path to the database.
+ *
+ * @returns A pointer to an OBIDMS structure describing the opened DMS.
+ * @retval NULL if the DMS does not exist or if an error occurred.
+ *
+ * @see obi_open_dms()
+ * @see obi_close_dms()
+ * @since May 2017
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+OBIDMS_p obi_test_open_dms(const char* dms_name);
+
+
+/**
  * @brief Creates or opens a new OBIDMS instance.
  *
  * If the database already exists, this function opens it, otherwise it

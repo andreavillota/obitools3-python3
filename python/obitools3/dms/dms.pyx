@@ -5,6 +5,7 @@ from libc.stdlib  cimport free
 from cpython.list cimport PyList_Size
 
 from .capi.obidms cimport obi_open_dms, \
+                          obi_test_open_dms, \
                           obi_create_dms, \
                           obi_close_dms, \
                           obi_dms_get_full_path
@@ -52,6 +53,18 @@ cdef class DMS(OBIWrapper):
         dms = OBIWrapper.new(DMS, pointer)
         return dms
    
+
+    @staticmethod
+    def test_open(object dms_name) :
+        cdef OBIDMS_p pointer
+        cdef DMS dms
+        cdef bytes dms_name_b = tobytes(dms_name)
+        pointer = obi_test_open_dms(<const_char_p> dms_name_b)      
+        if pointer == NULL :
+            raise Exception("Failed opening an OBIDMS")
+        dms = OBIWrapper.new(DMS, pointer)
+        return dms
+    
     
     def close(self) :
         '''
