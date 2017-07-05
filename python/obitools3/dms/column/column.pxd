@@ -31,7 +31,8 @@ cdef class Column(OBIWrapper) :
 
 cdef class Column_multi_elts(Column) :
 
-    cpdef set_line(self, index_t line_nb, dict values)
+    # The type of [values] can be dict, Column_line, or any other class with values referenced by keys with an iterator [for key in values]
+    cpdef set_line(self, index_t line_nb, object values)
 
 
 cdef class Column_line:
