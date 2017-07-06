@@ -47,7 +47,7 @@ def run(config):
     d = DMS.open(config['obi']['defaultdms'])
      
     # Open input view
-    iview = View.open(d, config['obi']['inputview'])
+    iview = View.open(d, config['obi']['view'])
               
     # Print
     for i in range(config['less']['print']) :

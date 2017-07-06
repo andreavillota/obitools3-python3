@@ -49,7 +49,7 @@ def run(config):
      
     # Open input view uif there is one 
     if config['obi']['inputview'] is not None :
-        iview = View.open(d, config['obi']['inputview'])
+        iview = View.open(d, config['obi']['view'])
         print(repr(iview))
     
     else :
