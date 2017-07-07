@@ -1,5 +1,6 @@
 #cython: language_level=3
 
+from obitools3.dms.capi.obierrno cimport obi_errno
 
 from ..column cimport register_column_class
 
@@ -33,10 +34,11 @@ cdef class Column_bool(Column):
                 
 
     cpdef object get_line(self, index_t line_nb):
+        global obi_errno
         cdef   obibool_t value
         cdef   object    result
         value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIBool_NA :
             result = None
         else :
@@ -45,15 +47,17 @@ cdef class Column_bool(Column):
     
     
     cpdef set_line(self, index_t line_nb, object value):
+        global obi_errno
         if value is None :
             value = OBIBool_NA
         if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <obibool_t> value) < 0 :
-            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
 cdef class Column_multi_elts_bool(Column_multi_elts):
  
     cpdef object get_item(self, index_t line_nb, object elt_id) :
+        global obi_errno
         cdef   obibool_t value
         cdef   object    result
         cdef   bytes     elt_name
@@ -62,7 +66,7 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIBool_NA :
             result = None
         else :
@@ -70,6 +74,7 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         return result
     
     cpdef object get_line(self, index_t line_nb) :
+        global obi_errno
         cdef   obibool_t value
         cdef   object    value_in_result
         cdef   dict      result
@@ -79,7 +84,7 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         all_NA = True
         for i in range(self.nb_elements_per_line) :
             value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
-            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
+            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value == OBIBool_NA :
                 value_in_result = None
             else :
@@ -92,16 +97,17 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
         return result
     
     cpdef set_item(self, index_t line_nb, object elt_id, object value) :
+        global obi_errno
         cdef   bytes elt_name
         if value is None :
             value = OBIBool_NA
         if type(elt_id) == int :
             if obi_set_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <obibool_t> value) < 0 :
-                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_bool_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <obibool_t> value) < 0 :
-                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
 def register_class() :
