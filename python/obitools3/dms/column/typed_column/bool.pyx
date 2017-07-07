@@ -12,7 +12,10 @@ from obitools3.utils cimport tobytes, \
 from ...capi.obiview cimport obi_get_bool_with_elt_name_and_col_p_in_view, \
                              obi_get_bool_with_elt_idx_and_col_p_in_view, \
                              obi_set_bool_with_elt_name_and_col_p_in_view, \
-                             obi_set_bool_with_elt_idx_and_col_p_in_view
+                             obi_set_bool_with_elt_idx_and_col_p_in_view, \
+                             Obiview_p
+
+from ...capi.obidmscolumn cimport OBIDMS_column_p
 
 from ...capi.obitypes     cimport OBI_BOOL, OBIBool_NA, obibool_t
 
@@ -32,7 +35,6 @@ cdef class Column_bool(Column):
                           elements_names=elements_names, 
                           comments=comments)
                 
-
     cpdef object get_line(self, index_t line_nb):
         global obi_errno
         cdef   obibool_t value
@@ -44,7 +46,6 @@ cdef class Column_bool(Column):
         else :
             result = PyBool_FromLong(value)
         return result
-    
     
     cpdef set_line(self, index_t line_nb, object value):
         global obi_errno
@@ -75,23 +76,27 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
     
     cpdef object get_line(self, index_t line_nb) :
         global obi_errno
-        cdef   obibool_t value
-        cdef   object    value_in_result
-        cdef   dict      result
-        cdef   index_t   i
-        cdef   bint      all_NA
+        cdef   obibool_t       value
+        cdef   bint            value_in_result
+        cdef   dict            result
+        cdef   index_t         i
+        cdef   bint            all_NA
+        cdef   list            elements_names
+        cdef   Obiview_p       view_p
+        cdef   OBIDMS_column_p column_p
         result = {}
         all_NA = True
+        view_p = self._view.pointer()
+        column_p = self.pointer()
+        elements_names = self.elements_names
         for i in range(self.nb_elements_per_line) :
-            value = obi_get_bool_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, i)
+            value = obi_get_bool_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
             obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
-            if value == OBIBool_NA :
-                value_in_result = None
-            else :
+            if value != OBIBool_NA :
                 value_in_result = PyBool_FromLong(value)   
-            result[self.elements_names[i]] = value_in_result
-            if all_NA and (value_in_result is not None) :
-                all_NA = False
+                result[elements_names[i]] = value_in_result
+                if all_NA :
+                    all_NA = False
         if all_NA :
             result = None
         return result
