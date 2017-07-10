@@ -155,12 +155,12 @@ def run(config):
     if config['import']['seqinformat']=='fasta':
         get_quality = False
         NUC_SEQS_view = True
-        iseq = fastaIterator(inputs)
+        iseq = fastaIterator(inputs, skip=config['import']['skip'])
         view = View_NUC_SEQS.new(d, config['import']['destview'], quality=get_quality)
     elif config['import']['seqinformat']=='fastq':
         get_quality = True
         NUC_SEQS_view = True
-        iseq = fastqIterator(inputs)
+        iseq = fastqIterator(inputs, skip=config['import']['skip'])
         view = View_NUC_SEQS.new(d, config['import']['destview'], quality=get_quality)
     else:
         raise RuntimeError('File format not handled')
@@ -175,12 +175,9 @@ def run(config):
     
     dcols = {}
     
-    skipping = 0
     i = 0
     for seq in iseq :
-        if skipping < config['import']['skip'] :    # TODO not efficient because sequences are parsed
-            skipping+=1
-        elif i == config['import']['only'] :
+        if i == config['import']['only'] :
             break
         else :
             pb(i)

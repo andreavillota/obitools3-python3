@@ -10,7 +10,8 @@ Created on 30 mars 2016
 
 
 def fastaIterator(lineiterator, 
-                  int buffersize=100000000
+                  int buffersize=100000000,
+                  int skip=0
                  ):
     cdef LineBuffer lb
     cdef str        ident
@@ -19,6 +20,7 @@ def fastaIterator(lineiterator,
     cdef list       s
     cdef bytes      sequence
     cdef bytes      quality
+    cdef int        skipped
 #    cdef OBI_Seq    seq
     
     if isinstance(lineiterator,(str,bytes)):
@@ -28,31 +30,43 @@ def fastaIterator(lineiterator,
         lb=lineiterator
     else:
         lb=LineBuffer(lineiterator,buffersize)
-        
+    
+    skipped = 0
     i = iter(lb)
     line = next(i)
     
     while True:
+                
+        while skipped < skip :
+            line = next(i)
+            try:
+                while line[0]!='>':
+                    line = next(i)
+            except StopIteration:
+                pass
+            skipped += 1
+
         ident,tags,definition = parseHeader(line)
         s = []
         line = next(i)
-        
+            
         try:
             while line[0]!='>':
                 s.append(str2bytes(line)[0:-1])
                 line = next(i)
+        
         except StopIteration:
             pass
         
         sequence  = b"".join(s)
         quality   = None
-        
-        
-#         seq = OBI_Seq(id,
-#                       sequence,
-#                       definition,
-#                       tags=tags,
-#                       )
+                
+    #         seq = OBI_Seq(id,
+    #                       sequence,
+    #                       definition,
+    #                       tags=tags,
+    #                       )
+                
         yield { "id"         : ident,
                 "definition" : definition,
                 "sequence"   : sequence,
@@ -60,9 +74,12 @@ def fastaIterator(lineiterator,
                 "tags"       : tags,
                 "annotation" : {}
               }
-        
+
     
-def fastaNucIterator(lineiterator, int buffersize=100000000):
+def fastaNucIterator(lineiterator, 
+                     int buffersize=100000000,
+                     int skip=0
+                     ):
     cdef LineBuffer lb
     cdef str        ident
     cdef str        definition
@@ -70,6 +87,7 @@ def fastaNucIterator(lineiterator, int buffersize=100000000):
     cdef list       s
     cdef bytes      sequence
     cdef bytes      quality
+    cdef int        skipped
 #    cdef OBI_Seq    seq
     
     if isinstance(lineiterator,(str,bytes)):
@@ -79,11 +97,23 @@ def fastaNucIterator(lineiterator, int buffersize=100000000):
         lb=lineiterator
     else:
         lb=LineBuffer(lineiterator,buffersize)
-        
+
+
+    skipped = 0
     i = iter(lb)
     line = next(i)
     
     while True:
+        
+        while skipped < skip :
+            line = next(i)
+            try:
+                while line[0]!='>':
+                    line = next(i)
+            except StopIteration:
+                pass
+            skipped += 1
+
         ident,tags,definition = parseHeader(line)
         s = []
         line = next(i)
