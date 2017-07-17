@@ -17,12 +17,42 @@
 #include <sys/stat.h>
 
 #include "obidms.h"
+#include "obitypes.h"
 
 
 #define FORMATTED_TIME_LENGTH (1024)    /**< The length allocated for the character string containing a formatted date.
  	 	 	 	 	 	 	 	 	     */
 #define ONE_IF_ZERO(x) (((x)==0)?1:(x))	/**< If x is equal to 0, x takes the value 1.
                                 	   	 */
+
+
+/**
+ * @brief Counts the number of digits of a number.
+ *
+ * @param i The number.
+ *
+ * @returns The number of digits of the number.
+ *
+ * @since July 2017
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+int digit_count(index_t i);
+
+
+/**
+ * @brief Builds a word from a prefix and an index, with the form prefix_index.
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param prefix The prefix for the word.
+ * @param idx The index to use as suffix.
+ *
+ * @returns The built word.
+ *
+ * @since July 2017
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* build_word_with_idx(const char* prefix, index_t idx);
 
 
 /**
