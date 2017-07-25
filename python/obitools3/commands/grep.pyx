@@ -12,7 +12,8 @@ import time
 __title__="Grep view lines that match the given predicates"
  
 default_config = {   'inputview'    : None,
-                     'outputview'   : None
+                     'outputview'   : None,
+                     'predicates'   : []
                  }
  
 def addOptions(parser):
