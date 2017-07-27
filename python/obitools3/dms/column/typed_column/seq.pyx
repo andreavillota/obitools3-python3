@@ -6,6 +6,8 @@ from ..column cimport register_column_class
 
 from ...view.view cimport View
 
+from ..column cimport Column
+
 from obitools3.utils cimport tobytes, \
                              obi_errno_to_exception
 
@@ -22,7 +24,7 @@ from ...capi.obitypes     cimport OBI_SEQ, OBISeq_NA
 from libc.stdlib cimport free
 
 
-cdef class Column_seq(Column):
+cdef class Column_seq(Column_idx):
 
     @staticmethod
     def new(View    view,
@@ -68,7 +70,7 @@ cdef class Column_seq(Column):
             obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
-cdef class Column_multi_elts_seq(Column_multi_elts):
+cdef class Column_multi_elts_seq(Column_multi_elts_idx):
  
     cpdef object get_item(self, index_t line_nb, object elt_id) :
         global obi_errno
