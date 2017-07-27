@@ -1,3 +1,5 @@
+#cython: language_level=3
+
 '''
 Created on 8 mars 2016
 

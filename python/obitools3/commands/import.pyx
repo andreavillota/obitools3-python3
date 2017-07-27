@@ -20,10 +20,6 @@ from obitools3.dms.capi.obitypes cimport obitype_t, \
 
 from obitools3.dms.capi.obierrno cimport obi_errno
 
-import time
-
-import pickle
-
 
 __title__="Imports sequences from different formats into a DMS"
  

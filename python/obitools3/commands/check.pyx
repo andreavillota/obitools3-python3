@@ -30,16 +30,6 @@ def addOptions(parser):
                        default=None,
                        type=str,
                        help="Name of the view.")
-  
- 
-#    group=parser.add_argument_group('obi check specific options')
- 
-#     group.add_argument('--print',
-#                      action="store", dest="less:print",
-#                      metavar='<N>',
-#                      default=None,
-#                      type=int,
-#                      help="Print N sequences (default: 10)")
  
      
 def run(config):
@@ -48,9 +38,9 @@ def run(config):
     d = DMS.open(config['obi']['defaultdms'])
      
     # Open input view uif there is one 
-    if config['obi']['inputview'] is not None :
-        iview = View.open(d, config['obi']['view'])
-        print(repr(iview))
+    if 'view' in config['obi'] :
+        view = View.open(d, config['obi']['view'])
+        print(repr(view))
     
     else :
         for v in d :
