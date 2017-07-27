@@ -37,9 +37,6 @@ cdef class View(OBIWrapper):
     cpdef Line_selection new_selection(self,
                                        list lines=*)
 
-    @staticmethod
-    cdef type get_view_class(bytes view_type)
-
 
 cdef class Line_selection(list):
     
