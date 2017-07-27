@@ -14,7 +14,7 @@ from ..capi.obitaxonomy cimport obi_read_taxonomy, \
 from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
 
 
-cdef class OBI_Taxonomy(OBIWrapper) :
+cdef class Taxonomy(OBIWrapper) :
     # TODO function to import taxonomy?
     
     cdef inline OBIDMS_taxonomy_p pointer(self) :
@@ -24,8 +24,8 @@ cdef class OBI_Taxonomy(OBIWrapper) :
     @staticmethod
     def open(DMS dms, str name, bint taxdump=False) :
         
-        cdef void*        pointer
-        cdef OBI_Taxonomy taxo
+        cdef void*    pointer
+        cdef Taxonomy taxo
         
         if taxdump :
             pointer = <void*>obi_read_taxdump(tobytes(name))
@@ -37,7 +37,7 @@ cdef class OBI_Taxonomy(OBIWrapper) :
             raise RuntimeError("Error : Cannot read taxonomy %s" 
                                % name)
         
-        taxo = OBIWrapper.new(OBI_Taxonomy, pointer)
+        taxo = OBIWrapper.new_wrapper(Taxonomy, pointer)
 
         dms.register(taxo)
 
@@ -57,7 +57,7 @@ cdef class OBI_Taxonomy(OBIWrapper) :
             if taxon_p == NULL :
                 raise Exception("Taxon not found")
             taxon_capsule = PyCapsule_New(taxon_p, NULL, NULL)
-            return OBI_Taxon(taxon_capsule, self)
+            return Taxon(taxon_capsule, self)
         else :
             raise Exception("Not implemented")
 
@@ -71,7 +71,7 @@ cdef class OBI_Taxonomy(OBIWrapper) :
         taxa = self.pointer().taxa.taxon
         taxon_p = <ecotx_t*> (taxa+idx)
         taxon_capsule = PyCapsule_New(taxon_p, NULL, NULL)
-        return OBI_Taxon(taxon_capsule, self)
+        return Taxon(taxon_capsule, self)
 
     
     def __len__(self):
@@ -91,7 +91,7 @@ cdef class OBI_Taxonomy(OBIWrapper) :
         for t in range(self.pointer().taxa.count):
             taxon_p = <ecotx_t*> (taxa+t)
             taxon_capsule = PyCapsule_New(taxon_p, NULL, NULL)
-            yield OBI_Taxon(taxon_capsule, self)
+            yield Taxon(taxon_capsule, self)
 
 
     cpdef write(self, str prefix) :
@@ -126,9 +126,9 @@ cdef class OBI_Taxonomy(OBIWrapper) :
         return self._name
 
     
-cdef class OBI_Taxon :    # TODO dict subclass?
+cdef class Taxon :    # TODO dict subclass?
     
-    def __init__(self, object taxon_capsule, OBI_Taxonomy tax) :
+    def __init__(self, object taxon_capsule, Taxonomy tax) :
         self._pointer = <ecotx_t*> PyCapsule_GetPointer(taxon_capsule, NULL)
         if self._pointer == NULL :
             raise Exception("Error reading a taxon (NULL pointer)")
@@ -136,7 +136,7 @@ cdef class OBI_Taxon :    # TODO dict subclass?
     
     
     # To test equality
-    def __richcmp__(self, OBI_Taxon taxon2, int op):
+    def __richcmp__(self, Taxon taxon2, int op):
         return (self.name == taxon2.name) and \
                (self.taxid == taxon2.taxid) and \
                (self.rank == taxon2.rank) and \
@@ -170,7 +170,7 @@ cdef class OBI_Taxon :    # TODO dict subclass?
     def parent(self):
         cdef object parent_capsule
         parent_capsule = PyCapsule_New(self._pointer.parent, NULL, NULL)
-        return OBI_Taxon(parent_capsule, self._tax)
+        return Taxon(parent_capsule, self._tax)
 
     # preferred name property getter and setter
     @property

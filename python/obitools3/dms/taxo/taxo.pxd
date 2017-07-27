@@ -7,7 +7,7 @@ from ..dms cimport DMS
 from ..object cimport OBIWrapper                          
 
 
-cdef class OBI_Taxonomy(OBIWrapper) :
+cdef class Taxonomy(OBIWrapper) :
     cdef str  _name     # TODO keep as bytes?
     cdef DMS  _dms
     
@@ -18,6 +18,6 @@ cdef class OBI_Taxonomy(OBIWrapper) :
     cpdef int add_taxon(self, str name, str rank_name, int parent_taxid, int min_taxid=*)
     cpdef close(self)
  
-cdef class OBI_Taxon :
+cdef class Taxon :
     cdef ecotx_t*      _pointer
-    cdef OBI_Taxonomy  _tax
+    cdef Taxonomy  _tax
