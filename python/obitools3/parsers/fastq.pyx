@@ -6,11 +6,14 @@ Created on 30 mars 2016
 @author: coissac
 '''
 
+from obitools3.dms.obiseq import Nuc_Seq
+
+
 def fastqIterator(lineiterator, 
                   int skip=0,
                   only=None,
                   int qualityoffset=-1,
-                  bool noquality=False,
+                  bint noquality=False,
                   firstline=None,
                   int buffersize=100000000
                  ):
