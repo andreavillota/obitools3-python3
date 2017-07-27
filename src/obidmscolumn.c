@@ -615,7 +615,7 @@ static int set_elements_names(OBIDMS_column_p column, char* elements_names, int 
 	if (elts_names_length+2 > ELEMENTS_NAMES_MAX)
 	{
 		obi_set_errno(OBICOL_UNKNOWN_ERROR);
-		obidebug(1, "\nError: element names too long (max: %d)", ELEMENTS_NAMES_MAX);
+		obidebug(1, "\nError: element names too long (%d, max: %d)", elts_names_length+2, ELEMENTS_NAMES_MAX);
 		return -1;
 	}
 

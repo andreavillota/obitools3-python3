@@ -28,10 +28,10 @@
 #include "obiblob_indexer.h"
 
 
-#define ELEMENTS_NAMES_MAX (2048)     	  		/**< The maximum length of the list of elements names.	// TODO Discuss
+#define ELEMENTS_NAMES_MAX (10240)     	  		/**< The maximum length of the list of elements names.	// TODO Discuss
                                 	       	   	 */
-#define NB_ELTS_MAX_IF_DEFAULT_NAME (539) 		/**< The maximum number of elements per line if the default element names
-										   	   	 *   are used ("0\01\02\0...\0n"), considering ELEMENTS_NAMES_MAX.
+#define NB_ELTS_MAX_IF_DEFAULT_NAME (10240) 	/**< The maximum number of elements per line if the default element names
+										   	   	 *   are used ("0\01\02\0...\0n"), considering ELEMENTS_NAMES_MAX.  // TODO not up to date
 										   	   	 */
 #define COLUMN_GROWTH_FACTOR (2)	 	  		/**< The growth factor when a column is enlarged.
                                 	   	   	   	 */
