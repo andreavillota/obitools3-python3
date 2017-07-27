@@ -21,7 +21,7 @@ cdef class OBIWrapper(OBIObject):
     cdef inline bint active(self)
     
     @staticmethod
-    cdef object new(type constructor, void* pointer)
+    cdef object new_wrapper(type constructor, void* pointer)
 
 
 cdef class OBIObjectClosedInstance(Exception):

@@ -70,7 +70,7 @@ cdef class OBIWrapper(OBIObject) :
 
     
     @staticmethod
-    cdef object new(type constructor, void* pointer) :
+    cdef object new_wrapper(type constructor, void* pointer) :
     
         cdef OBIWrapper o
         
