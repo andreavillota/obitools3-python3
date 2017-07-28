@@ -20,7 +20,6 @@ cdef class Column(OBIWrapper) :
     cdef bytes _alias
     
     cdef inline OBIDMS_column_p pointer(self)
-    cpdef close(self)
  
     @staticmethod
     cdef type get_column_class(obitype_t obitype, bint multi_elts)

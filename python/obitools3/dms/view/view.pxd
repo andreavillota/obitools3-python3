@@ -20,7 +20,7 @@ cdef class View(OBIWrapper):
     cdef DMS _dms
     
     cdef inline Obiview_p pointer(self)   
-     
+        
     cpdef delete_column(self, 
                         object column_name)
     

@@ -17,11 +17,12 @@ from obitools3.utils cimport bytes2str, \
                              tobytes, \
                              tostr
                              
-from .object cimport OBIObjectClosedInstance
+from .object cimport OBIDeactivatedInstanceError
 
 from pathlib import Path
 
 from .view import view
+from .object import OBIWrapper
 
 
 cdef class DMS(OBIWrapper):    
@@ -102,6 +103,7 @@ cdef class DMS(OBIWrapper):
         return <bytes> self.pointer().dms_name
 
 
+    @OBIWrapper.checkIsActive
     def keys(self) :
         
         cdef const_char_p path = obi_dms_get_full_path(self.pointer(), b"VIEWS")
@@ -117,18 +119,21 @@ cdef class DMS(OBIWrapper):
             yield str2bytes(v.stem)
 
 
+    @OBIWrapper.checkIsActive
     def values(self) :
         cdef bytes view_name
         for view_name in self.keys():
             yield self.get_view(view_name)
     
     
+    @OBIWrapper.checkIsActive
     def items(self) :
         cdef bytes view_name
         for view_name in self.keys():
             yield (view_name, self.get_view(view_name))
     
     
+    @OBIWrapper.checkIsActive
     def __contains__(self, key) :
         
         cdef str key_s = tostr(key)
@@ -145,18 +150,22 @@ cdef class DMS(OBIWrapper):
         return PyList_Size(list(self.keys()))
     
     
+    @OBIWrapper.checkIsActive
     def __len__(self) :
         return self.view_count()
     
     
+    @OBIWrapper.checkIsActive
     def __getitem__(self, object view_name):
         return self.get_view(view_name)
     
     
+    @OBIWrapper.checkIsActive
     def __iter__(self) :
         return self.keys()
     
     
+    @OBIWrapper.checkIsActive
     def get_view(self, object view_name) :
         return view.View.open(self, view_name)
     

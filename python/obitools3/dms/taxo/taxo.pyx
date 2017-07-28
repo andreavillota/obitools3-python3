@@ -108,7 +108,7 @@ cdef class Taxonomy(OBIWrapper) :
             return taxid
 
 
-    cpdef close(self) :
+    def close(self) :
         
         cdef OBIDMS_taxonomy_p pointer = self.pointer()
         

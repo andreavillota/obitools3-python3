@@ -1,5 +1,7 @@
 #cython: language_level=3
 
+import functools
+
 
 __c_cython_mapping__ = {}
 
@@ -26,7 +28,7 @@ cdef class OBIObject:
         del self._dependent_objects[id(object)]
         
 
-    cpdef close(self):
+    def close(self):
     
         cdef OBIObject object
         cdef list      to_close = list((self._dependent_objects).values())
@@ -42,6 +44,18 @@ cdef class OBIWrapper(OBIObject) :
     The OBIWrapper class enables to wrap a C object representing a DMS or an element from a DMS.
     '''
     
+    @staticmethod
+    def checkIsActive(instance):
+        '''
+        Decorator function to check that an instance is still active (associated pointer not NULL)
+        '''
+        @functools.wraps(instance)
+        def check(self,*args,**kargs):
+            if self.dead:
+                raise OBIDeactivatedInstanceError()            
+            return instance(self,*args,**kargs)
+        return check
+    
     cdef inline size_t cid(self) :
         return <size_t>(self._pointer)
     
@@ -50,7 +64,7 @@ cdef class OBIWrapper(OBIObject) :
         return self._pointer != NULL
 
 
-    cpdef close(self):
+    def close(self):
         if (self._pointer != NULL):
             OBIObject.close(self)
             del __c_cython_mapping__[<size_t>self._pointer]
@@ -68,6 +82,9 @@ cdef class OBIWrapper(OBIObject) :
         '''
         self.close()
 
+    @property
+    def dead(self):
+        return self._pointer==NULL
     
     @staticmethod
     cdef object new_wrapper(type constructor, void* pointer) :

@@ -10,7 +10,6 @@ cdef class OBIObject:
    
     cdef register(self, OBIObject object)
     cdef unregister(self, OBIObject object)
-    cpdef close(self)
 
 
 cdef class OBIWrapper(OBIObject):
@@ -24,5 +23,5 @@ cdef class OBIWrapper(OBIObject):
     cdef object new_wrapper(type constructor, void* pointer)
 
 
-cdef class OBIObjectClosedInstance(Exception):
+cdef class OBIDeactivatedInstanceError(Exception):
     pass
