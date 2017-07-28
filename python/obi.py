@@ -41,7 +41,8 @@ default_config = { 'software'       : "The OBITools",
                    "nastring"       : b"NA",
                    "stripwhite"     : True,
                    "blanklineskip"  : True,
-                   "commentchar"    : b"#"
+                   "commentchar"    : b"#",
+                   "nocreatedms"    : False
                   }
 
 root_config_name='obi'

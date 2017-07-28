@@ -168,6 +168,14 @@ def __addOutputOption(optionManager):
                     dest='obi:outputURI',  
                     metavar='OUTPUT', 
                     help='Data destination URI')
+    
+    group = optionManager.add_argument_group("Management of DMS for output")
+
+    group.add_argument('--no-create-dms',
+                 action="store_true", dest="obi:nocreatedms",
+                 default=False,
+                 help="Don't create an output DMS is it is not existing")
+
 
 def addMinimalOutputOption(optionManager):
     __addOutputOption(optionManager)
