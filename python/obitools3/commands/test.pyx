@@ -18,16 +18,16 @@ import string
 import random
 
 
-VIEW_TYPES = ["", "NUC_SEQS_VIEW"]
+VIEW_TYPES = [b"", b"NUC_SEQS_VIEW"]
 COL_TYPES = [OBI_INT, OBI_FLOAT, OBI_BOOL, OBI_CHAR, OBI_STR, OBI_SEQ]
-NUC_SEQUENCE_COLUMN = "NUC_SEQ"
-ID_COLUMN = "ID"
-DEFINITION_COLUMN = "DEFINITION"
-QUALITY_COLUMN = "QUALITY"    
+NUC_SEQUENCE_COLUMN = b"NUC_SEQ"
+ID_COLUMN = b"ID"
+DEFINITION_COLUMN = b"DEFINITION"
+QUALITY_COLUMN = b"QUALITY"    
 SPECIAL_COLUMNS = [NUC_SEQUENCE_COLUMN, ID_COLUMN, DEFINITION_COLUMN, QUALITY_COLUMN]
 
 #TAXDUMP = "" TODO path=?
-TAXTEST = "taxtest"
+TAXTEST = b"taxtest"
  
 NAME_MAX_LEN = 200
 COL_COMMENTS_MAX_LEN = 2048
@@ -94,7 +94,7 @@ def random_str_with_max_len(max_len):
 
 
 def random_bytes_with_max_len(max_len):
-    return str2bytes(''.join(random.choice(string.ascii_lowercase) for i in range(random_length(max_len))))
+    return str2bytes(random_str_with_max_len(max_len))
 
  
 def random_column(infos):
@@ -102,17 +102,17 @@ def random_column(infos):
  
  
 def random_unique_name(infos):
-    name = ""
-    while name == "" or name in infos['unique_names'] :
-        name = random_str_with_max_len(NAME_MAX_LEN)
+    name = b""
+    while name == b"" or name in infos['unique_names'] :
+        name = random_bytes_with_max_len(NAME_MAX_LEN)
     infos['unique_names'].append(name)
     return name
  
  
 def random_unique_element_name(config, infos):
-    name = ""
-    while name == "" or name in infos['unique_names'] :
-        name = random_str_with_max_len(config['test']['elt_name_max_len'])
+    name = b""
+    while name == b"" or name in infos['unique_names'] :
+        name = random_bytes_with_max_len(config['test']['elt_name_max_len'])
     infos['unique_names'].append(name)
     return name
  
@@ -128,7 +128,7 @@ def test_set_and_get(config, infos):
     col = infos['view'][col_name]
     element_names = col.elements_names
     data_type = col.data_type
-    if data_type == "OBI_QUAL" :
+    if data_type == b"OBI_QUAL" :
         print_test(config, "-")
         return
     idx = random_int(config)
@@ -217,7 +217,7 @@ def fill_column(config, infos, col) :
 
 
 def create_random_column(config, infos) :
-    alias = random.choice(['', random_unique_name(infos)])
+    alias = random.choice([b'', random_unique_name(infos)])
     nb_elements_per_line=random.randint(1, config['test']['maxelts'])
     elements_names = []
     for i in range(nb_elements_per_line) :
@@ -235,7 +235,7 @@ def create_random_column(config, infos) :
                                alias=alias
                                )   
     
-    if alias != '' :
+    if alias != b'' :
         assert infos['view'][alias] == column
     else :
         assert infos['view'][name] == column
@@ -257,7 +257,7 @@ def random_new_view(config, infos, first=False):
         infos['view_names'].append(infos['view'].name)
         infos['view'].close()
         v_to_clone = View.open(infos['dms'], random.choice(infos["view_names"]))
-        v_type = ""
+        v_type = b""
         print_test(config, "View to clone: ")
         print_test(config, repr(v_to_clone))
         create_line_selection = random_bool(config)
@@ -271,15 +271,15 @@ def random_new_view(config, infos, first=False):
         v_type = random_view_type()
      
     if line_selection is not None :
-        infos['view'] = line_selection.materialize(random_unique_name(infos), comments=random_str_with_max_len(config['test']['commentsmaxlen']))
+        infos['view'] = line_selection.materialize(random_unique_name(infos), comments=random_bytes_with_max_len(config['test']['commentsmaxlen']))
     elif v_to_clone is not None :
-        infos['view'] = v_to_clone.clone(random_unique_name(infos), comments=random_str_with_max_len(config['test']['commentsmaxlen']))
+        infos['view'] = v_to_clone.clone(random_unique_name(infos), comments=random_bytes_with_max_len(config['test']['commentsmaxlen']))
     else :
         if v_type == "NUC_SEQS_VIEW" :
-            infos['view'] = View_NUC_SEQS.new(infos['dms'], random_unique_name(infos), comments=random_str_with_max_len(config['test']['commentsmaxlen']))   # TODO quality column
+            infos['view'] = View_NUC_SEQS.new(infos['dms'], random_unique_name(infos), comments=random_bytes_with_max_len(config['test']['commentsmaxlen']))   # TODO quality column
         else :
-            infos['view'] = View.new(infos['dms'], random_unique_name(infos), comments=random_str_with_max_len(config['test']['commentsmaxlen']))   # TODO quality column
-            
+            infos['view'] = View.new(infos['dms'], random_unique_name(infos), comments=random_bytes_with_max_len(config['test']['commentsmaxlen']))   # TODO quality column
+    
     print_test(config, repr(infos['view']))
     if v_to_clone is not None :
         if line_selection is None:

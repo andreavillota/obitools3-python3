@@ -16,7 +16,6 @@ cdef class Taxonomy(OBIWrapper) :
     cpdef get_taxon_by_idx(self, int idx)
     cpdef write(self, str prefix)
     cpdef int add_taxon(self, str name, str rank_name, int parent_taxid, int min_taxid=*)
-    cpdef close(self)
  
 cdef class Taxon :
     cdef ecotx_t*      _pointer
