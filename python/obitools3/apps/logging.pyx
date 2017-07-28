@@ -42,5 +42,7 @@ cpdef getLogger(dict config):
     rootlogger.setLevel(loglevel)
     
     config[root]['logger']=rootlogger
-    
+    config[root]['verbose']=True
+        
     return rootlogger
+

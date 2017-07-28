@@ -2,8 +2,8 @@ def __addInputOption(optionManager):
     
     optionManager.add_argument(
                     dest='obi:inputURI',  
-                    metavar='index', 
-                    help='index root filename (produced by the oa index command)')
+                    metavar='INPUT', 
+                    help='Data source URI')
     
 
     group = optionManager.add_argument_group("Restriction to a sub-part options",
@@ -23,7 +23,12 @@ def __addInputOption(optionManager):
                      type=int,
                      help="treat only N sequences")
 
-
+    group.add_argument('--na-string',
+                     action="store", dest="obi:nastring",
+                     default=b"NA",
+                     type=bytes,
+                     help="String associated to Non Available (NA) values")
+    
 
 def __addSequenceInputOption(optionManager):
     group = optionManager.add_argument_group("Input format options for sequence files")
@@ -124,12 +129,6 @@ def __addTabularInputOption(optionManager):
                      type=bytes,
                      help="Decimal separator")
     
-    group.add_argument('--na-string',
-                     action="store", dest="obi:nastring",
-                     default=b"NA",
-                     type=bytes,
-                     help="String associated to Non Available (NA) values")
-    
     group.add_argument('--strip-white',
                      action="store_false", dest="obi:stripwhite",
                      default=True,
@@ -161,3 +160,14 @@ def addAllInputOption(optionManager):
     __addInputOption(optionManager)
     __addSequenceInputOption(optionManager)
     __addTabularInputOption(optionManager)
+    
+    
+def __addOutputOption(optionManager):
+    
+    optionManager.add_argument(
+                    dest='obi:outputURI',  
+                    metavar='OUTPUT', 
+                    help='Data destination URI')
+
+def addMinimalOutputOption(optionManager):
+    __addOutputOption(optionManager)
