@@ -147,11 +147,8 @@ def run(config):
     inputs = uopen(config['import']['filename'])
 
     # Create or open DMS
-    try:
-        d = DMS.test_open(config['obi']['defaultdms'])
-    except :
-        d = DMS.new(config['obi']['defaultdms'])
-
+    d = DMS.open_or_new(config['obi']['defaultdms'])
+    
     get_quality = False
     NUC_SEQS_view = False
     if config['import']['seqinformat']=='fasta':

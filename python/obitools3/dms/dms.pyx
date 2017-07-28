@@ -5,9 +5,9 @@ from libc.stdlib  cimport free
 from cpython.list cimport PyList_Size
 
 from .capi.obidms cimport obi_open_dms, \
-                          obi_test_open_dms, \
                           obi_create_dms, \
                           obi_close_dms, \
+                          obi_dms_exists, \
                           obi_dms_get_full_path
                                                       
 from .capi.obitypes cimport const_char_p
@@ -29,6 +29,29 @@ cdef class DMS(OBIWrapper):
     cdef inline OBIDMS_p pointer(self):
         return <OBIDMS_p>(self._pointer)
     
+    @staticmethod
+    def open_or_new(object dms_name) :
+        cdef OBIDMS_p pointer
+        cdef DMS dms
+        cdef bytes dms_name_b = tobytes(dms_name)
+        if DMS.exists(dms_name_b) :
+            pointer = obi_open_dms(<const_char_p> dms_name_b)      
+        else :
+            pointer = obi_create_dms(<const_char_p> dms_name_b)  
+        if pointer == NULL :
+            raise Exception("Failed opening or creating an OBIDMS")
+        dms = OBIWrapper.new_wrapper(DMS, pointer)
+        return dms
+    
+    @staticmethod
+    def exists(object dms_name):
+        cdef bytes dms_name_b = tobytes(dms_name)
+        cdef int rep
+        rep = obi_dms_exists(dms_name_b)
+        if rep < 0 :
+            raise RuntimeError("Error checking if a DMS exists")
+        else :
+            return bool(rep)
     
     @staticmethod
     def new(object dms_name) :
@@ -51,19 +74,6 @@ cdef class DMS(OBIWrapper):
         if pointer == NULL :
             raise Exception("Failed opening an OBIDMS")
         dms = OBIWrapper.new_wrapper(DMS, pointer)
-        return dms
-   
-
-    @staticmethod
-    def test_open(object dms_name) :
-        cdef OBIDMS_p pointer
-        cdef DMS dms
-        cdef bytes dms_name_b = tobytes(dms_name)
-        pointer = obi_test_open_dms(<const_char_p> dms_name_b)      
-        if pointer != NULL :
-            dms = OBIWrapper.new_wrapper(DMS, pointer)
-        else :
-            dms = None
         return dms
     
     

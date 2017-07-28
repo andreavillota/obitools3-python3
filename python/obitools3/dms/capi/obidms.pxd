@@ -12,6 +12,7 @@ cdef extern from "obidms.h" nogil:
     OBIDMS_p obi_open_dms(const_char_p dms_path)
     OBIDMS_p obi_test_open_dms(const_char_p dms_path)
     OBIDMS_p obi_create_dms(const_char_p dms_path)
+    int obi_dms_exists(const char* dms_path)
     int obi_close_dms(OBIDMS_p dms)
     char* obi_dms_get_dms_path(OBIDMS_p dms)
     char* obi_dms_get_full_path(OBIDMS_p dms, const_char_p path_name)
