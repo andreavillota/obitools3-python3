@@ -169,11 +169,65 @@ typedef struct OBIDMS_avl_group {
 } OBIDMS_avl_group_t, *OBIDMS_avl_group_p;
 
 
+
+/**
+ * @brief Function building the complete AVL name for an AVL with an associated index (for AVL groups).
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param avl_name The base name of the AVL tree.
+ * @param avl_idx The index associated with that AVL.
+ *
+ * @returns A pointer to the complete name of the AVL.
+ * @retval NULL if an error occurred.
+ *
+ * @since April 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* obi_build_avl_name_with_idx(const char* avl_name, int avl_idx);
+
+
+/**
+ * @brief Function building the full path of an AVL tree file.
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param dms A pointer to the OBIDMS to which the AVL tree belongs.
+ * @param avl_name The name of the AVL tree.
+ * @param avl_idx The index of the AVL if it's part of an AVL group, or -1 if not.
+ *
+ * @returns A pointer to the full path of the file where the AVL tree is stored.
+ * @retval NULL if an error occurred.
+ *
+ * @since May 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* obi_get_full_path_of_avl_file_name(OBIDMS_p dms, const char* avl_name, int avl_idx);
+
+
+/**
+ * @brief Function building the file name for an AVL data file.
+ *
+ * @warning The returned pointer has to be freed by the caller.
+ *
+ * @param dms A pointer to the OBIDMS to which the AVL tree belongs.
+ * @param avl_name The name of the AVL tree.
+ * @param avl_idx The index of the AVL if it's part of an AVL group, or -1 if not.
+ *
+ * @returns A pointer to the full path of the file where the data referred to by the AVL tree is stored.
+ * @retval NULL if an error occurred.
+ *
+ * @since May 2016
+ * @author Celine Mercier (celine.mercier@metabarcoding.org)
+ */
+char* obi_get_full_path_of_avl_data_file_name(OBIDMS_p dms, const char* avl_name, int avl_idx);
+
+
 /**
  * @brief Checks if an AVL tree or AVL tree group already exists or not.
  *
  * @param dms The OBIDMS to which the AVL tree or AVL tree group belongs.
- * @param avl_name The name of the AVL treeor the base name of the AVL tree group.
+ * @param avl_name The name of the AVL tree or the base name of the AVL tree group.
  *
  * @returns A value indicating whether the AVL tree or AVL tree group exists or not.
  * @retval 1 if the AVL tree or AVL tree group exists.
