@@ -37,6 +37,8 @@ from ..capi.obitypes cimport is_a_DNA_seq, \
                              OBI_SEQ, \
                              OBI_STR
 
+from ..capi.obidms cimport obi_import_view
+
 import importlib
 import inspect
 import pkgutil
@@ -52,7 +54,13 @@ cdef class View(OBIWrapper) :
     def get_view_class(bytes view_type):
         global __VIEW_CLASS__
         return __VIEW_CLASS__.get(view_type, View) 
-     
+ 
+ 
+    @staticmethod
+    def import_view(object dms_1, object dms_2, object view_name_1, object view_name_2):
+        if obi_import_view(tobytes(dms_1), tobytes(dms_2), tobytes(view_name_1), tobytes(view_name_2)) < 0 :
+            raise Exception("Error importing a view")
+    
     
     @staticmethod
     def new(DMS dms, 

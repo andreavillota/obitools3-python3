@@ -1,6 +1,7 @@
 #cython: language_level=3
 
-from .obitypes cimport const_char_p
+from .obitypes cimport const_char_p, \
+                       obiversion_t
 
 cdef extern from "obidms.h" nogil:
     struct OBIDMS_t:
@@ -17,4 +18,5 @@ cdef extern from "obidms.h" nogil:
     char* obi_dms_get_dms_path(OBIDMS_p dms)
     char* obi_dms_get_full_path(OBIDMS_p dms, const_char_p path_name)
 
-
+    obiversion_t obi_import_column(const char* dms_path_1, const char* dms_path_2, const char* column_name, obiversion_t version_number)
+    int obi_import_view(const char* dms_path_1, const char* dms_path_2, const char* view_name_1, const char* view_name_2)
