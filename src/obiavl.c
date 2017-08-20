@@ -2479,7 +2479,7 @@ index_t obi_avl_group_add(OBIDMS_avl_group_p avl_group, Obi_blob_p value)
 	if (index_in_avl < 0)
 		return -1;
 
-	bloom_add(&((((avl_group->sub_avls)[avl_group->last_avl_idx])->header)->bloom_filter), value, obi_blob_sizeof(value))
+	bloom_add(&((((avl_group->sub_avls)[avl_group->last_avl_idx])->header)->bloom_filter), value, obi_blob_sizeof(value));
 
 	// Build the index containing the AVL index
 	index_with_avl = avl_group->last_avl_idx;
