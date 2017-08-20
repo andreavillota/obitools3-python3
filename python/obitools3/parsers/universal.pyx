@@ -41,11 +41,11 @@ def entryIteratorFactory(lineiterator,
     if isinstance(lineiterator, LineBuffer):
         lb=lineiterator
     else:
-        lb=LineBuffer(lineiterator,buffersize)
-        
+        lb=LineBuffer(lineiterator, buffersize)
+
     i = iter(lb)
         
-    first=next(i)
+    first=next(i)    
 
     format=b"tabular"
     
@@ -61,26 +61,29 @@ def entryIteratorFactory(lineiterator,
         format=b"ecopcrfile"
     elif is_ngsfilter_line(first):
         format=b"ngsfilter"
-        
+    
+    # TODO Temporary fix
+    first=None
+    lineiterator.seek(0)
+    
     if format==b'fasta':
         if seqtype == b'nuc':
             return (fastaNucIterator(lineiterator,
-                                    skip,only,
-                                    first),
+                                    skip=skip,only=only,
+                                    firstline=first,
+                                    buffersize=buffersize),
                     Nuc_Seq)
         else:
             raise NotImplementedError()
     elif format==b'fastq':
             return (fastqIterator(lineiterator,
-                                 skip,only,
-                                 qualityoffset,
-                                 first),
+                                 skip=skip,only=only,
+                                 qualityoffset=qualityoffset,
+                                 noquality=noquality,
+                                 firstline=first,
+                                 buffersize=buffersize),
                     Nuc_Seq)
                     
             
     raise NotImplementedError('File format not yet implemented')
 
-
-        
-
-    

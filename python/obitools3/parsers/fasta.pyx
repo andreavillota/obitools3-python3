@@ -6,7 +6,9 @@ Created on 30 mars 2016
 @author: coissac
 '''
 
-from obitools3.dms.obiseq import Nuc_Seq
+import types
+
+from obitools3.dms.obiseq cimport Nuc_Seq
 
 
 def fastaIterator(lineiterator, 
@@ -48,7 +50,7 @@ def fastaIterator(lineiterator,
     
     while True:
         
-        if read >= ionly:
+        if ionly >= 0 and read >= ionly:
             break
                 
         while skipped < skip :
@@ -79,7 +81,7 @@ def fastaIterator(lineiterator,
     #                       definition,
     #                       tags=tags,
     #                       )
-                
+          # TODO      
         yield { "id"         : ident,
                 "definition" : definition,
                 "sequence"   : sequence,
@@ -105,65 +107,65 @@ def fastaNucIterator(lineiterator,
     cdef list       s
     cdef bytes      sequence
     cdef int        lines_to_skip, ionly, read
-#    cdef OBI_Seq    seq
+    cdef Nuc_Seq    seq
     
     if only is None:
-        ionly=-1
+        ionly = -1
     else:
-        ionly=int(only)
+        ionly = int(only)
 
-    if isinstance(lineiterator,(str,bytes)):
+    if isinstance(lineiterator, (str, bytes)):
         lineiterator=uopen(lineiterator)
     
+    if isinstance(lineiterator, types.GeneratorType):
+        iterator = lineiterator
     if isinstance(lineiterator, LineBuffer):
-        lb=lineiterator
+        iterator = iter(lineiterator)
     else:
-        lb=LineBuffer(lineiterator,buffersize)
-
+        iterator = iter(LineBuffer(lineiterator, buffersize))
 
     skipped = 0
     read = 0
-    i = iter(lb)
     
     if firstline is None:
-        line = next(i)
+        line = next(iterator)
     else:
-        line = firstline
-        
+        line = firstline       
+    
     while True:
-        
-        if read >= ionly:
+                
+        if ionly >= 0 and read >= ionly:
             break
-       
+                
         while skipped < skip :
-            line = next(i)
+            line = next(iterator)
             try:
                 while line[0]!='>':
-                    line = next(i)
+                    line = next(iterator)
             except StopIteration:
                 pass
             skipped += 1
 
         ident,tags,definition = parseHeader(line)
         s = []
-        line = next(i)
-        
+        line = next(iterator)
+    
         try:
             while line[0]!='>':
                 s.append(str2bytes(line)[0:-1])
-                line = next(i)
+                line = next(iterator)
         except StopIteration:
             pass
         
         sequence  = b"".join(s)        
         
-#        seq = 
         seq = Nuc_Seq(ident,
                       sequence,
-                      definition,
-                      None,-1,
-                      tags)
-        
+                      definition=definition,
+                      quality=None,
+                      offset=-1,
+                      tags=tags)
+            
         yield seq
         
 #         yield { "id"         : ident,
