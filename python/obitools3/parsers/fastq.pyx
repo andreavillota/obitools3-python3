@@ -6,7 +6,7 @@ Created on 30 mars 2016
 @author: coissac
 '''
 
-from obitools3.dms.obiseq import Nuc_Seq
+from obitools3.dms.obiseq cimport Nuc_Seq
 
 
 def fastqIterator(lineiterator, 
@@ -74,12 +74,11 @@ def fastqWithQualityIterator(lineiterator,
     else:
         hline = firstline
         
-
     for line in i:
         
-        if read >= ionly:
+        if ionly >= 0 and read >= ionly:
             break
-       
+        
         ident,tags,definition = parseHeader(hline)
         sequence  = str2bytes(line[0:-1])
         next(i)
@@ -87,9 +86,10 @@ def fastqWithQualityIterator(lineiterator,
 
         seq = Nuc_Seq(ident,
                       sequence,
-                      definition,
-                      quality,qualityoffset,
-                      tags)
+                      definition=definition,
+                      quality=quality,
+                      offset=qualityoffset,
+                      tags=tags)
         
         yield seq
 
@@ -149,22 +149,23 @@ def fastqWithoutQualityIterator(lineiterator,
         hline = next(i)
     else:
         hline = firstline
-            
+    
     for line in i:
- 
-        if read >= ionly:
+                
+        if ionly >= 0 and read >= ionly:
             break
        
         ident,tags,definition = parseHeader(hline)
         sequence  = str2bytes(line[0:-1])
         next(i)
         next(i)
-
+                
         seq = Nuc_Seq(ident,
                       sequence,
-                      definition,
-                      None,-1,
-                      tags)
+                      definition=definition,
+                      quality=None,
+                      offset=-1,
+                      tags=tags)
         
         yield seq
 
