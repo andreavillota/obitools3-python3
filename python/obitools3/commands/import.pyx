@@ -90,9 +90,7 @@ def run(config):
         v = View_NUC_SEQS
     else:
         v= View 
-        
-    print(v)
-    
+            
     output = open_uri(config['obi']['outputURI'],
                       input=False,
                       newviewtype=v)
