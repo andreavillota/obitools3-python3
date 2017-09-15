@@ -140,7 +140,7 @@ typedef struct Obiview {
  * Fails if a view with the same name already exists.
  *
  * @param dms A pointer on the OBIDMS.
- * @param view_name The unique name of the view.
+ * @param view_name The unique name of the view. Can not be 'taxonomy' (used for URIs).
  * @param view_to_clone Eventually a pointer on the opened view to clone to create the new one, if there is one. NULL if not.
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
@@ -165,7 +165,7 @@ Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_cl
  * Fails if a view with the same name already exists.
  *
  * @param dms A pointer on the OBIDMS.
- * @param view_name The unique name of the new view.
+ * @param view_name The unique name of the new view. Can not be 'taxonomy' (used for URIs).
  * @param view_to_clone_name The name of the view to clone stored in the view file of the OBIDMS.
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
@@ -193,7 +193,7 @@ Obiview_p obi_new_view_cloned_from_name(OBIDMS_p dms, const char* view_name, con
  * 	- QUALITY_COLUMN   	  where sequence qualities are stored
  *
  * @param dms A pointer on the OBIDMS.
- * @param view_name The unique name of the view.
+ * @param view_name The unique name of the view. Can not be 'taxonomy' (used for URIs).
  * @param view_to_clone Eventually a pointer on the opened view to clone to create the new one, if there is one. NULL if not.
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
@@ -227,7 +227,7 @@ Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const char* view_name, Obiview_p v
  * 	- QUALITY_COLUMN   	  where sequence qualities are stored
  *
  * @param dms A pointer on the OBIDMS.
- * @param view_name The unique name of the new view.
+ * @param view_name The unique name of the new view. Can not be 'taxonomy' (used for URIs).
  * @param view_to_clone_name The name of the view to clone stored in the view file of the OBIDMS.
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
@@ -250,7 +250,7 @@ Obiview_p obi_new_view_nuc_seqs_cloned_from_name(OBIDMS_p dms, const char* view_
  *
  * @param dms A pointer on the OBIDMS.
  * @param view_to_clone A pointer on the opened view to clone to create the new one.
- * @param view_name The unique name of the new view.
+ * @param view_name The unique name of the new view. Can not be 'taxonomy' (used for URIs).
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
  * @param comments Eventually, comments to associate with the view. NULL if not.
@@ -272,7 +272,7 @@ Obiview_p obi_clone_view(OBIDMS_p dms, Obiview_p view_to_clone, const char* view
  *
  * @param dms A pointer on the OBIDMS.
  * @param view_to_clone_name The name of the view to clone.
- * @param view_name The unique name of the new view.
+ * @param view_name The unique name of the new view. Can not be 'taxonomy' (used for URIs).
  * @param line_selection Eventually a pointer on a list of indexes corresponding to a line selection to use with the view to clone
  * 						 if there is one. NULL if there is no line selection or no view to clone.
  * @param comments Eventually, comments to associate with the view. NULL if not.
