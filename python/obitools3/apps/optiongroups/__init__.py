@@ -144,7 +144,17 @@ def __addTabularInputOption(optionManager):
                      default=b"#",
                      type=bytes,
                      help="Lines starting by this char are considered as comment")
-  
+
+def __addTaxonomyInputOption(optionManager):
+    group = optionManager.add_argument_group("Input format options for taxonomy")
+
+    group.add_argument('--taxonomy',
+                     action="store", dest="obi:taxoURI",
+                     default=None,
+                     help="Taxonomy URI")
+    
+    #TODO option bool to download taxo if URI doesn't exist
+    
 def addMinimalInputOption(optionManager):
     __addInputOption(optionManager)
     
@@ -155,11 +165,15 @@ def addSequenceInputOption(optionManager):
 def addTabularInputOption(optionManager):
     __addInputOption(optionManager)
     __addTabularInputOption(optionManager)
-    
+
+def addTaxonomyInputOption(optionManager):
+    __addTaxonomyInputOption(optionManager)
+
 def addAllInputOption(optionManager):
     __addInputOption(optionManager)
     __addSequenceInputOption(optionManager)
     __addTabularInputOption(optionManager)
+    __addTaxonomyInputOption(optionManager)
     
     
 def __addOutputOption(optionManager):
