@@ -25,8 +25,13 @@ cdef extern from "obidms_taxonomy.h" nogil:
         ecotx_t* taxon
 
 
+    struct ecorankidx_t :   
+        int32_t  count
+        char**   label
+
+
     struct OBIDMS_taxonomy_t :
-#        ecorankidx_t* ranks
+        ecorankidx_t* ranks
 #        econameidx_t* names
         ecotxidx_t*   taxa
 
@@ -63,3 +68,5 @@ cdef extern from "obidms_taxonomy.h" nogil:
 
     int obi_taxo_add_preferred_name_with_taxon(OBIDMS_taxonomy_p tax, ecotx_t* taxon, const char* preferred_name)
 
+    const char* obi_taxo_rank_index_to_label(int32_t rank_idx, ecorankidx_t* ranks)
+    

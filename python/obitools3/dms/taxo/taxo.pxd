@@ -8,15 +8,23 @@ from ..object cimport OBIWrapper
 
 
 cdef class Taxonomy(OBIWrapper) :
-    cdef str  _name     # TODO keep as bytes?
-    cdef DMS  _dms
+    cdef bytes  _name
+    cdef DMS    _dms
+    cdef list   _ranks
     
     cdef inline OBIDMS_taxonomy_p pointer(self)
 
-    cpdef get_taxon_by_idx(self, int idx)
-    cpdef write(self, str prefix)
+    cpdef Taxon get_taxon_by_idx(self, int idx)
+    cpdef Taxon get_taxon_by_taxid(self, int taxid)
+    cpdef write(self, object prefix)
     cpdef int add_taxon(self, str name, str rank_name, int parent_taxid, int min_taxid=*)
- 
+    cpdef object get_species(self, int taxid)
+    cpdef object get_genus(self, int taxid)
+    cpdef object get_family(self, int taxid)
+    cpdef bytes get_scientific_name(self, int taxid)
+    cpdef bytes get_rank(self, int taxid)
+
+    
 cdef class Taxon :
-    cdef ecotx_t*      _pointer
+    cdef ecotx_t*  _pointer
     cdef Taxonomy  _tax
