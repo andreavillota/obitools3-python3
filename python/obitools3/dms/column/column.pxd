@@ -39,7 +39,7 @@ cdef class Column_line:
     cdef Column    _column
     cdef index_t   _index
 
-    cpdef update(self, data)
+    cpdef update(self, object data)
      
     
 cdef register_column_class(obitype_t obitype,
