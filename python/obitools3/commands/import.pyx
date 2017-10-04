@@ -79,6 +79,7 @@ def run(config):
     cdef   list        old_elements_names
     cdef   list        new_elements_names
     cdef   ProgressBar pb
+    cdef   bytes       NA_value
     global             obi_errno
         
     
@@ -101,6 +102,8 @@ def run(config):
     pb = ProgressBar(1000000, config, seconde=5)   # TODO should be number of records in file
     
     iseq = input[1]
+    
+    NA_value = config['obi']['nastring']
     
     get_quality = False
     NUC_SEQS_view = False
@@ -141,9 +144,9 @@ def run(config):
             if tag != b"ID" and tag != b"DEFINITION" and tag != b"NUC_SEQ" and tag != b"QUALITY" :  # TODO hmmm... 
                                 
                 value = seq[tag]
-                 
+                                
                 # Check NA value
-                if value == config['obi']['nastring'] :
+                if value == NA_value :
                     value = None
                  
                 if tag not in dcols :
