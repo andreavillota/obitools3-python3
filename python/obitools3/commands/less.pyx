@@ -2,6 +2,7 @@
 
 from obitools3.apps.optiongroups import addSequenceInputOption
 from obitools3.uri.decode import open_uri
+from obitools3.dms import DMS
 
  
 __title__="Less equivalent"
@@ -25,7 +26,9 @@ def run(config):
     
     cdef object entries
     cdef int    n
-
+    
+    DMS.obi_atexit()
+    
     input = open_uri(config['obi']['inputURI'])
        
     entries = input[1]
