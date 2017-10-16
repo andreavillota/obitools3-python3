@@ -1,14 +1,15 @@
 #cython: language_level=3
 
 
-from libc.stdlib  cimport free
+from libc.stdlib  cimport free, atexit
 from cpython.list cimport PyList_Size
 
 from .capi.obidms cimport obi_open_dms, \
                           obi_create_dms, \
                           obi_close_dms, \
                           obi_dms_exists, \
-                          obi_dms_get_full_path
+                          obi_dms_get_full_path, \
+                          obi_close_atexit
                                                       
 from .capi.obitypes cimport const_char_p
                             
@@ -29,6 +30,10 @@ cdef class DMS(OBIWrapper):
     
     cdef inline OBIDMS_p pointer(self):
         return <OBIDMS_p>(self._pointer)
+    
+    @staticmethod
+    def obi_atexit():
+        atexit(obi_close_atexit)
     
     @staticmethod
     def open_or_new(object dms_name) :
