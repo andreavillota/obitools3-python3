@@ -10,6 +10,7 @@ from ..capi.obiview cimport Alias_column_pair_p, \
                             obi_new_view, \
                             obi_open_view, \
                             obi_clone_view, \
+                            obi_rollback_view, \
                             obi_save_and_close_view, \
                             obi_view_get_pointer_on_column_in_view, \
                             obi_view_delete_column, \
@@ -69,7 +70,7 @@ cdef class View(OBIWrapper) :
 
         cdef bytes view_name_b = tobytes(view_name)
         cdef bytes comments_b
-        cdef str message
+        cdef str   message
         cdef void* pointer
 
         cdef View view  # @DuplicatedSignature
@@ -103,7 +104,7 @@ cdef class View(OBIWrapper) :
         cdef bytes view_name_b = tobytes(view_name)
         cdef bytes comments_b
         cdef void* pointer
-        cdef View view
+        cdef View  view
         
         if not self.active() :
             raise OBIDeactivatedInstanceError()
@@ -231,8 +232,8 @@ cdef class View(OBIWrapper) :
         
         # Remove the column from the view which closes the C structure
         if obi_view_delete_column(self.pointer(), column_name_b) < 0 :
-            raise Exception("Problem deleting column %s from a view",
-                            bytes2str(column_name_b))
+            raise RollbackException("Problem deleting column %s from a view",
+                            bytes2str(column_name_b), self)
 
 
     cpdef rename_column(self, 
@@ -249,9 +250,9 @@ cdef class View(OBIWrapper) :
         if (obi_view_create_column_alias(self.pointer(), 
                                          tobytes(current_name_b), 
                                          tobytes(new_name_b)) < 0) :
-            raise Exception("Problem in renaming column %s to %s" % (
+            raise RollbackException("Problem in renaming column %s to %s" % (
                                 bytes2str(current_name_b),
-                                bytes2str(new_name_b)))
+                                bytes2str(new_name_b)), self)
 
 
     # TODO warning, not multithreading compliant
@@ -434,7 +435,7 @@ cdef class Line :
         
         if column_name_b not in self._view :
             if value == None :
-                raise Exception("Trying to create a column from a None value (can't guess type)")
+                raise RollbackException("Trying to create a column from a None value (can't guess type)", self)
             value_type = type(value)
             if value_type == int :
                 value_obitype = OBI_INT
@@ -454,7 +455,7 @@ cdef class Line :
                 elif (len(value) > 1) :
                     value_obitype = OBI_STR
             else :
-                raise Exception("Could not guess the type of a value to create a new column")
+                raise RollbackException("Could not guess the type of a value to create a new column", self)
             
             Column.new_column(self._view, column_name_b, value_obitype)
  
@@ -617,6 +618,19 @@ cdef class Line_selection(list):
         view._dms.register(view)
                 
         return view
+
+
+#############################################################
+
+
+class RollbackException(Exception):
+    def __init__(self, message, View view):
+        super(RollbackException, self).__init__(message)
+        if obi_rollback_view(<Obiview_p>(view.pointer())) < 0 :
+            raise Exception("Error rollbacking view")
+        if view.active() :
+            view._dms.unregister(view)
+            OBIWrapper.close(view)
 
 
 #############################################################

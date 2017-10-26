@@ -28,39 +28,15 @@
 #define DEBUG_LEVEL 0	// TODO has to be defined somewhere else (cython compil flag?)
 
 
-/**************************************************************************
+
+/**********************************************************************
  *
- * D E C L A R A T I O N   O F   T H E   P R I V A T E   F U N C T I O N S
+ * D E F I N I T I O N   O F   T H E   P U B L I C   F U N C T I O N S
  *
- **************************************************************************/
+ **********************************************************************/
 
 
-/**
- * Internal function building the column directory name from an OBIDMS column name.
- *
- * The function builds the directory name corresponding to an OBIDMS column directory.
- * It checks also that the name is not too long.
- *
- * @warning The returned pointer has to be freed by the caller.
- *
- * @param column_name The name of the OBIDMS column.
- *
- * @returns A pointer to the OBIDMS column directory name.
- * @retval NULL if an error occurred.
- *
- * @since June 2015
- * @author Celine Mercier (celine.mercier@metabarcoding.org)
- */
-static char* build_column_directory_name(const char* column_name);
-
-
-/************************************************************************
- *
- * D E F I N I T I O N   O F   T H E   P R I V A T E   F U N C T I O N S
- *
- ************************************************************************/
-
-static char* build_column_directory_name(const char* column_name)
+char* obi_build_column_directory_name(const char* column_name)
 {
 	char* column_directory_name;
 
@@ -86,12 +62,6 @@ static char* build_column_directory_name(const char* column_name)
 }
 
 
-/**********************************************************************
- *
- * D E F I N I T I O N   O F   T H E   P U B L I C   F U N C T I O N S
- *
- **********************************************************************/
-
 int obi_column_directory_exists(OBIDMS_p dms, const char* column_name)
 {
     struct 	stat buffer;
@@ -100,7 +70,7 @@ int obi_column_directory_exists(OBIDMS_p dms, const char* column_name)
     int 	check_dir;
 
 	// Build and check the directory name
-    column_directory_name = build_column_directory_name(column_name);
+    column_directory_name = obi_build_column_directory_name(column_name);
 	if (column_directory_name == NULL)
 		return -1;
 
@@ -131,7 +101,7 @@ OBIDMS_column_directory_p obi_create_column_directory(OBIDMS_p dms, const char* 
 	char* 	column_directory_name;
 
 	// Build and check the directory name
-	column_directory_name = build_column_directory_name(column_name);
+	column_directory_name = obi_build_column_directory_name(column_name);
 	if (column_directory_name == NULL)
 	{
 		obi_set_errno(OBICOLDIR_UNKNOWN_ERROR);
@@ -165,7 +135,7 @@ OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* co
 	column_directory = NULL;
 
 	// Build and check the directory name
-	column_directory_name = build_column_directory_name(column_name);
+	column_directory_name = obi_build_column_directory_name(column_name);
 	if (column_directory_name == NULL)
 		return NULL;
 

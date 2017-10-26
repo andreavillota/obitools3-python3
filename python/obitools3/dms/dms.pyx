@@ -28,11 +28,11 @@ from .object import OBIWrapper
 
 cdef class DMS(OBIWrapper):    
     
-    cdef inline OBIDMS_p pointer(self):
+    cdef inline OBIDMS_p pointer(self) :
         return <OBIDMS_p>(self._pointer)
     
     @staticmethod
-    def obi_atexit():
+    def obi_atexit() :
         atexit(obi_close_atexit)
     
     @staticmethod
@@ -50,7 +50,7 @@ cdef class DMS(OBIWrapper):
         return dms
     
     @staticmethod
-    def exists(object dms_name):
+    def exists(object dms_name) :
         cdef bytes dms_name_b = tobytes(dms_name)
         cdef int rep
         rep = obi_dms_exists(dms_name_b)
@@ -90,7 +90,6 @@ cdef class DMS(OBIWrapper):
         The `close` method is automatically called by the object destructor.
         '''
         cdef OBIDMS_p pointer = self.pointer()
-        
         if self.active() :
             OBIWrapper.close(self)
             if (obi_close_dms(pointer)) < 0 :

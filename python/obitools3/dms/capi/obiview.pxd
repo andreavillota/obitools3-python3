@@ -102,6 +102,10 @@ cdef extern from "obiview.h" nogil:
     
     int obi_save_and_close_view(Obiview_p view)
 
+    int obi_clean_unfinished_views(OBIDMS_p dms)
+
+    int obi_rollback_view(Obiview_p view)
+
 
     # OBI_INT
     int obi_set_int_with_elt_name_and_col_p_in_view(Obiview_p view,
