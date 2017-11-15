@@ -1,3 +1,4 @@
+../../../src/array_indexer.c
 ../../../src/bloom.c
 ../../../src/char_str_indexer.c
 ../../../src/crc64.c
@@ -12,6 +13,7 @@
 ../../../src/obiblob.c
 ../../../src/obidms_taxonomy.c
 ../../../src/obidms.c
+../../../src/obidmscolumn_array.c
 ../../../src/obidmscolumn_blob.c
 ../../../src/obidmscolumn_bool.c
 ../../../src/obidmscolumn_char.c

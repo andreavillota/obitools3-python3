@@ -22,7 +22,7 @@ cdef class Column(OBIWrapper) :
     cdef inline OBIDMS_column_p pointer(self)
  
     @staticmethod
-    cdef type get_column_class(obitype_t obitype, bint multi_elts)
+    cdef type get_column_class(obitype_t obitype, bint multi_elts, bint tuples)
 
     @staticmethod
     cdef type get_python_type(obitype_t obitype, bint multi_elts)
@@ -44,6 +44,7 @@ cdef class Column_line:
     
 cdef register_column_class(obitype_t obitype,
                            bint multi_elts,
+                           bint tuples,
                            type obiclass, 
                            type python)
 

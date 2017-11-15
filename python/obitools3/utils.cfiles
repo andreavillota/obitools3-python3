@@ -1,3 +1,4 @@
+../../src/array_indexer.c
 ../../src/bloom.c
 ../../src/char_str_indexer.c
 ../../src/crc64.c
@@ -21,6 +22,7 @@
 ../../src/obidmscolumn_qual.c
 ../../src/obidmscolumn_seq.c
 ../../src/obidmscolumn_str.c
+../../src/obidmscolumn_array.c
 ../../src/obidmscolumn.c
 ../../src/obidmscolumndir.c
 ../../src/obierrno.c

@@ -52,6 +52,7 @@ cdef extern from "obitypes.h" nogil:
     extern const_char_p  OBIStr_NA
     extern const_char_p  OBIQual_char_NA
     extern uint8_t*      OBIQual_int_NA
+    extern void*         OBITuple_NA
 
     const_char_p name_data_type(int data_type)
 

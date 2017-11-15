@@ -13,12 +13,20 @@ from ...capi.obiview cimport obi_get_float_with_elt_name_and_col_p_in_view, \
                              obi_get_float_with_elt_idx_and_col_p_in_view, \
                              obi_set_float_with_elt_name_and_col_p_in_view, \
                              obi_set_float_with_elt_idx_and_col_p_in_view, \
+                             obi_get_array_with_col_p_in_view, \
+                             obi_set_array_with_col_p_in_view, \
                              Obiview_p
 
 from ...capi.obidmscolumn cimport OBIDMS_column_p
 
-from ...capi.obitypes     cimport OBI_FLOAT, OBIFloat_NA, obifloat_t
+from ...capi.obitypes     cimport OBI_FLOAT, \
+                                  OBIFloat_NA, \
+                                  OBITuple_NA, \
+                                  obifloat_t
 
+from libc.stdint cimport int32_t
+
+from libc.stdlib  cimport malloc, free
 
 
 cdef class Column_float(Column):
@@ -28,11 +36,13 @@ cdef class Column_float(Column):
             object  column_name,
             index_t nb_elements_per_line=1,
             object  elements_names=None,
+            bint    tuples=False,
             object  comments=b""):
         
         return Column.new_column(view, column_name, OBI_FLOAT,
                                  nb_elements_per_line=nb_elements_per_line, 
                                  elements_names=elements_names, 
+                                 tuples=tuples,
                                  comments=comments)
 
     cpdef object get_line(self, index_t line_nb):
@@ -115,7 +125,67 @@ cdef class Column_multi_elts_float(Column_multi_elts):
                 obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
+cdef class Column_tuples_float(Column):
+    
+    cpdef object get_line(self, index_t line_nb) :
+        global obi_errno
+        cdef   obifloat_t      value
+        cdef   double          value_in_result
+        cdef   object          result
+        cdef   int32_t         i
+        cdef   obifloat_t*     array
+        cdef   int32_t         value_length
+        
+        result = []
+        
+        array = <obifloat_t*>obi_get_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, &value_length)
+        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+
+        if array == OBITuple_NA :
+            return None
+
+        for i in range(value_length) :
+            value = array[i]
+            value_in_result = <double> value
+            result.append(value_in_result)
+        
+        return tuple(result)
+
+
+    cpdef set_line(self, index_t line_nb, object value) :
+        global             obi_errno
+        cdef   obifloat_t* array
+        cdef   int32_t     value_length
+        cdef   int32_t     i, j
+        cdef   object      e
+            
+        value_length = 0
+        if value is not None:
+            for e in value:
+                if e is not None:
+                    value_length+=1
+        if value is None or value_length == 0 :
+            array = <obifloat_t*>OBITuple_NA
+        else:
+            array = <obifloat_t*>malloc(value_length * sizeof(obifloat_t))
+            if array == NULL:
+                raise Exception("Problem allocating memory for an array to store a tuple")
+                #raise RollbackException("Problem allocating memory for an array to store a tuple", self._view) # TODO can't import
+            j=0
+            for i in range(len(value)) :
+                if value[i] is not None:
+                    array[j] = <obifloat_t>(value[i])
+                    j+=1
+                    
+        if obi_set_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, <obifloat_t*> array, sizeof(obifloat_t)*8, value_length) < 0 :
+            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+                    
+        if array != <obifloat_t*>OBITuple_NA:
+            free(array)
+
+
 def register_class():
-    register_column_class(OBI_FLOAT, False, Column_float, float)    # TODO why not double?
-    register_column_class(OBI_FLOAT, True, Column_multi_elts_float, float)    # TODO why not double?
+    register_column_class(OBI_FLOAT, False, False, Column_float, float)    # TODO why not double?
+    register_column_class(OBI_FLOAT, True, False, Column_multi_elts_float, float)    # TODO why not double?
+    register_column_class(OBI_FLOAT, False, True, Column_tuples_float, float)
 

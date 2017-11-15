@@ -31,6 +31,7 @@ cdef extern from "obidmscolumn.h" nogil:
         const_char_p        elements_names
         OBIType_t           returned_data_type
         OBIType_t           stored_data_type
+        bint                tuples
         time_t              creation_date
         obiversion_t        version
         obiversion_t        cloned_from
@@ -60,3 +61,6 @@ cdef extern from "obidmscolumn.h" nogil:
     int obi_close_header(OBIDMS_column_header_p header)
     
     char* obi_get_elements_names(OBIDMS_column_p column)
+    
+    index_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char* element_name)
+

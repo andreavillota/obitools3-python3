@@ -13,13 +13,22 @@ from ...capi.obiview cimport obi_get_bool_with_elt_name_and_col_p_in_view, \
                              obi_get_bool_with_elt_idx_and_col_p_in_view, \
                              obi_set_bool_with_elt_name_and_col_p_in_view, \
                              obi_set_bool_with_elt_idx_and_col_p_in_view, \
+                             obi_get_array_with_col_p_in_view, \
+                             obi_set_array_with_col_p_in_view, \
                              Obiview_p
 
 from ...capi.obidmscolumn cimport OBIDMS_column_p
 
-from ...capi.obitypes     cimport OBI_BOOL, OBIBool_NA, obibool_t
+from ...capi.obitypes cimport OBI_BOOL, \
+                              OBIBool_NA, \
+                              OBITuple_NA, \
+                              obibool_t
 
 from cpython.bool cimport PyBool_FromLong
+
+from libc.stdint cimport int32_t
+
+from libc.stdlib  cimport malloc, free
 
 
 cdef class Column_bool(Column):
@@ -29,10 +38,12 @@ cdef class Column_bool(Column):
             object  column_name,
             index_t nb_elements_per_line=1,
             object  elements_names=None,
+            bint    tuples=False,
             object  comments=b""):
         return Column.new_column(view, column_name, OBI_BOOL,
                           nb_elements_per_line=nb_elements_per_line, 
                           elements_names=elements_names, 
+                          tuples=tuples,
                           comments=comments)
                 
     cpdef object get_line(self, index_t line_nb):
@@ -115,210 +126,67 @@ cdef class Column_multi_elts_bool(Column_multi_elts):
                 obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
+cdef class Column_tuples_bool(Column):
+    
+    cpdef object get_line(self, index_t line_nb) :
+        global obi_errno
+        cdef   obibool_t       value
+        cdef   bint            value_in_result
+        cdef   object          result
+        cdef   int32_t         i
+        cdef   obibool_t*      array
+        cdef   int32_t         value_length
+        
+        result = []
+        
+        array = <obibool_t*>obi_get_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, &value_length)
+        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+
+        if array == OBITuple_NA :
+            return None
+
+        for i in range(value_length) :
+            value = array[i]
+            value_in_result = PyBool_FromLong(value)
+            result.append(value_in_result)
+        
+        return tuple(result)
+
+
+    cpdef set_line(self, index_t line_nb, object value) :
+        global             obi_errno
+        cdef   obibool_t*  array
+        cdef   int32_t     value_length
+        cdef   int32_t     i, j
+        cdef   object      e
+            
+        value_length = 0
+        if value is not None:
+            for e in value:
+                if e is not None:
+                    value_length+=1
+        if value is None or value_length == 0 :
+            array = <obibool_t*>OBITuple_NA
+        else:
+            array = <obibool_t*>malloc(value_length * sizeof(obibool_t))
+            if array == NULL:
+                raise Exception("Problem allocating memory for an array to store a tuple")
+                #raise RollbackException("Problem allocating memory for an array to store a tuple", self._view) # TODO can't import
+            j=0
+            for i in range(len(value)) :
+                if value[i] is not None:
+                    array[j] = <obibool_t>(value[i])
+                    j+=1
+
+        if obi_set_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, <obibool_t*> array, sizeof(obibool_t)*8, value_length) < 0 :
+            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+
+        if array != <obibool_t*>OBITuple_NA:
+            free(array)
+        
+
 def register_class() :
-    register_column_class(OBI_BOOL, False, Column_bool, bool)
-    register_column_class(OBI_BOOL, True, Column_multi_elts_bool, bool)
+    register_column_class(OBI_BOOL, False, False, Column_bool, bool)
+    register_column_class(OBI_BOOL, True, False, Column_multi_elts_bool, bool)
+    register_column_class(OBI_BOOL, False, True, Column_tuples_bool, bool)
 
-
-
-
-
-
-
-
-# cdef class Column_line_bool(Column_line) :
-# 
-#     cdef update_pointer(self):
-#         """
-#         Checks if the obicolumn address changed since the last call and update
-#         if need the `_column_p` and `_data_view` data structure fields.
-#         """
-#         cdef OBIDMS_column_p* column_pp
-#         column_pp = <OBIDMS_column_p*>self._pointer
-#         cdef OBIDMS_column_p column_p = column_pp[0]
-#         
-#         if column_p != self._column_p:
-#             self._column_p  = column_p
-#             self._data_view = (<obibool_t*> (column_p.data)) + \
-#                               self._index * column_p.header.nb_elements_per_line
-#     
-#     @staticmethod                      
-#     cdef bool obibool_t2bool(obibool_t value):
-#         cdef bool      result
-#         
-#         if value == OBIBool_NA :
-#             result = None
-#         else :
-#             result = PyBool_FromLong(value)
-#             
-#         return result
-#     
-#     @staticmethod                      
-#     cdef bool2obibool_t(bool value):
-#         cdef obibool_t result
-#         
-#         if value is None:
-#             result=OBIBool_NA 
-#         else:
-#             result= <obibool_t> <int> value
-#             
-#         return result
-#         
-# 
-#     def __init__(self, Column column, index_t line_nb) :
-#         """
-#         Creates a new `OBIDMS_column_line_bool`
-#         
-#             @param column: an OBIDMS_column instance
-#             @param line_nb: the line in the column 
-#         """
-#         
-#         Column_line.__init__(self, column, line_nb)
-#         self.update_pointer()
-# 
-#         
-#         
-#     cpdef bool get_bool_item_by_name(self, bytes element_name) :
-#         """
-#         Returns the value associated to the name `element_name` of the current line
-#         
-#             @param element_name: a `bytes` instance containing the name of the element
-#             
-#             @return: the `bool` value corresponding to the name
-#         """
-#         cdef char*     cname = element_name
-#         cdef obibool_t value 
-#         global         obi_errno
-#         
-#         self.update_pointer()
-#         
-#         cdef OBIDMS_column_p* column_pp
-#         column_pp = <OBIDMS_column_p*>self._pointer
-#         cdef OBIDMS_column_p column_p = column_pp[0]
-# 
-#         value = obi_column_get_obibool_with_elt_name(column_p,
-#                                                      self._index, 
-#                                                      cname)
-#         
-#         if obi_errno > 0 :
-#             obi_errno = 0
-#             raise KeyError("Cannot access to key %s" % bytes2str(element_name))
-#                     
-#         return Column_line_bool.obibool_t2bool(value)
-# 
-# 
-#     cpdef bool get_bool_item_by_idx(self,index_t index):
-#         """
-#         Returns the value associated to the name `element_name` of the current line
-#         
-#             @param index: a `int` instance containing the index of the element
-#             
-#             @return: the `bool` value corresponding to the name
-#         """
-#         cdef obibool_t value  # @DuplicatedSignature
-#         global obi_errno
-# 
-#         cdef OBIDMS_column_p* column_pp
-#         column_pp = <OBIDMS_column_p*>self._pointer
-#         cdef OBIDMS_column_p column_p = column_pp[0]
-# 
-#         self.update_pointer()
-#         
-#         value = obi_column_get_obibool_with_elt_idx(column_p,
-#                                                     self._index, 
-#                                                     index)
-#         
-#         if obi_errno > 0 :
-#             obi_errno = 0
-#             raise IndexError("Cannot access to element %d" % index)
-#                     
-#         return Column_line_bool.obibool_t2bool(value)
-# 
-#         
-#     def __getitem__(self, object element_name) :
-#         cdef bytes     name
-#         cdef int   cindex
-#         cdef obibool_t value        
-#         cdef type      typearg = type(element_name)
-#         cdef bool      result
-#         
-# 
-#         if typearg == int:
-#             cindex=element_name
-#             if cindex < 0:
-#                 cindex = self._len - cindex
-#             result=self.get_bool_item_by_idx(cindex)
-#         elif typearg == bytes:
-#             result=self.get_bool_item_by_name(element_name)
-#         elif typearg == str:
-#             name = str2bytes(element_name)
-#             result=self.get_bool_item_by_name(name)
-#         
-#         return result
-#     
-#     cpdef set_bool_item_by_name(self,bytes element_name,bool value):
-#         """
-#         Sets the value associated to the name `element_name` of the current line
-#         
-#             @param element_name: a `bytes` instance containing the name of the element
-#             @param value: a `bool` instance of the new value
-#             
-#             @return: the `bool` value corresponding to the name
-#         """
-#         cdef char*     cname = element_name
-#         cdef obibool_t cvalue 
-#         
-#         self.update_pointer()
-#         cvalue = OBIDMS_column_line_bool.bool2obibool_t(value)
-# 
-#         if ( obi_column_set_obibool_with_elt_name((<OBIDMS_column_p*>self._pointer)[0], 
-#                                                   self._index, 
-#                                                   cname,
-#                                                   cvalue) < 0 ):
-#             raise KeyError("Cannot access to key %s" % bytes2str(element_name))
-#                     
-#     cpdef set_bool_item_by_idx(self,index_t index,bool value):
-#         """
-#         Sets the value associated to the name `element_name` of the current line
-#         
-#             @param index: a `int` instance containing the index of the element
-#             @param value: a `bool` instance of the new value
-#             
-#             @return: the `bool` value corresponding to the name
-#         """
-#         cdef obibool_t cvalue  # @DuplicatedSignature
-#         
-#         self.update_pointer()
-#         cvalue = OBIDMS_column_line_bool.bool2obibool_t(value)
-# 
-#         if ( obi_column_set_obibool_with_elt_idx((<OBIDMS_column_p*>self._pointer)[0],
-#                                                  self._index, 
-#                                                  index,
-#                                                  cvalue) < 0 ):
-#             raise IndexError("Cannot access to item index %d" % index)
-#                     
-# 
-#              
-#     def __setitem__(self, object element_name, object value):
-#         cdef bytes     name
-#         cdef int   cindex
-#         cdef type      typearg = type(element_name)
-#         cdef bool      result
-#         
-# 
-#         if typearg == int:
-#             cindex=element_name
-#             if cindex < 0:
-#                 cindex = self._len - cindex
-#             self.set_bool_item_by_idx(cindex,value)
-#         elif typearg == bytes:
-#             self.set_bool_item_by_name(element_name,value)
-#         elif typearg == str:
-#             name = str2bytes(element_name)
-#             self.set_bool_item_by_name(name,value)
-# 
-#     def __repr__(self) :
-#         return str(self._column.get_line(self._index))
-#     
-#     def __len__(self):
-#         return self._len

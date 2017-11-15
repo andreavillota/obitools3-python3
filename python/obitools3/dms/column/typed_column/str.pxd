@@ -18,4 +18,9 @@ cdef class Column_multi_elts_str(Column_multi_elts_idx) :
     cpdef object get_item(self, index_t line_nb, object elt_id)
     cpdef object get_line(self, index_t line_nb)
     cpdef set_item(self, index_t line_nb, object elt_id, object value)
-    
+
+
+cdef class Column_tuples_str(Column_idx):
+
+    cpdef object get_line(self, index_t line_nb)
+    cpdef set_line(self, index_t line_nb, object value)

@@ -25,9 +25,8 @@ from ...capi.obidmscolumn cimport OBIDMS_column_p
 
 from ...capi.obitypes     cimport OBI_QUAL, OBIQual_char_NA, OBIQual_int_NA, const_char_p
 
-from libc.stdlib cimport free
+from libc.stdlib  cimport malloc, free
 from libc.stdint cimport uint8_t
-from libc.stdlib cimport malloc
 
 
 # TODO detect type of value and call set_item_str if str or bytes
@@ -44,6 +43,7 @@ cdef class Column_qual(Column_idx):
         return Column.new_column(view, column_name, OBI_QUAL,
                                  nb_elements_per_line=nb_elements_per_line, 
                                  elements_names=elements_names, 
+                                 tuples=False,
                                  comments=comments)
 
 
@@ -255,8 +255,7 @@ cdef class Column_multi_elts_qual(Column_multi_elts_idx):
                 obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
-
 def register_class():
-    register_column_class(OBI_QUAL, False, Column_qual, bytes)    # TODO str? int?
-    register_column_class(OBI_QUAL, True, Column_multi_elts_qual, bytes)    # TODO str? int?
+    register_column_class(OBI_QUAL, False, False, Column_qual, int)    # TODO bytes?
+    register_column_class(OBI_QUAL, True, False, Column_multi_elts_qual, int)    # bytes?
 

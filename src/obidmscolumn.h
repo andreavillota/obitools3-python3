@@ -86,6 +86,8 @@ typedef struct OBIDMS_column_header {
 	OBIType_t			stored_data_type;		    						/**< Type of the data that is actually stored in the data
 															 	 	 	 	 *   part of the column.
 															 	 	 	 	 */
+	bool				tuples;												/**< A boolean indicating whether the column contains indices referring to indexed tuples.
+																			 */
 	time_t				creation_date;			    						/**< Date of creation of the file.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	obiversion_t		version;				   							/**< Version of the column.
@@ -100,7 +102,7 @@ typedef struct OBIDMS_column_header {
 	                                             	 	 	 	 	 	 	 */
 	Column_reference_t 	associated_column;									/**< If there is one, the reference to the associated column.
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
-	bool                finished;											/**< A boolean indicating whether the column was properly closed by the view that created it. TODO
+	bool                finished;											/**< A boolean indicating whether the column was properly closed by the view that created it.
 																			 */
 	char 				comments[COMMENTS_MAX_LENGTH+1];					/**< Comments stored as a classical zero end C string.
 												 	 	 	 	 	 	 	 */
@@ -239,6 +241,7 @@ size_t obi_get_platform_header_size();
  * @param elements_names The names of the elements with ';' as separator (no terminal ';'),
  *                       NULL or "" if the default names are to be used ("0\01\02\0...\0n").
  * @param elt_names_formatted Whether the separator for the elements names is ';' (false), or '\0' (true, as formatted by format_elements_names()).
+ * @param tuples A boolean indicating whether the column should contain indices referring to indexed tuples.
  * @param indexer_name The name of the indexer if there is one associated with the column.
  *                     If NULL or "", the indexer name is set as the column name.
  * @param associated_column_name The name of the associated column if there is one (otherwise NULL or "").
@@ -258,6 +261,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
 								  index_t      nb_elements_per_line,
 								  char*        elements_names,
 								  bool		   elt_names_formatted,
+								  bool         tuples,
 								  const char*  indexer_name,
 								  const char*  associated_column_name,
 								  obiversion_t associated_column_version,

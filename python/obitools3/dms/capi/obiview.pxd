@@ -14,7 +14,7 @@ from ..capi.obidmscolumn cimport OBIDMS_column_p, \
                                  Column_reference_t, \
                                  Column_reference_p
 
-from libc.stdint cimport uint8_t
+from libc.stdint cimport uint8_t, int32_t
 
 
 cdef extern from "obiview.h" nogil:
@@ -86,6 +86,7 @@ cdef extern from "obiview.h" nogil:
                             index_t nb_lines,
                             index_t nb_elements_per_line,
                             char* elements_names,
+                            bint tuples,
                             const_char_p indexer_name,
                             const_char_p associated_column_name,
                             obiversion_t associated_column_version,
@@ -327,3 +328,29 @@ cdef extern from "obiview.h" nogil:
                                                          OBIDMS_column_p column_p, 
                                                          index_t line_nb, 
                                                          index_t element_idx)
+
+    # ARRAY
+    int obi_set_array_with_col_p_in_view(Obiview_p view, 
+                                         OBIDMS_column_p column, 
+                                         index_t line_nb, 
+                                         const void* value, 
+                                         uint8_t elt_size, 
+                                         int32_t value_length)
+    
+    const void* obi_get_array_with_col_p_in_view(Obiview_p view, 
+                                                 OBIDMS_column_p column, 
+                                                 index_t line_nb, 
+                                                 int32_t* value_length_p)
+
+    int obi_set_array_with_col_name_in_view(Obiview_p view, 
+                                            const char* column_name, 
+                                            index_t line_nb, 
+                                            const void* value, 
+                                            uint8_t elt_size, 
+                                            int32_t value_length)
+
+    const void* obi_get_array_with_col_name_in_view(Obiview_p view, 
+                                                    const char* column_name, 
+                                                    index_t line_nb, 
+                                                    int32_t* value_length_p)
+

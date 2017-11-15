@@ -13,13 +13,22 @@ from ...capi.obiview cimport obi_get_int_with_elt_name_and_col_p_in_view, \
                              obi_get_int_with_elt_idx_and_col_p_in_view, \
                              obi_set_int_with_elt_name_and_col_p_in_view, \
                              obi_set_int_with_elt_idx_and_col_p_in_view, \
+                             obi_get_array_with_col_p_in_view, \
+                             obi_set_array_with_col_p_in_view, \
                              Obiview_p
 
 from ...capi.obidmscolumn cimport OBIDMS_column_p
 
-from ...capi.obitypes     cimport OBI_INT, OBIInt_NA, obiint_t
+from ...capi.obitypes     cimport OBI_INT, \
+                                  OBIInt_NA, \
+                                  OBITuple_NA, \
+                                  obiint_t
 
 from cpython.int cimport PyInt_FromLong
+
+from libc.stdint cimport int32_t
+
+from libc.stdlib  cimport malloc, free
 
 
 cdef class Column_int(Column):
@@ -29,11 +38,13 @@ cdef class Column_int(Column):
             object  column_name,
             index_t nb_elements_per_line=1,
             object  elements_names=None,
+            bint    tuples=False,
             object  comments=b""):
         
         return Column.new_column(view, column_name, OBI_INT,
                                  nb_elements_per_line=nb_elements_per_line, 
                                  elements_names=elements_names, 
+                                 tuples=tuples,
                                  comments=comments)
 
 
@@ -118,7 +129,67 @@ cdef class Column_multi_elts_int(Column_multi_elts):
                 obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
+cdef class Column_tuples_int(Column):
+    
+    cpdef object get_line(self, index_t line_nb) :
+        global obi_errno
+        cdef   obiint_t        value
+        cdef   double          value_in_result
+        cdef   object          result
+        cdef   int32_t         i
+        cdef   obiint_t*       array
+        cdef   int32_t         value_length
+        
+        result = []
+        
+        array = <obiint_t*>obi_get_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, &value_length)
+        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+
+        if array == OBITuple_NA :
+            return None
+
+        for i in range(value_length) :
+            value = array[i]
+            value_in_result = PyInt_FromLong(value)
+            result.append(value_in_result)
+        
+        return tuple(result)
+
+
+    cpdef set_line(self, index_t line_nb, object value) :
+        global             obi_errno
+        cdef   obiint_t*   array
+        cdef   int32_t     value_length
+        cdef   int32_t     i, j
+        cdef   object      e
+                
+        value_length = 0
+        if value is not None:
+            for e in value:
+                if e is not None:
+                    value_length+=1
+        if value is None or value_length == 0 :
+            array = <obiint_t*>OBITuple_NA
+        else:
+            array = <obiint_t*>malloc(value_length * sizeof(obiint_t))
+            if array == NULL:
+                raise Exception("Problem allocating memory for an array to store a tuple")
+                #raise RollbackException("Problem allocating memory for an array to store a tuple", self._view) # TODO can't import
+            j=0
+            for i in range(len(value)) :
+                if value[i] is not None:
+                    array[j] = <obiint_t>(value[i])
+                    j+=1
+
+        if obi_set_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, <obiint_t*> array, sizeof(obiint_t)*8, value_length) < 0 :
+            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+
+        if array != <obiint_t*>OBITuple_NA:
+            free(array)
+
+
 def register_class():
-    register_column_class(OBI_INT, False, Column_int, int)
-    register_column_class(OBI_INT, True, Column_multi_elts_int, int)
+    register_column_class(OBI_INT, False, False, Column_int, int)
+    register_column_class(OBI_INT, True, False, Column_multi_elts_int, int)
+    register_column_class(OBI_INT, False, True, Column_tuples_int, int)
 
