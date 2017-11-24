@@ -92,7 +92,7 @@ cdef class DMS(OBIWrapper):
         cdef OBIDMS_p pointer = self.pointer()
         if self.active() :
             OBIWrapper.close(self)
-            if (obi_close_dms(pointer)) < 0 :
+            if (obi_close_dms(pointer, False)) < 0 :
                 raise Exception("Problem closing an OBIDMS")
 
 
