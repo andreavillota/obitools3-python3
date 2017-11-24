@@ -65,6 +65,8 @@ cpdef tuple parseHeader(str header):
     m=header[1:-1].split(maxsplit=1)
    
     ident=m[0]
+    if ident[-1] == ';':
+        ident = ident[:-1]
     
     if len(m)==1:
         tags={}
