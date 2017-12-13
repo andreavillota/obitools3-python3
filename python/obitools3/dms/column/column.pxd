@@ -18,6 +18,7 @@ cdef class Column(OBIWrapper) :
  
     cdef View  _view
     cdef bytes _alias
+    cdef list  elements_names
     
     cdef inline OBIDMS_column_p pointer(self)
  
