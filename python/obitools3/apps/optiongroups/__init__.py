@@ -154,7 +154,15 @@ def __addTaxonomyInputOption(optionManager):
                      help="Taxonomy URI")
     
     #TODO option bool to download taxo if URI doesn't exist
-    
+
+def __addTaxdumpInputOption(optionManager):
+    group = optionManager.add_argument_group("Input format options for taxdump")
+
+    group.add_argument('--taxdump',
+                     action="store", dest="obi:taxdump",
+                     default=None,
+                     help="Taxdump path")
+
 def addMinimalInputOption(optionManager):
     __addInputOption(optionManager)
     
@@ -169,12 +177,15 @@ def addTabularInputOption(optionManager):
 def addTaxonomyInputOption(optionManager):
     __addTaxonomyInputOption(optionManager)
 
+def addTaxdumpInputOption(optionManager):
+    __addTaxdumpInputOption(optionManager)
+
 def addAllInputOption(optionManager):
     __addInputOption(optionManager)
     __addSequenceInputOption(optionManager)
     __addTabularInputOption(optionManager)
     __addTaxonomyInputOption(optionManager)
-    
+    __addTaxdumpInputOption(optionManager)    
     
 def __addOutputOption(optionManager):
     
@@ -189,6 +200,16 @@ def __addOutputOption(optionManager):
                  action="store_true", dest="obi:nocreatedms",
                  default=False,
                  help="Don't create an output DMS is it is not existing")
+
+    group.add_argument('--max-elts',
+                 action="store", dest="obi:maxelts",
+                 metavar='<N>',
+                 default=1000,
+                 type=int,
+                 help="Maximum number of elements per line in a column "
+                      "(e.g. the number of different keys in a dictionary-type "
+                      "key from sequence headers). If the number of different keys "
+                      "is greater than N, the values are stored as character strings")
 
 
 def addMinimalOutputOption(optionManager):
