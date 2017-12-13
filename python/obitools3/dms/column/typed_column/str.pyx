@@ -56,6 +56,9 @@ cdef class Column_str(Column_idx):
         obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIStr_NA :
             result = None
+        # For columns containing character strings that should be evaluated:
+        elif self.to_eval:
+            result = eval(value)
         else :
             result = <bytes> value      # NOTE: value is not freed because the pointer points to a mmapped region in an AVL data file.
         return result

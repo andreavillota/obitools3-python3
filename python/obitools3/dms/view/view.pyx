@@ -330,6 +330,7 @@ cdef class View(OBIWrapper) :
         line = self[idx]
         for k in item :
             # If setting from another View Line and the column doesn't exist, create it based on the informations from the other View
+            # TODO use clone_column
             if isinstance(item, Line) and tostr(k) not in self:
                 col = item.view[k]
                 Column.new_column(self, 
@@ -337,6 +338,8 @@ cdef class View(OBIWrapper) :
                                   col.data_type_int, 
                                   nb_elements_per_line = col.nb_elements_per_line,
                                   elements_names = col.elements_names,
+                                  tuples = col.tuples,
+                                  to_eval = col.to_eval,
                                   comments = col.comments,
                                   alias=k
                                  )

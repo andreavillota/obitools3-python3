@@ -32,6 +32,7 @@ cdef extern from "obidmscolumn.h" nogil:
         OBIType_t           returned_data_type
         OBIType_t           stored_data_type
         bint                tuples
+        bint                to_eval
         time_t              creation_date
         obiversion_t        version
         obiversion_t        cloned_from
