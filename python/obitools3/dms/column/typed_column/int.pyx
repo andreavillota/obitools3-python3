@@ -102,7 +102,7 @@ cdef class Column_multi_elts_int(Column_multi_elts):
         all_NA = True
         view_p = self._view.pointer()
         column_p = self.pointer()
-        elements_names = self.elements_names
+        elements_names = self._elements_names
         for i in range(self.nb_elements_per_line) :
             value = obi_get_int_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
             obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")

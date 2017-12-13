@@ -279,7 +279,7 @@ cdef class View(OBIWrapper) :
             new_nb_elements_per_line = old_column.nb_elements_per_line
         
         if new_elements_names is None :
-            new_elements_names = old_column.elements_names
+            new_elements_names = old_column._elements_names
 
         new_column = Column.new_column(self, old_column.pointer().header.name, new_data_type, 
                                        nb_elements_per_line=new_nb_elements_per_line, elements_names=new_elements_names, 
@@ -337,7 +337,7 @@ cdef class View(OBIWrapper) :
                                   col.original_name, 
                                   col.data_type_int, 
                                   nb_elements_per_line = col.nb_elements_per_line,
-                                  elements_names = col.elements_names,
+                                  elements_names = col._elements_names,
                                   tuples = col.tuples,
                                   to_eval = col.to_eval,
                                   comments = col.comments,
