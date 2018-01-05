@@ -8,9 +8,10 @@ cdef class Seq(dict) :
 
     
 cdef class Nuc_Seq(Seq) :
-
-    cdef object _quality   
-    #cpdef object reverse_complement(self)    
+    
+    cdef char*  _reverse_complement
+    cdef object _quality_array
+    cpdef bytes build_reverse_complement(self)    
     
 
 cdef class Seq_Stored(Line) :
@@ -18,7 +19,8 @@ cdef class Seq_Stored(Line) :
 
 
 cdef class Nuc_Seq_Stored(Seq_Stored) :
-
+    
+    cdef  char* _reverse_complement
     cpdef set_quality_int(self, list new_qual)
     cpdef set_quality_char(self, bytes new_qual, int offset=*)
-    #cpdef object reverse_complement(self)
+    cpdef bytes build_reverse_complement(self)
