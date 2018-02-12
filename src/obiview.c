@@ -2595,18 +2595,19 @@ int obi_clean_unfinished_views(OBIDMS_p dms)
 				d++;
 			}
 		}
-
-		for (i=0; i<d; i++)
-		{
-			if (remove(to_delete[i]) < 0)
-			{
-				obi_set_errno(OBIVIEW_ERROR);
-				obidebug(1, "\nError deleting a view file when deleting unfinished views: file %s", to_delete[d]);
-				ret_value = -1;
-			}
-			free(to_delete[d]);
-		}
 	}
+
+	for (i=0; i<d; i++)
+	{
+		if (remove(to_delete[i]) < 0)
+		{
+			obi_set_errno(OBIVIEW_ERROR);
+			obidebug(1, "\nError deleting a view file when deleting unfinished views: file %s", to_delete[i]);
+			ret_value = -1;
+		}
+		free(to_delete[i]);
+	}
+
 	return 0;
 }
 
