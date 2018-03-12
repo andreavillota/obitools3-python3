@@ -6,8 +6,6 @@ Created on 6 Nov. 2009
 @author: coissac
 '''
 
-from ._rassemble cimport *  
-
 
 cdef class RightDirectAssemble(NWS):
             
