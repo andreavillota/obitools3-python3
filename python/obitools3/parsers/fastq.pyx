@@ -12,7 +12,7 @@ from obitools3.dms.obiseq cimport Nuc_Seq
 def fastqIterator(lineiterator, 
                   int skip=0,
                   only=None,
-                  int qualityoffset=-1,
+                  int offset=-1,
                   bint noquality=False,
                   firstline=None,
                   int buffersize=100000000
@@ -25,14 +25,14 @@ def fastqIterator(lineiterator,
     else:
         return fastqWithQualityIterator(lineiterator,
                                         skip,only,
-                                        qualityoffset,
+                                        offset,
                                         firstline,
                                         buffersize)
     
 def fastqWithQualityIterator(lineiterator, 
                   int skip=0,
                   only=None,
-                  int qualityoffset=-1,
+                  int offset=-1,
                   firstline=None,
                   int buffersize=100000000
                  ):
@@ -49,21 +49,25 @@ def fastqWithQualityIterator(lineiterator,
         ionly=-1
     else:
         ionly=int(only)
-    
-    if isinstance(lineiterator,(str,bytes)):
-        lineiterator=uopen(lineiterator)
-    
+
+    if isinstance(lineiterator, (str, bytes)):
+        lineiterator=uopen(lineiterator)        
     if isinstance(lineiterator, LineBuffer):
-        lb=lineiterator
+        iterator = iter(lineiterator)
     else:
-        lb=LineBuffer(lineiterator,buffersize)
-    
-    i = iter(lb)
+        if hasattr(lineiterator, "readlines"):
+            iterator = iter(LineBuffer(lineiterator, buffersize))
+        elif hasattr(lineiterator, '__next__'):
+            iterator = lineiterator
+        else:
+            raise Exception("Invalid line iterator")
+
+    i = iterator
     lines_to_skip = skip*4 - (firstline is not None)
     
     for skipped in range(lines_to_skip):
         next(i)
-     
+    
     if skip > 0:
         firstline=None
     
@@ -88,7 +92,7 @@ def fastqWithQualityIterator(lineiterator,
                       sequence,
                       definition=definition,
                       quality=quality,
-                      offset=qualityoffset,
+                      offset=offset,
                       tags=tags)
         
         yield seq
@@ -97,7 +101,7 @@ def fastqWithQualityIterator(lineiterator,
 #                 "definition" : definition,
 #                 "sequence"   : sequence,
 #                 "quality"    : quality,
-#                 "offset"     : qualityoffset,
+#                 "offset"     : offset,
 #                 "tags"       : tags,
 #                 "annotation" : {}
 #               }
@@ -112,7 +116,6 @@ def fastqWithoutQualityIterator(lineiterator,
                   firstline=None,
                   int buffersize=100000000
                  ):
-    cdef LineBuffer lb
     cdef str        ident
     cdef str        definition
     cdef dict       tags
@@ -126,15 +129,19 @@ def fastqWithoutQualityIterator(lineiterator,
     else:
         ionly=int(only)
     
-    if isinstance(lineiterator,(str,bytes)):
-        lineiterator=uopen(lineiterator)
-    
+    if isinstance(lineiterator, (str, bytes)):
+        lineiterator=uopen(lineiterator)        
     if isinstance(lineiterator, LineBuffer):
-        lb=lineiterator
+        iterator = iter(lineiterator)
     else:
-        lb=LineBuffer(lineiterator,buffersize)
+        if hasattr(lineiterator, "readlines"):
+            iterator = iter(LineBuffer(lineiterator, buffersize))
+        elif hasattr(lineiterator, '__next__'):
+            iterator = lineiterator
+        else:
+            raise Exception("Invalid line iterator")
     
-    i = iter(lb)
+    i = iterator
     lines_to_skip = skip*4 - (firstline is not None)
     
     for skipped in range(lines_to_skip):

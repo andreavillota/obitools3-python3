@@ -17,7 +17,6 @@ def fastaIterator(lineiterator,
                   firstline=None,
                   int buffersize=100000000
                  ):
-    cdef LineBuffer lb
     cdef str        ident
     cdef str        definition
     cdef dict       tags
@@ -31,23 +30,26 @@ def fastaIterator(lineiterator,
     else:
         ionly=int(only)
 
-    if isinstance(lineiterator,(str,bytes)):
-        lineiterator=uopen(lineiterator)
-    
+    if isinstance(lineiterator, (str, bytes)):
+        lineiterator=uopen(lineiterator)        
     if isinstance(lineiterator, LineBuffer):
-        lb=lineiterator
+        iterator = iter(lineiterator)
     else:
-        lb=LineBuffer(lineiterator,buffersize)
+        if hasattr(lineiterator, "readlines"):
+            iterator = iter(LineBuffer(lineiterator, buffersize))
+        elif hasattr(lineiterator, '__next__'):
+            iterator = lineiterator
+        else:
+            raise Exception("Invalid line iterator")
     
     skipped = 0
-    i = iter(lb)
+    i = iterator
     
     if firstline is None:
         line = next(i)
     else:
         line = firstline
         
-    
     while True:
         
         if ionly >= 0 and read >= ionly:
@@ -81,7 +83,7 @@ def fastaIterator(lineiterator,
     #                       definition,
     #                       tags=tags,
     #                       )
-          # TODO      
+          # TODO Seq object
         yield { "id"         : ident,
                 "definition" : definition,
                 "sequence"   : sequence,
@@ -100,7 +102,6 @@ def fastaNucIterator(lineiterator,
                      firstline=None,
                      int buffersize=100000000
                     ):
-    cdef LineBuffer lb
     cdef str        ident
     cdef str        definition
     cdef dict       tags
@@ -115,14 +116,16 @@ def fastaNucIterator(lineiterator,
         ionly = int(only)
 
     if isinstance(lineiterator, (str, bytes)):
-        lineiterator=uopen(lineiterator)
-    
-    if isinstance(lineiterator, types.GeneratorType):
-        iterator = lineiterator
+        lineiterator=uopen(lineiterator)        
     if isinstance(lineiterator, LineBuffer):
         iterator = iter(lineiterator)
     else:
-        iterator = iter(LineBuffer(lineiterator, buffersize))
+        if hasattr(lineiterator, "readlines"):
+            iterator = iter(LineBuffer(lineiterator, buffersize))
+        elif hasattr(lineiterator, '__next__'):
+            iterator = lineiterator
+        else:
+            raise Exception("Invalid line iterator")
 
     skipped = 0
     read = 0
