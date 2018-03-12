@@ -13,3 +13,5 @@ cdef obitype_t get_obitype_single_value(object value)
 cdef obitype_t update_obitype(obitype_t obitype, object new_value)
 cdef obitype_t get_obitype_iterable_value(object value)
 cdef obitype_t get_obitype(object value)
+
+cdef object __etag__(str x)
