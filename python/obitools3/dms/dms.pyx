@@ -172,5 +172,15 @@ cdef class DMS(OBIWrapper):
     @OBIWrapper.checkIsActive
     def get_view(self, object view_name) :
         return view.View.open(self, view_name)
-    
+
+
+    @OBIWrapper.checkIsActive
+    def __repr__(self):
+        cdef str s 
+        s=""
+        for view_name in self.keys():
+            s = s + repr(self.get_view(view_name)) + "\n"
+        return s
+
+
     
