@@ -23,8 +23,9 @@ cdef class Taxonomy(OBIWrapper) :
     cpdef object get_family(self, int taxid)
     cpdef bytes get_scientific_name(self, int taxid)
     cpdef bytes get_rank(self, int taxid)
+    cpdef object get_taxon_at_rank(self, int taxid, object rank)
 
-    
+
 cdef class Taxon :
     cdef ecotx_t*  _pointer
     cdef Taxonomy  _tax
