@@ -8,6 +8,7 @@
 ../../../src/linked_list.c
 ../../../src/murmurhash2.c
 ../../../src/obi_align.c
+../../../src/obi_clean.c
 ../../../src/obiavl.c
 ../../../src/obiblob_indexer.c
 ../../../src/obiblob.c

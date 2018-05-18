@@ -122,6 +122,8 @@ extern int obi_errno;
 											 */
 #define OBI_ELT_IDX_ERROR           (31)    /** Error setting or getting a value at a non-existent element index or with a non-existent element name
 											 */
+#define OBI_CLEAN_ERROR				(32)    /** Error while cleaning sequences
+ 	 	 	 	 	 	 	 	 	 	 	 */
 
 /**@}*/
 
