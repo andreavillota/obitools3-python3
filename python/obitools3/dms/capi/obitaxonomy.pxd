@@ -37,7 +37,9 @@ cdef extern from "obidms_taxonomy.h" nogil:
 
     ctypedef OBIDMS_taxonomy_t* OBIDMS_taxonomy_p
     
-
+    
+    int obi_taxonomy_exists(OBIDMS_p dms, const char* taxonomy_name)
+    
     OBIDMS_taxonomy_p obi_read_taxonomy(OBIDMS_p dms, const_char_p taxonomy_name, bint read_alternative_names)
 
     OBIDMS_taxonomy_p obi_read_taxdump(const_char_p taxdump)
