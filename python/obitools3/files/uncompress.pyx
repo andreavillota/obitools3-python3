@@ -99,6 +99,8 @@ cdef class CompressedFile:
                 self.accessor = c(magic)
         
         if self.accessor is None:
+            if 'b' in magic.stream_mode:
+                magic.binary.seek(0)
             self.accessor = magic
         
         if ((hasattr(stream, 'headers') and 
