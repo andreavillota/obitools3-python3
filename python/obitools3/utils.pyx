@@ -160,10 +160,10 @@ cdef obitype_t get_obitype(object value) :
         return get_obitype_single_value(value)
 
 
-__re_int__      = re.compile("^[+-]?[0-9]+$")
-__re_float__    = re.compile("^[+-]?[0-9]+(\.[0-9]*)?([eE][+-]?[0-9]+)?$")
-__re_str__      = re.compile("""^"[^"]*"|'[^']*'$""")
-__re_dict__     = re.compile("""^\{\ *
+__re_int__      = re.compile(b"^[+-]?[0-9]+$")
+__re_float__    = re.compile(b"^[+-]?[0-9]+(\.[0-9]*)?([eE][+-]?[0-9]+)?$")
+__re_str__      = re.compile(b"""^"[^"]*"|'[^']*'$""")
+__re_dict__     = re.compile(b"""^\{\ *
                                    (
                                        ("[^"]*"|'[^']*')
                                         \ *:\ *
@@ -181,9 +181,9 @@ __re_dict__     = re.compile("""^\{\ *
                                        )
                                     )*\ *\}$""", re.VERBOSE)
 
-__re_val__ = re.compile("""(("[^"]*"|'[^']*') *: *([^,}]+|"[^"]*"|'[^']*') *[,}] *)""")
+__re_val__ = re.compile(b"""(("[^"]*"|'[^']*') *: *([^,}]+|"[^"]*"|'[^']*') *[,}] *)""")
 
-cdef object __etag__(str x):
+cdef object __etag__(bytes x):
     cdef list elements
     cdef tuple i
     
@@ -193,11 +193,11 @@ cdef object __etag__(str x):
         v=float(x)
     elif __re_str__.match(x):
         v=x[1:-1]
-    elif x=='None':
+    elif x==b'None':
         v=None
-    elif x=='False':
+    elif x==b'False':
         v=False
-    elif x=='True':
+    elif x==b'True':
         v=True
     elif __re_dict__.match(x):
         elements=__re_val__.findall(x)

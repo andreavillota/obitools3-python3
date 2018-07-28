@@ -28,7 +28,8 @@ def fastqIterator(lineiterator,
                                         offset,
                                         firstline,
                                         buffersize)
-    
+
+
 def fastqWithQualityIterator(lineiterator, 
                   int skip=0,
                   only=None,
@@ -36,14 +37,14 @@ def fastqWithQualityIterator(lineiterator,
                   firstline=None,
                   int buffersize=100000000
                  ):
+    
     cdef LineBuffer lb
-    cdef str        ident
-    cdef str        definition
+    cdef bytes      ident
+    cdef bytes      definition
     cdef dict       tags
     cdef bytes      sequence
     cdef bytes      quality
-    cdef int        skipped, lines_to_skip, ionly, read
-    cdef int        j
+    cdef int        skipped, lines_to_skip, ionly, read, j
     
     if only is None:
         ionly=-1
@@ -84,9 +85,9 @@ def fastqWithQualityIterator(lineiterator,
             break
         
         ident,tags,definition = parseHeader(hline)
-        sequence  = str2bytes(line[0:-1])
+        sequence  = line[0:-1]
         next(i)
-        quality   = str2bytes(next(i)[0:-1])
+        quality   = next(i)[0:-1]
 
         seq = Nuc_Seq(ident,
                       sequence,
@@ -97,15 +98,6 @@ def fastqWithQualityIterator(lineiterator,
         
         yield seq
 
-#         yield { "id"         : ident,
-#                 "definition" : definition,
-#                 "sequence"   : sequence,
-#                 "quality"    : quality,
-#                 "offset"     : offset,
-#                 "tags"       : tags,
-#                 "annotation" : {}
-#               }
-    
         read+=1
         hline = next(i)
     
@@ -116,8 +108,8 @@ def fastqWithoutQualityIterator(lineiterator,
                   firstline=None,
                   int buffersize=100000000
                  ):
-    cdef str        ident
-    cdef str        definition
+    cdef bytes      ident
+    cdef bytes      definition
     cdef dict       tags
     cdef bytes      sequence
     cdef bytes      quality
@@ -163,7 +155,7 @@ def fastqWithoutQualityIterator(lineiterator,
             break
        
         ident,tags,definition = parseHeader(hline)
-        sequence  = str2bytes(line[0:-1])
+        sequence  = line[0:-1]
         next(i)
         next(i)
                 
@@ -175,15 +167,6 @@ def fastqWithoutQualityIterator(lineiterator,
                       tags=tags)
         
         yield seq
-
-#         yield { "id"         : ident,
-#                 "definition" : definition,
-#                 "sequence"   : sequence,
-#                 "quality"    : None,
-#                 "offset"     : None,
-#                 "tags"       : tags,
-#                 "annotation" : {}
-#               }
     
         read+=1
         hline = next(i)

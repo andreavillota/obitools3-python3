@@ -5,10 +5,11 @@ from obitools3.parsers.fasta import fastaNucIterator
 from obitools3.parsers.fastq import fastqIterator
 from obitools3.parsers.tab import tabIterator
 from obitools3.parsers.ngsfilter import ngsfilterIterator
+from obitools3.parsers.embl import emblIterator
 
 
-oligore = re.compile("^[ACGTRYSWKMBDHVN]+$",re.I)
-tagre   = re.compile("^([ACGTRYSWKMBDHVN]+|-)(:([ACGTRYSWKMBDHVN]+)|-)?$",re.I)
+oligore = re.compile(b"^[ACGTRYSWKMBDHVN]+$",re.I)
+tagre   = re.compile(b"^([ACGTRYSWKMBDHVN]+|-)(:([ACGTRYSWKMBDHVN]+)|-)?$",re.I)
 
 def is_ngsfilter_line(line):    # TODO doesn't work?
     try:
@@ -16,8 +17,8 @@ def is_ngsfilter_line(line):    # TODO doesn't work?
         ok = tagre.match(parts[2])
         ok&= oligore.match(parts[3])
         ok&= oligore.match(parts[4])
-        ok&= parts[5]=="F" | parts[5]=="T"
-        return ok  
+        ok&= parts[5]==b"F" | parts[5]==b"T"
+        return ok
     except:
         return False
 
@@ -55,19 +56,22 @@ def entryIteratorFactory(lineiterator,
 
     format=b"tabular"
     
-    if first[0]==">":
-        format=b"fasta"
-    if first[0]=="@":
-        format=b"fastq"
-    elif first[0:3]=='ID ':
-        format=b"embl"
-    elif first[0:6]=='LOCUS ':
-        format=b"genbank"
-    elif first[0:11]=='#@ecopcr-v2':   # TODO v2????
-        format=b"ecopcrfile"
-    elif is_ngsfilter_line(first):
-        format=b"ngsfilter"
-        
+    try: 
+        if first[:1]==b">":
+            format=b"fasta"
+        if first[:1]==b"@":
+            format=b"fastq"
+        elif first[0:3]==b'ID ':
+            format=b"embl"
+        elif first[0:6]==b'LOCUS ':
+            format=b"genbank"
+        elif first[0:11]==b'#@ecopcr-v2':   # TODO v2????
+            format=b"ecopcrfile"
+        elif is_ngsfilter_line(first):
+            format=b"ngsfilter"
+    except IndexError:
+        pass
+            
     # TODO Temporary fix
     first=None
     lineiterator.seek(0)
@@ -113,6 +117,14 @@ def entryIteratorFactory(lineiterator,
                                       only = only,
                                       firstline=first,
                                       buffersize=buffersize),
+                    dict)
+
+    elif format==b'embl':
+            return (emblIterator(lineiterator, 
+                                 skip=skip,
+                                 only=only,
+                                 firstline=first,
+                                 buffersize=buffersize),
                     dict)
     
     raise NotImplementedError('File format not yet implemented')

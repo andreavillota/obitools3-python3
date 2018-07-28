@@ -7,15 +7,16 @@ Created on 25 mars 2016
 '''
 
 from urllib.request import urlopen
+from obitools3.utils cimport tostr
 
 
-cpdef CompressedFile uopen(str name, mode='r'):
+cpdef CompressedFile uopen(object name, mode='rb'):
     cdef CompressedFile c
     
     try:
-        f = urlopen(name)
+        f = urlopen(tostr(name))
     except:
-        f = open(name,mode) 
+        f = open(tostr(name),mode) 
         
     c = CompressedFile(f)
     

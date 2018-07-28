@@ -2,4 +2,4 @@
 
 from .uncompress cimport CompressedFile
 
-cpdef CompressedFile uopen(str name, mode=?)
+cpdef CompressedFile uopen(object name, mode=?)

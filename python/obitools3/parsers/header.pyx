@@ -10,25 +10,25 @@ from obitools3.utils cimport __etag__
 import re
 
 
-__ret__  = re.compile('''(([^ ]+)=('[^']*'|"[^"]*"|[^;]+); *)+?''')
+__ret__  = re.compile(b'''(([^ ]+)=('[^']*'|"[^"]*"|[^;]+); *)+?''')
 
 
-cpdef tuple parseHeader(str header):
-    cdef list m 
-    cdef dict tags 
-    cdef str definition
-    cdef str ident
-    cdef str second
+cpdef tuple parseHeader(bytes header):
+    cdef list  m 
+    cdef dict  tags 
+    cdef bytes definition
+    cdef bytes ident
+    cdef bytes second
     
     m=header[1:-1].split(maxsplit=1)
    
     ident=m[0]
-    if ident[-1] == ';':
+    if len(ident)>1 and ident[-2:-1] == b';':
         ident = ident[:-1]
     
     if len(m)==1:
         tags={}
-        definition='' 
+        definition=b'' 
     else:
         second=m[1]
         m = __ret__.findall(second)

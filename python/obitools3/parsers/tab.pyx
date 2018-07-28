@@ -7,7 +7,6 @@ Created on feb 20th 2018
 '''
 
 import types
-from obitools3.utils cimport bytes2str, tobytes
 from obitools3.utils cimport __etag__
 
 
@@ -28,17 +27,9 @@ def tabIterator(lineiterator,
     cdef int        lines_to_skip, ionly, read
     cdef list       data
     cdef dict       view_line
-    cdef str        sep_str    # TODO can't we read file lines as bytes?
     cdef list       keys
     cdef list       key_types
-    
-    if sep is not None:
-        sep_str = bytes2str(sep)
-    else:
-        sep_str = None
-
-    commentchar_str = bytes2str(commentchar)
-    
+        
     keys = []
     key_types = []
     skipped = 0
@@ -68,7 +59,7 @@ def tabIterator(lineiterator,
     
     while True:
         
-        if (not line.strip() and blanklineskip) or line[0] == commentchar_str:
+        if (not line.strip() and blanklineskip) or line[:1] == commentchar:
             line = next(iterator)
         
         if ionly >= 0 and read >= ionly:
@@ -77,13 +68,13 @@ def tabIterator(lineiterator,
         if not keys:
             if header:
                 # TODO read types eventually
-                keys = line.split(sep_str)
-                keys = [tobytes(x.strip()) for x in keys]
+                keys = line.split(sep)
+                keys = [x.strip() for x in keys]
                 line = next(iterator)
                 continue
             else:
                 # TODO ??? default column names? like R?
-                keys = [str(i) for i in range(len(line.split(sep_str)))]
+                keys = [i for i in range(len(line.split(sep)))]
                 
         while skipped < skip :
             line = next(iterator)
@@ -92,7 +83,7 @@ def tabIterator(lineiterator,
         view_line = {}
         
         # Parse
-        data = line.split(sep_str)
+        data = line.split(sep)
 
         if stripwhite or key_types:
             data = [x.strip() for x in data]

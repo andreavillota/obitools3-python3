@@ -8,13 +8,13 @@ Created on 30 mars 2016
 
 cdef class LineBuffer:
 
-    def __init__(self,object fileobj,int size=100000000):
+    def __init__(self, object fileobj, int size=100000000):
         self.fileobj=fileobj 
         self.size=size
     
     def __iter__(self):
         cdef list buff = self.fileobj.readlines(self.size)
-        cdef str  l
+        cdef object  l   # Can be str or bytes
         
         while buff:
             for l in buff:

@@ -7,7 +7,6 @@ Created on march 8th 2018
 '''
 
 from .tab import tabIterator
-from obitools3.utils cimport bytes2str
 import types
 
 
@@ -24,18 +23,10 @@ def ngsfilterIterator(lineiterator,
                       ):
     
     cdef list  all_lines
-    cdef str   header 
-    cdef str   sep_str
+    cdef bytes header 
     cdef bytes out_sep
-    cdef str   out_sep_str
         
     out_sep = b"\t"
-    out_sep_str = "\t"
-    
-    if sep is not None:
-        sep_str = bytes2str(sep)
-    else:
-        sep_str = None
 
     if isinstance(lineiterator, (str, bytes)):
         lineiterator=uopen(lineiterator)        
@@ -56,20 +47,20 @@ def ngsfilterIterator(lineiterator,
         all_lines.insert(0, firstline)
         
     # Insert header for column names
-    column_names = ["experiment", "sample", "forward_tag", "reverse_tag", "forward_primer", "reverse_primer"]
-    header = out_sep_str.join(column_names)
+    column_names = [b"experiment", b"sample", b"forward_tag", b"reverse_tag", b"forward_primer", b"reverse_primer"]
+    header = out_sep.join(column_names)
     
     new_lines.append(header)
         
     for line in all_lines:
-        split_line = line.split(sep_str)
+        split_line = line.split(sep)
         tags = split_line.pop(2)
-        tags = tags.split(":")
+        tags = tags.split(b":")
         if len(tags) == 1:          # Forward and reverse tags are the same
             tags.append(tags[0])
         split_line.insert(2, tags[0])
         split_line.insert(3, tags[1])
-        new_lines.append(out_sep_str.join(split_line[0:6]))
+        new_lines.append(out_sep.join(split_line[0:6]))
     
     return tabIterator(iter(new_lines),
                        header = True,

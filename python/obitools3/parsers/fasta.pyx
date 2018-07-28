@@ -11,89 +11,82 @@ import types
 from obitools3.dms.obiseq cimport Nuc_Seq
 
 
-def fastaIterator(lineiterator, 
-                  int skip=0,
-                  only=None,
-                  firstline=None,
-                  int buffersize=100000000
-                 ):
-    cdef str        ident
-    cdef str        definition
-    cdef dict       tags
-    cdef list       s
-    cdef bytes      sequence
-    cdef int        skipped, ionly, read
-#    cdef OBI_Seq    seq
-    
-    if only is None:
-        ionly=-1
-    else:
-        ionly=int(only)
-
-    if isinstance(lineiterator, (str, bytes)):
-        lineiterator=uopen(lineiterator)        
-    if isinstance(lineiterator, LineBuffer):
-        iterator = iter(lineiterator)
-    else:
-        if hasattr(lineiterator, "readlines"):
-            iterator = iter(LineBuffer(lineiterator, buffersize))
-        elif hasattr(lineiterator, '__next__'):
-            iterator = lineiterator
-        else:
-            raise Exception("Invalid line iterator")
-    
-    skipped = 0
-    i = iterator
-    
-    if firstline is None:
-        line = next(i)
-    else:
-        line = firstline
-        
-    while True:
-        
-        if ionly >= 0 and read >= ionly:
-            break
-                
-        while skipped < skip :
-            line = next(i)
-            try:
-                while line[0]!='>':
-                    line = next(i)
-            except StopIteration:
-                pass
-            skipped += 1
-
-        ident,tags,definition = parseHeader(line)
-        s = []
-        line = next(i)
-            
-        try:
-            while line[0]!='>':
-                s.append(str2bytes(line)[0:-1])
-                line = next(i)
-        
-        except StopIteration:
-            pass
-        
-        sequence  = b"".join(s)
-                
-    #         seq = OBI_Seq(id,
-    #                       sequence,
-    #                       definition,
-    #                       tags=tags,
-    #                       )
-          # TODO Seq object
-        yield { "id"         : ident,
-                "definition" : definition,
-                "sequence"   : sequence,
-                "quality"    : None,
-                "offset"     : None,
-                "tags"       : tags,
-                "annotation" : {}
-              }
-        
-        read+=1
+# def fastaIterator(lineiterator, 
+#                   int skip=0,
+#                   only=None,
+#                   firstline=None,
+#                   int buffersize=100000000
+#                  ):
+#     cdef str        ident
+#     cdef str        definition
+#     cdef dict       tags
+#     cdef list       s
+#     cdef bytes      sequence
+#     cdef int        skipped, ionly, read
+#     
+#     if only is None:
+#         ionly=-1
+#     else:
+#         ionly=int(only)
+# 
+#     if isinstance(lineiterator, (str, bytes)):
+#         lineiterator=uopen(lineiterator)        
+#     if isinstance(lineiterator, LineBuffer):
+#         iterator = iter(lineiterator)
+#     else:
+#         if hasattr(lineiterator, "readlines"):
+#             iterator = iter(LineBuffer(lineiterator, buffersize))
+#         elif hasattr(lineiterator, '__next__'):
+#             iterator = lineiterator
+#         else:
+#             raise Exception("Invalid line iterator")
+#     
+#     skipped = 0
+#     i = iterator
+#     
+#     if firstline is None:
+#         line = next(i)
+#     else:
+#         line = firstline
+#         
+#     while True:
+#         
+#         if ionly >= 0 and read >= ionly:
+#             break
+#                 
+#         while skipped < skip :
+#             line = next(i)
+#             try:
+#                 while line[0]!='>':
+#                     line = next(i)
+#             except StopIteration:
+#                 pass
+#             skipped += 1
+# 
+#         ident,tags,definition = parseHeader(line)
+#         s = []
+#         line = next(i)
+#             
+#         try:
+#             while line[0]!='>':
+#                 s.append(str2bytes(line)[0:-1])
+#                 line = next(i)
+#         
+#         except StopIteration:
+#             pass
+#         
+#         sequence  = b"".join(s)
+# 
+#         yield { "id"         : ident,
+#                 "definition" : definition,
+#                 "sequence"   : sequence,
+#                 "quality"    : None,
+#                 "offset"     : None,
+#                 "tags"       : tags,
+#                 "annotation" : {}
+#               }
+#         
+#         read+=1
 
     
 def fastaNucIterator(lineiterator, 
@@ -102,8 +95,9 @@ def fastaNucIterator(lineiterator,
                      firstline=None,
                      int buffersize=100000000
                     ):
-    cdef str        ident
-    cdef str        definition
+    
+    cdef bytes      ident
+    cdef bytes      definition
     cdef dict       tags
     cdef list       s
     cdef bytes      sequence
@@ -143,7 +137,7 @@ def fastaNucIterator(lineiterator,
         while skipped < skip :
             line = next(iterator)
             try:
-                while line[0]!='>':
+                while line[:1]!=b'>':
                     line = next(iterator)
             except StopIteration:
                 pass
@@ -154,8 +148,8 @@ def fastaNucIterator(lineiterator,
         line = next(iterator)
     
         try:
-            while line[0]!='>':
-                s.append(str2bytes(line)[0:-1])
+            while line[:1]!=b'>':
+                s.append(line[0:-1])
                 line = next(iterator)
         except StopIteration:
             pass
@@ -171,17 +165,6 @@ def fastaNucIterator(lineiterator,
             
         yield seq
         
-#         yield { "id"         : ident,
-#                 "definition" : definition,
-#                 "sequence"   : sequence,
-#                 "quality"    : None,
-#                 "offset"     : None,
-#                 "tags"       : tags,
-#                 "annotation" : {}
-#               }
-        
         read+=1
-        
-    
         
         
