@@ -9,6 +9,15 @@
 ../../../src/murmurhash2.c
 ../../../src/obi_align.c
 ../../../src/obi_clean.c
+../../../src/obi_ecopcr.c
+../../../src/libecoPCR/libthermo/nnparams.c
+../../../src/libecoPCR/libapat/apat_parse.c
+../../../src/libecoPCR/libapat/apat_search.c
+../../../src/libecoPCR/libapat/libstki.c
+../../../src/libecoPCR/ecoapat.c
+../../../src/libecoPCR/ecodna.c
+../../../src/libecoPCR/ecoError.c
+../../../src/libecoPCR/ecoMalloc.c
 ../../../src/obiavl.c
 ../../../src/obiblob_indexer.c
 ../../../src/obiblob.c

@@ -124,7 +124,8 @@ extern int obi_errno;
 											 */
 #define OBI_CLEAN_ERROR				(32)    /** Error while cleaning sequences
  	 	 	 	 	 	 	 	 	 	 	 */
-
+#define OBI_ECOPCR_ERROR    		(33)    /** Error while performing an in silico PCR
+ 	 	 	 	 	 	 	 	 	 	 	 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */
