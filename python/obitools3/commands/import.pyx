@@ -70,7 +70,6 @@ def run(config):
     cdef   Column      def_col
     cdef   Column      seq_col
     cdef   Column      qual_col
-    cdef   Column      taxid_col
     cdef   Column      old_column
     cdef   bint        rewrite
     cdef   dict        dcols

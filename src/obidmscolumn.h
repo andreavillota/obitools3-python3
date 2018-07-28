@@ -372,7 +372,6 @@ int obi_truncate_column(OBIDMS_column_p column);
 int obi_enlarge_column(OBIDMS_column_p column);
 
 
-
 /*
  * @brief Sets the data in a column to the specified value.
  *

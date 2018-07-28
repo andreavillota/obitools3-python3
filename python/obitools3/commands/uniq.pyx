@@ -37,7 +37,7 @@ def addOptions(parser):
     group.add_argument('--merge-ids', '-e',
                        action="store_true", dest="uniq:mergeids",
                        default=False,
-                       help="ONLY WORKING ON SMALL SETS FOR NOW Add the merged key with all ids of merged sequences.")
+                       help="ONLY WORKING ON SMALL SETS FOR NOW Add the merged key with all ids of merged sequences.")  # TODO ?
    
     group.add_argument('--category-attribute', '-c',
                         action="append", dest="uniq:categories",

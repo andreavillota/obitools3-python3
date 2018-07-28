@@ -26,12 +26,3 @@ def run(config):
     
     print(repr(input[1]))
      
-     
-     
-     
- 
-     
-     
-     
-     
-         

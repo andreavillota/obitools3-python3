@@ -57,7 +57,6 @@
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 static int create_output_columns(Obiview_p o_view,
-								 Obiview_p i_view,
 								 OBIDMS_column_p sample_column,
 								 int sample_count);
 
@@ -85,7 +84,6 @@ static inline int idxcmp(const void* idx1, const void* idx2);
  ************************************************************************/
 
 static int create_output_columns(Obiview_p o_view,
-								 Obiview_p i_view,
 								 OBIDMS_column_p sample_column,
 								 int sample_count)
 {
@@ -279,7 +277,7 @@ int obi_clean(const char* dms_name,
 	sample_count = (sample_column->header)->nb_elements_per_line;
 
 	// Create the output columns
-	if (create_output_columns(o_view, i_view, sample_column, sample_count) < 0)
+	if (create_output_columns(o_view, sample_column, sample_count) < 0)
 	{
 		obidebug(1, "\nError creating the output columns");
 		return -1;

@@ -67,7 +67,7 @@
  * @retval 0 if the operation was successfully completed.
  * @retval -1 if an error occurred.
  *
- * @since April 2017
+ * @since April 2018
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int obi_clean(const char* dms_name,
