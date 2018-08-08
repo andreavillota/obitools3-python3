@@ -38,12 +38,16 @@ cdef class Column_qual(Column_idx):
             object  column_name,
             index_t nb_elements_per_line=1,
             object  elements_names=None,
+            object  associated_column_name=b"",
+            int     associated_column_version=-1,
             object  comments=b""):
         
         return Column.new_column(view, column_name, OBI_QUAL,
                                  nb_elements_per_line=nb_elements_per_line, 
                                  elements_names=elements_names, 
                                  tuples=False,
+                                 associated_column_name=associated_column_name,
+                                 associated_column_version=associated_column_name,
                                  comments=comments)
 
 
