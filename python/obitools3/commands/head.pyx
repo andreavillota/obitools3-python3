@@ -63,7 +63,7 @@ def run(config):
     
     # Create output view with the line selection
     try:
-        o_view = selection.materialize(output_view_name, comments="obi head: "+str(config['head']['count'])+"\n")
+        o_view = selection.materialize(output_view_name, comments="obi head: "+str(len(selection))+"\n")
     except Exception, e:
         raise RollbackException("obi head error, rollbacking view: "+str(e), o_view)
 
