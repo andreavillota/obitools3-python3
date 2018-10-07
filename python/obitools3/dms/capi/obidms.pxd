@@ -4,16 +4,30 @@ from .obitypes cimport const_char_p, \
                        obiversion_t
 
 cdef extern from "obidms.h" nogil:
+
+    struct OBIDMS_infos_t :
+        bint                little_endian
+        size_t              file_size
+        size_t              used_size
+        const_char_p        comments
+
+    ctypedef OBIDMS_infos_t* OBIDMS_infos_p
+
+    
     struct OBIDMS_t:
-        const_char_p dms_name
+        const_char_p        dms_name
+        OBIDMS_infos_p      infos
 
     ctypedef OBIDMS_t* OBIDMS_p 
+
 
     OBIDMS_p obi_dms(const_char_p dms_name)
     OBIDMS_p obi_open_dms(const_char_p dms_path)
     OBIDMS_p obi_test_open_dms(const_char_p dms_path)
     OBIDMS_p obi_create_dms(const_char_p dms_path)
     int obi_dms_exists(const char* dms_path)
+    int obi_dms_write_comments(OBIDMS_p dms, const char* comments)
+    int obi_dms_add_comment(OBIDMS_p dms, const char* key, const char* value)
     int obi_close_dms(OBIDMS_p dms, bint force)
     char* obi_dms_get_dms_path(OBIDMS_p dms)
     char* obi_dms_get_full_path(OBIDMS_p dms, const_char_p path_name)

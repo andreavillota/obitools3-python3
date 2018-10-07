@@ -9,3 +9,7 @@ cdef class DMS(OBIWrapper):
 
     cdef inline OBIDMS_p pointer(self)
     cpdef int view_count(self)
+
+
+cdef class DMS_comments(dict):
+    cdef DMS _dms
