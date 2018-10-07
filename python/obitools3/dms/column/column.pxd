@@ -22,12 +22,15 @@ cdef class Column(OBIWrapper) :
     
     cdef inline OBIDMS_column_p pointer(self)
     cdef read_elements_names(self)
-
+    
     @staticmethod
     cdef type get_column_class(obitype_t obitype, bint multi_elts, bint tuples)
 
     @staticmethod
     cdef type get_python_type(obitype_t obitype, bint multi_elts)
+
+cdef class Column_comments(dict):
+    cdef Column  _column
 
 
 cdef class Column_multi_elts(Column) :

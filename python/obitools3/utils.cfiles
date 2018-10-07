@@ -18,6 +18,8 @@
 ../../src/libecoPCR/ecodna.c
 ../../src/libecoPCR/ecoError.c
 ../../src/libecoPCR/ecoMalloc.c
+../../src/libjson/cJSON.c
+../../src/libjson/json_utils.c
 ../../src/obiavl.c
 ../../src/obiblob_indexer.c
 ../../src/obiblob.c
