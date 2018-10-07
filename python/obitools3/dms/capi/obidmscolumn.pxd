@@ -64,4 +64,7 @@ cdef extern from "obidmscolumn.h" nogil:
     char* obi_get_elements_names(OBIDMS_column_p column)
     
     index_t obi_column_get_element_index_from_name(OBIDMS_column_p column, const char* element_name)
+    
+    int obi_column_write_comments(OBIDMS_column_p column, const char* comments)
 
+    int obi_column_add_comment(OBIDMS_column_p column, const char* key, const char* value)

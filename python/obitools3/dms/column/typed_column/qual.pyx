@@ -40,7 +40,7 @@ cdef class Column_qual(Column_idx):
             object  elements_names=None,
             object  associated_column_name=b"",
             int     associated_column_version=-1,
-            object  comments=b""):
+            object  comments={}):
         
         return Column.new_column(view, column_name, OBI_QUAL,
                                  nb_elements_per_line=nb_elements_per_line, 

@@ -39,7 +39,7 @@ cdef class Column_bool(Column):
             index_t nb_elements_per_line=1,
             object  elements_names=None,
             bint    tuples=False,
-            object  comments=b""):
+            object  comments={}):
         return Column.new_column(view, column_name, OBI_BOOL,
                           nb_elements_per_line=nb_elements_per_line, 
                           elements_names=elements_names, 

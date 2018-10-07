@@ -37,7 +37,7 @@ cdef class Column_float(Column):
             index_t nb_elements_per_line=1,
             object  elements_names=None,
             bint    tuples=False,
-            object  comments=b""):
+            object  comments={}):
         
         return Column.new_column(view, column_name, OBI_FLOAT,
                                  nb_elements_per_line=nb_elements_per_line, 
