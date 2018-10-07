@@ -20,7 +20,8 @@ from obitools3.dms.capi.obitypes cimport OBI_BOOL, \
                                          OBIInt_NA
 
 import time
- 
+import sys
+
  
 NULL_VALUE = {OBI_BOOL: OBIBool_NA, 
               OBI_CHAR: OBIChar_NA, 
@@ -104,6 +105,11 @@ def run(config):
         raise RollbackException("obi sort error, rollbacking view: "+str(e), o_view)
 
     # TODO DISCUSS if output URI to different DMS, copy view?
+
+    # Save command config in View and DMS comments
+    command_line = " ".join(sys.argv[1:])
+    o_view.write_config(config, "sort", command_line, input_dms_name=[input[0].name], input_view_name=[input[1].name])
+    input[0].record_command_line(command_line)     # TODO assuming same dms...
 
     print("\n")
     print(repr(o_view))

@@ -10,9 +10,12 @@ from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
 from obitools3.utils cimport tobytes
 from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
+from obitools3.dms.view import View
 
 from libc.stdlib  cimport malloc, free
 from libc.stdint  cimport int32_t
+
+import sys
 
 
 __title__="in silico PCR"
@@ -166,10 +169,14 @@ def run(config):
     # Read taxonomy name    
     taxonomy_name = config['obi']['taxoURI'].split('/')[2]
 
-    # TODO: input DMS, taxonomy and primers in comments
+    # Save command config in View comments
+    command_line = " ".join(sys.argv[1:])
+    comments = View.print_config(config, "ecopcr", command_line, input_dms_name=[i_dms_name], input_view_name=[i_view_name, config['obi']['taxoURI']])
+
+    # TODO: primers in comments?
 
     if obi_ecopcr(tobytes(i_dms_name), tobytes(i_view_name), tobytes(taxonomy_name), \
-                  tobytes(o_dms_name), tobytes(o_view_name), b"ecopcr", \
+                  tobytes(o_dms_name), tobytes(o_view_name), comments, \
                   tobytes(config['ecopcr']['primer1']), tobytes(config['ecopcr']['primer2']), \
                   config['ecopcr']['error'], \
                   config['ecopcr']['min-length'], config['ecopcr']['max-length'], \
@@ -177,7 +184,10 @@ def run(config):
                   config['ecopcr']['circular'], config['ecopcr']['salt-concentration'], config['ecopcr']['salt-correction-method'], \
                   config['ecopcr']['keep-nucs'], config['ecopcr']['kingdom-mode']) < 0:
         raise Exception("Error running ecopcr")
-    
+
+    # Save command config in DMS comments
+    o_dms.record_command_line(command_line)
+
     free(restrict_to_taxids_p)
     free(ignore_taxids_p)
     

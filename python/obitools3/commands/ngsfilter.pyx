@@ -14,6 +14,7 @@ from obitools3.dms.capi.obitypes cimport OBI_SEQ, OBI_QUAL
 
 from functools import reduce, cmp_to_key
 import math
+import sys
 
 
 REVERSE_SEQ_COLUMN_NAME = b"REVERSE_SEQUENCE"
@@ -436,9 +437,15 @@ def run(config):
         
         entries = [forward, reverse]
         not_aligned = True
+
+        input_dms_name = [forward.dms.name, reverse.dms.name]
+        input_view_name = [forward.name, reverse.name]
     
     else:
         entries = input[1]
+        input_dms_name = [entries.dms.name]
+        input_view_name = [entries.name]
+
     
     if not_aligned:
         entries_len = len(forward)
@@ -460,6 +467,8 @@ def run(config):
     if info_input is None:
         raise Exception("Could not read the view containing the informations about the tags and the primers")
     info_view = info_input[1]
+    input_dms_name.append(info_input[0].name)   
+    input_view_name.append(info_input[1].name)
 
     # Open the unidentified view
     if 'unidentified' in config['ngsfilter'] and config['ngsfilter']['unidentified'] is not None:  # TODO keyError if undefined problem
@@ -503,6 +512,13 @@ def run(config):
                 u+=1
     except Exception, e:
         raise RollbackException("obi ngsfilter error, rollbacking views: "+str(e), o_view, unidentified)
+    
+    # Save command config in View and DMS comments
+    command_line = " ".join(sys.argv[1:])
+    o_view.write_config(config, "ngsfilter", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
+    unidentified.write_config(config, "ngsfilter", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
+    # TODO add comment about unidentified seqs
+    output[0].record_command_line(command_line)   # TODO if same dms...
     
     print("\n")
     print(repr(o_view))
