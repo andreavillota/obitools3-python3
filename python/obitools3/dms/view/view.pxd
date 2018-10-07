@@ -38,6 +38,10 @@ cdef class View(OBIWrapper):
                                        list lines=*)
 
 
+cdef class View_comments(dict):
+    cdef View _view
+    
+    
 cdef class Line_selection(list):
     
     cdef View  _view

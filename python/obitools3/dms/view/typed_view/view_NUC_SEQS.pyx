@@ -12,12 +12,13 @@ from obitools3.dms.dms cimport DMS
 
 from obitools3.dms.capi.obitypes cimport index_t
 
-from obitools3.utils cimport tobytes, bytes2str
+from obitools3.utils cimport tobytes, bytes2str, str2bytes
 
 from obitools3.dms.capi.obidms cimport OBIDMS_p
 
 from obitools3.dms.object cimport OBIWrapper                          
 
+import json
 
 
 cdef class View_NUC_SEQS(View):
@@ -25,7 +26,7 @@ cdef class View_NUC_SEQS(View):
     @staticmethod
     def new(DMS dms, 
             object view_name, 
-            object comments=None,
+            dict comments={},
             bint quality=False):
 
         cdef bytes view_name_b = tobytes(view_name)
@@ -35,10 +36,7 @@ cdef class View_NUC_SEQS(View):
 
         cdef View_NUC_SEQS view
 
-        if comments is not None:
-            comments_b = tobytes(comments)
-        else:
-            comments_b = b''
+        comments_b = str2bytes(json.dumps(comments))
 
         pointer = <void*>obi_new_view_nuc_seqs(<OBIDMS_p>dms._pointer, 
                                                view_name_b, 

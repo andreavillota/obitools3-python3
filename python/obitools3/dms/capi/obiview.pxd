@@ -103,6 +103,10 @@ cdef extern from "obiview.h" nogil:
 
     int obi_view_create_column_alias(Obiview_p view, const_char_p current_name, const_char_p alias)    
     
+    int obi_view_write_comments(Obiview_p view, const_char_p comments)
+
+    int obi_view_add_comment(Obiview_p view, const_char_p key, const_char_p value)
+
     int obi_save_and_close_view(Obiview_p view)
 
     int obi_clean_unfinished_views(OBIDMS_p dms)
