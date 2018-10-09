@@ -1,17 +1,22 @@
+#cython: language_level=3
+
 cimport cython
+from obitools3.dms.capi.obiview cimport NUC_SEQUENCE_COLUMN
+from obitools3.utils cimport bytes2str
+
 
 cdef class FastaFormat:
 	
 	def __init__(self, list tags=[], bint printNAKeys=False):
-		self.headerFormater = HeaderFormat(True,
-										   tags,
-										   printNAKeys)
+		self.headerFormatter = HeaderFormat("fasta",
+										    tags,
+										    printNAKeys)
 		
 	@cython.boundscheck(False)	
-	def __call__(self, dict data):
-		cdef bytes brawseq      = data['sequence']
+	def __call__(self, object data):
+		cdef bytes brawseq      = data[NUC_SEQUENCE_COLUMN]
 		cdef size_t lseq        = len(brawseq)
-		cdef size_t k=0
+		cdef size_t k           = 0
 		cdef list   lines       = []
 		
 		for k in range(0,lseq,60):
@@ -19,12 +24,5 @@ cdef class FastaFormat:
 			
 		brawseq = b'\n'.join(lines)
 		
-		return "%s\n%s" % (self.headerFormater(data),bytes2str(brawseq))
+		return bytes2str(self.headerFormatter(data) + b"\n" + brawseq)
 					
-		
-				
-			
-		
-		
-		
-		

@@ -4,7 +4,7 @@ from cython.view cimport array as cvarray
 
 cdef class FastaFormat:
 
-    cdef HeaderFormat headerFormater
+    cdef HeaderFormat headerFormatter
     
     cdef size_t  sequenceBufferLength
     cdef char*   sequenceBuffer
