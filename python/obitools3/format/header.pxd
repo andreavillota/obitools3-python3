@@ -1,6 +1,6 @@
 cdef class HeaderFormat:
 
-    cdef str    start
+    cdef bytes  start
     cdef set    tags
     cdef bint   printNaKeys
     cdef size_t headerBufferLength
