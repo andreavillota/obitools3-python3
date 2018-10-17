@@ -51,6 +51,7 @@ cdef class ProgressBar:
     cdef int lastlog
     cdef bint ontty
     cdef int fd
+    cdef bint cut
     
     cdef bytes _head
     cdef char *chead
