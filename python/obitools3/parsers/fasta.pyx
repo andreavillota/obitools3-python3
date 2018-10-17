@@ -101,7 +101,7 @@ def fastaNucIterator(lineiterator,
     cdef dict       tags
     cdef list       s
     cdef bytes      sequence
-    cdef int        lines_to_skip, ionly, read
+    cdef int        skipped, ionly, read
     cdef Nuc_Seq    seq
     
     if only is None:
