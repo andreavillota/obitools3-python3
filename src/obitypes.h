@@ -29,6 +29,7 @@
 #define OBIQual_int_NA (NULL)		/**< NA value for the type OBI_QUAL if the quality is in integer format */
 #define OBITuple_NA (NULL)			/**< NA value for tuples of any type */
 
+
 /**
  * @brief enum for the boolean OBIType.
  */
@@ -90,6 +91,16 @@ static double float_NA(void)
     x.word[0] = 0x7ff00000;
     x.word[1] = 1954;
     return x.value;
+}
+
+
+/**
+ * @brief Trick to suppress compilation warnings about unused
+ *        float_NA function actually called in macro.
+ */
+static inline void suppress_warning(void) {
+	(void)float_NA;
+	(void)suppress_warning;
 }
 
 
