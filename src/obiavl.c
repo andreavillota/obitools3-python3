@@ -99,7 +99,7 @@ static char* build_avl_data_file_name(const char* avl_name);
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t get_avl_header_size();
+size_t get_avl_header_size(void);
 
 
 /**
@@ -110,7 +110,7 @@ size_t get_avl_header_size();
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t get_initial_avl_size();
+size_t get_initial_avl_size(void);
 
 
 /**
@@ -122,7 +122,7 @@ size_t get_initial_avl_size();
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t get_avl_data_header_size();
+size_t get_avl_data_header_size(void);
 
 
 /**
@@ -134,7 +134,7 @@ size_t get_avl_data_header_size();
  * @since December 2015
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-size_t get_initial_avl_data_size();
+size_t get_initial_avl_data_size(void);
 
 
 /**

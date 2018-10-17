@@ -28,7 +28,7 @@
  * @since February 2017
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
-static Linked_list_node_p create_node();
+static Linked_list_node_p create_node(void);
 
 
 static Linked_list_node_p create_node()
