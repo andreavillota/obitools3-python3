@@ -128,6 +128,8 @@ extern int obi_errno;
  	 	 	 	 	 	 	 	 	 	 	 */
 #define OBI_JSON_ERROR       		(34)    /** Error related to JSON operations.
  	 	 	 	 	 	 	 	 	 	 	 */
+#define OBIVIEW_ALREADY_EXISTS_ERROR (35)   /** Tried to create a new view with a name already existing in the DMS.
+											 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */

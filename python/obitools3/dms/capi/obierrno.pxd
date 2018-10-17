@@ -6,3 +6,4 @@ cdef extern from "obierrno.h":
 
     extern int OBI_LINE_IDX_ERROR
     extern int OBI_ELT_IDX_ERROR
+    extern int OBIVIEW_ALREADY_EXISTS_ERROR

@@ -1496,8 +1496,8 @@ Obiview_p obi_new_view(OBIDMS_p dms, const char* view_name, Obiview_p view_to_cl
 	// Check uniqueness of name
 	if (view_exists(dms, view_name))
 	{
-		obi_set_errno(OBIVIEW_ERROR);
-		obidebug(1, "\nName of new view already exists");
+		obi_set_errno(OBIVIEW_ALREADY_EXISTS_ERROR);
+		obidebug(1, "\nName of new view ('%s') already exists", view_name);
 		return NULL;
 	}
 
