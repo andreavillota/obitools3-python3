@@ -57,5 +57,6 @@ cpdef buildArgumentParser(str configname,
                 module.addOptions(sub)
             
             sub.set_defaults(**{'%s:module'  % configname : module})
-                        
+            sub.set_defaults(**{'%s:modulename'  % configname : c})
+              
     return parser
