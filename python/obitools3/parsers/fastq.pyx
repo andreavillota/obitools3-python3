@@ -15,19 +15,22 @@ def fastqIterator(lineiterator,
                   int offset=-1,
                   bint noquality=False,
                   firstline=None,
-                  int buffersize=100000000
+                  int buffersize=100000000,
+                  bytes nastring=b"NA"
                  ):
     if noquality:
         return fastqWithoutQualityIterator(lineiterator,
                                            skip,only,
                                            firstline,
-                                           buffersize)
+                                           buffersize,
+                                           nastring)
     else:
         return fastqWithQualityIterator(lineiterator,
                                         skip,only,
                                         offset,
                                         firstline,
-                                        buffersize)
+                                        buffersize,
+                                        nastring)
 
 
 def fastqWithQualityIterator(lineiterator, 
@@ -35,7 +38,8 @@ def fastqWithQualityIterator(lineiterator,
                   only=None,
                   int offset=-1,
                   firstline=None,
-                  int buffersize=100000000
+                  int buffersize=100000000,
+                  bytes nastring=b"NA"
                  ):
     
     cdef LineBuffer lb
@@ -84,7 +88,7 @@ def fastqWithQualityIterator(lineiterator,
         if ionly >= 0 and read >= ionly:
             break
         
-        ident,tags,definition = parseHeader(hline)
+        ident,tags,definition = parseHeader(hline, nastring=nastring)
         sequence  = line[0:-1]
         next(i)
         quality   = next(i)[0:-1]
@@ -106,7 +110,8 @@ def fastqWithoutQualityIterator(lineiterator,
                   int skip=0,
                   only=None,
                   firstline=None,
-                  int buffersize=100000000
+                  int buffersize=100000000,
+                  bytes nastring=b"NA"
                  ):
     cdef bytes      ident
     cdef bytes      definition
@@ -154,7 +159,7 @@ def fastqWithoutQualityIterator(lineiterator,
         if ionly >= 0 and read >= ionly:
             break
        
-        ident,tags,definition = parseHeader(hline)
+        ident,tags,definition = parseHeader(hline, nastring=nastring)
         sequence  = line[0:-1]
         next(i)
         next(i)

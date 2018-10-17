@@ -13,7 +13,7 @@ import re
 __ret__  = re.compile(b'''(([^ ]+)=('[^']*'|"[^"]*"|[^;]+); *)+?''')
 
 
-cpdef tuple parseHeader(bytes header):
+cpdef tuple parseHeader(bytes header, bytes nastring=b"NA"):
     cdef list  m 
     cdef dict  tags 
     cdef bytes definition
@@ -34,7 +34,7 @@ cpdef tuple parseHeader(bytes header):
         m = __ret__.findall(second)
         
         if m:
-            tags = dict([(a[1],__etag__(a[2])) for a in m])
+            tags = dict([(a[1],__etag__(a[2], nastring=nastring)) for a in m])
             definition = second.split(m[-1][0],1)[1].strip()
         else:
             tags = {}

@@ -247,11 +247,13 @@ __re_dict__     = re.compile(b"""^\{\ *
 
 __re_val__ = re.compile(b"""(("[^"]*"|'[^']*') *: *([^,}]+|"[^"]*"|'[^']*') *[,}] *)""")
 
-cdef object __etag__(bytes x):
+cdef object __etag__(bytes x, bytes nastring=b"NA"):
     cdef list elements
     cdef tuple i
     
-    if __re_int__.match(x):
+    if x == nastring:
+        v = None
+    elif __re_int__.match(x):
         v=int(x)
     elif __re_float__.match(x):
         v=float(x)

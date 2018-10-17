@@ -93,7 +93,8 @@ def fastaNucIterator(lineiterator,
                      int skip=0,
                      only=None,
                      firstline=None,
-                     int buffersize=100000000
+                     int buffersize=100000000,
+                     bytes nastring=b"NA"
                     ):
     
     cdef bytes      ident
@@ -143,7 +144,7 @@ def fastaNucIterator(lineiterator,
                 pass
             skipped += 1
 
-        ident,tags,definition = parseHeader(line)
+        ident,tags,definition = parseHeader(line, nastring=nastring)
         s = []
         line = next(iterator)
     

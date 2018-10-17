@@ -17,6 +17,7 @@ def tabIterator(lineiterator,
                 bint stripwhite=True,
                 bint blanklineskip=True,
                 bytes commentchar=b"#",
+                bytes nastring=b"NA",
                 int skip=0,
                 only=None,
                 firstline=None,
@@ -89,11 +90,10 @@ def tabIterator(lineiterator,
             data = [x.strip() for x in data]
         
         for i in range(len(data)):
-            if key_types:
-                type_func = key_types[i]
+            if key_types:  # TODO handle None when key types are actually read
+                view_line[keys[i]] = key_types[i](data[i])
             else:
-                type_func = __etag__
-            view_line[keys[i]] = type_func(data[i])
+                view_line[keys[i]] = __etag__(data[i], nastring=nastring)
         
         yield view_line
         
