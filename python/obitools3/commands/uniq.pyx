@@ -9,7 +9,7 @@ from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
 from obitools3.dms.column.column cimport Column, Column_line
 from obitools3.dms.capi.obiview cimport QUALITY_COLUMN, COUNT_COLUMN, NUC_SEQUENCE_COLUMN, ID_COLUMN
 from obitools3.dms.capi.obitypes cimport OBI_INT, OBI_STR, index_t
-from obitools3.apps.optiongroups import addSequenceInputOption, addMinimalOutputOption, addTaxonomyInputOption
+from obitools3.apps.optiongroups import addMinimalInputOption, addMinimalOutputOption, addTaxonomyOption
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
 from obitools3.utils cimport tobytes
@@ -23,9 +23,9 @@ __title__="Group sequence records together"
  
 def addOptions(parser):
  
-    addSequenceInputOption(parser)
+    addMinimalInputOption(parser)
+    addTaxonomyOption(parser)
     addMinimalOutputOption(parser)
-    addTaxonomyInputOption(parser)
  
     group = parser.add_argument_group('obi uniq specific options')
  

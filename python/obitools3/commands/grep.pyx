@@ -4,7 +4,7 @@ from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
 from obitools3.dms import DMS
 from obitools3.dms.view.view cimport View, Line_selection
 from obitools3.uri.decode import open_uri
-from obitools3.apps.optiongroups import addMinimalInputOption, addTaxonomyInputOption, addMinimalOutputOption
+from obitools3.apps.optiongroups import addMinimalInputOption, addTaxonomyOption, addMinimalOutputOption
 from obitools3.dms.view import RollbackException
 from obitools3.apps.config import logger
 from obitools3.utils cimport tobytes
@@ -24,7 +24,7 @@ __title__="Grep view lines that match the given predicates"
 def addOptions(parser):
     
     addMinimalInputOption(parser)
-    addTaxonomyInputOption(parser)
+    addTaxonomyOption(parser)
     addMinimalOutputOption(parser)
 
     group=parser.add_argument_group("obi grep specific options")

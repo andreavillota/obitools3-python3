@@ -5,7 +5,7 @@ from obitools3.dms import DMS
 from obitools3.dms.view import RollbackException
 from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
 from obitools3.dms.column.column cimport Column, Column_line
-from obitools3.apps.optiongroups import addSequenceInputOption, addMinimalOutputOption
+from obitools3.apps.optiongroups import addMinimalInputOption, addMinimalOutputOption
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
 from obitools3.align._freeendgapfm import FreeEndGapFullMatch
@@ -26,7 +26,7 @@ __title__="Assigns sequence records to the corresponding experiment/sample based
 
 def addOptions(parser):
 
-    addSequenceInputOption(parser)
+    addMinimalInputOption(parser)
     addMinimalOutputOption(parser)
  
     group = parser.add_argument_group('obi ngsfilter specific options')
@@ -37,13 +37,6 @@ def addOptions(parser):
                      type=str,
                      default=None,
                      help="URI to the view containing the samples definition (with tags, primers, sample names,...)")
-
-#     group.add_argument('-F', '--forward-reads',
-#                      action="store", dest="ngsfilter:forward",
-#                      metavar="<URI>",
-#                      default=None,
-#                      type=str,
-#                      help="URI to the forward reads if the paired-end reads haven't been aligned yet")
 
     group.add_argument('-R', '--reverse-reads',
                      action="store", dest="ngsfilter:reverse",

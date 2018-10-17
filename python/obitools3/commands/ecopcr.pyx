@@ -5,7 +5,7 @@ from obitools3.dms.dms cimport DMS
 from obitools3.dms.capi.obidms cimport OBIDMS_p
 from obitools3.dms.view import RollbackException
 from obitools3.dms.capi.obiecopcr cimport obi_ecopcr
-from obitools3.apps.optiongroups import addSequenceInputOption, addMinimalOutputOption, addTaxonomyInputOption
+from obitools3.apps.optiongroups import addMinimalInputOption, addMinimalOutputOption, addTaxonomyOption
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
 from obitools3.utils cimport tobytes
@@ -24,9 +24,9 @@ __title__="in silico PCR"
 # TODO: add option to output unique ids
 def addOptions(parser):
 
-    addSequenceInputOption(parser)
+    addMinimalInputOption(parser)
+    addTaxonomyOption(parser)
     addMinimalOutputOption(parser)
-    addTaxonomyInputOption(parser)
 
  
     group = parser.add_argument_group('obi ecopcr specific options')

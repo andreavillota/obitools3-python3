@@ -4,7 +4,7 @@
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
 from obitools3.dms import DMS
-from obitools3.apps.optiongroups import addSequenceInputOption
+from obitools3.apps.optiongroups import addMinimalInputOption
 from obitools3.dms.capi.obiview cimport COUNT_COLUMN
 
 
@@ -13,7 +13,7 @@ __title__="Counts sequence records"
  
 def addOptions(parser):
  
-    addSequenceInputOption(parser)
+    addMinimalInputOption(parser)
  
     group = parser.add_argument_group('obi count specific options')
  
