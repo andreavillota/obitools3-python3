@@ -7,10 +7,11 @@ from obitools3.utils cimport bytes2str
 
 cdef class FastaFormat:
 	
-	def __init__(self, list tags=[], bint printNAKeys=False):
+	def __init__(self, list tags=[], bint printNAKeys=False, bytes NAString=b"NA"):
 		self.headerFormatter = HeaderFormat("fasta",
-										    tags,
-										    printNAKeys)
+										    tags=tags,
+										    printNAKeys=printNAKeys,
+										    NAString=NAString)
 		
 	@cython.boundscheck(False)	
 	def __call__(self, object data):
@@ -24,5 +25,5 @@ cdef class FastaFormat:
 			
 		brawseq = b'\n'.join(lines)
 		
-		return bytes2str(self.headerFormatter(data) + b"\n" + brawseq)
+		return self.headerFormatter(data) + b"\n" + brawseq
 					

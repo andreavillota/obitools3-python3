@@ -7,13 +7,14 @@ from obitools3.dms.capi.obiview cimport NUC_SEQUENCE_COLUMN, \
                                         COUNT_COLUMN
 
 from obitools3.utils cimport str2bytes
+from obitools3.dms.column.column cimport Column_line
 
 
 cdef class HeaderFormat:
     
     SPECIAL_KEYS = [NUC_SEQUENCE_COLUMN, ID_COLUMN, DEFINITION_COLUMN, QUALITY_COLUMN]
     
-    def __init__(self, str format="fasta", list tags=[], bint printNAKeys=False):
+    def __init__(self, str format="fasta", list tags=[], bint printNAKeys=False, bytes NAString=b"NA"):
         '''
             @param format: 
             @type  format: `str`
@@ -23,10 +24,14 @@ cdef class HeaderFormat:
             
             @param printNAKeys: 
             @type  printNAKeys: `bool` 
+            
+            @param NAString:
+            @type NAString: `bytes`
         '''
         
         self.tags           = set(tags)
-        self.printNaKeys    = printNAKeys
+        self.printNAKeys    = printNAKeys
+        self.NAString       = NAString
         
         if format=="fasta":
             self.start=b">"
@@ -43,7 +48,6 @@ cdef class HeaderFormat:
         cdef list lines = [b""]
         cdef bytes tagline
         
-        
         if self.tags is not None and self.tags:
             ktags = self.tags
         else:
@@ -52,9 +56,17 @@ cdef class HeaderFormat:
         for k in ktags:
             if k in tags:
                 value = data[k]
-                if value is not None or self.printNaKeys:
-                    lines.append(k + b"=" + str2bytes(str(data[k])))   #TODO bytes() method on values (str equivalent)
-                    
+                if value is None:
+                    if self.printNAKeys:
+                        value = self.NAString
+                else:
+                    if type(value) == Column_line:
+                        value = value.bytes()
+                    else:
+                        value = str2bytes(str(value))   # TODO ugly but how else?
+                if value is not None:
+                    lines.append(k + b"=" + value + b";")   
+                
         if len(lines) > 1:
             tagline=b" ".join(lines)
         else:
