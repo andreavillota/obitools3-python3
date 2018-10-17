@@ -43,7 +43,11 @@ cdef class Column_line:
  
     cdef Column    _column
     cdef index_t   _index
-
+    
+    cpdef list keys(self)
+    cpdef list items(self)
+    cpdef dict dict(self)
+    cpdef bytes bytes(self)  
     cpdef update(self, object data)
      
     
