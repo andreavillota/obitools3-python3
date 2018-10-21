@@ -65,14 +65,14 @@ def run(config):
 
     # Save command config in View comments
     command_line = " ".join(sys.argv[1:])
-    comments = View.print_config(config, "head", command_line, input_dms_name=[i_dms.name], input_view_name=[i_view.name])
-
+    comments = View.get_config_dict(config, "head", command_line, input_dms_name=[i_dms.name], input_view_name=[i_view.name])
+    
     # Create output view with the line selection
     try:
         o_view = selection.materialize(output_view_name, comments=comments)
     except Exception, e:
         raise RollbackException("obi head error, rollbacking view: "+str(e), o_view)
-
+    
     # TODO DISCUSS if output URI to different DMS, copy view?
 
     # Save command config in DMS comments
