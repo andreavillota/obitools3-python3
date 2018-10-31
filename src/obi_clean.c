@@ -630,6 +630,13 @@ int obi_clean(const char* dms_name,
 			return -1;
 		}
 
+		// Delete the temporary view
+		if (obi_delete_view(dms, o_view_name_temp) < 0)
+		{
+			obidebug(1, "\nError deleting the temporary output view");
+			return -1;
+		}
+
 		free(o_view_name_temp);
 		free(line_selection);
 	}
