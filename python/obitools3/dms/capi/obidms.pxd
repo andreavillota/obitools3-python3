@@ -16,6 +16,7 @@ cdef extern from "obidms.h" nogil:
     
     struct OBIDMS_t:
         const_char_p        dms_name
+        const_char_p        directory_path
         OBIDMS_infos_p      infos
 
     ctypedef OBIDMS_t* OBIDMS_p 
