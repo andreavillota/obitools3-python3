@@ -60,7 +60,7 @@ cdef extern from "obiview.h" nogil:
     ctypedef Obiview_t* Obiview_p
 
 
-    Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments, bint quality_column)
+    Obiview_p obi_new_view_nuc_seqs(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments, bint quality_column, bint create_default_columns)
 
     Obiview_p obi_new_view(OBIDMS_p dms, const_char_p view_name, Obiview_p view_to_clone, index_t* line_selection, const_char_p comments)
     
@@ -112,6 +112,8 @@ cdef extern from "obiview.h" nogil:
     int obi_clean_unfinished_views(OBIDMS_p dms)
 
     int obi_rollback_view(Obiview_p view)
+
+    int obi_delete_view(OBIDMS_p dms, const char* view_name)
 
 
     # OBI_INT

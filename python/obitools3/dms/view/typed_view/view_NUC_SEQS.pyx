@@ -43,7 +43,8 @@ cdef class View_NUC_SEQS(View):
                                                NULL, 
                                                NULL, 
                                                comments_b,
-                                               quality)
+                                               quality,
+                                               True)
         
         if pointer == NULL :
             message = "Error : Cannot create view %s" % bytes2str(view_name_b)

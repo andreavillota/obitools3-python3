@@ -15,7 +15,8 @@ from ..capi.obiview cimport Alias_column_pair_p, \
                             obi_view_get_pointer_on_column_in_view, \
                             obi_view_delete_column, \
                             obi_view_create_column_alias, \
-                            obi_view_write_comments
+                            obi_view_write_comments, \
+                            obi_delete_view
                            
 from ..capi.obidmscolumn cimport OBIDMS_column_p
 from ..capi.obidms cimport OBIDMS_p
@@ -66,7 +67,13 @@ cdef class View(OBIWrapper) :
     def import_view(object dms_1, object dms_2, object view_name_1, object view_name_2):
         if obi_import_view(tobytes(dms_1), tobytes(dms_2), tobytes(view_name_1), tobytes(view_name_2)) < 0 :
             raise Exception("Error importing a view")
-    
+
+
+    @staticmethod
+    def delete_view(DMS dms, object view_name):
+        if (obi_delete_view(dms.pointer(), tobytes(view_name)) < 0):
+            raise Exception("Error deleting a view")
+        
     
     @staticmethod
     def new(DMS dms, 
@@ -533,6 +540,8 @@ cdef class View(OBIWrapper) :
                         for i in range(len(element.comments[b"input_dms_name"])) :
                             if element.comments[b"input_dms_name"][i] == element.dms.name and b"/" not in element.comments[b"input_view_name"][i]:  # Same DMS and not a special element like a taxonomy
                                 top_level.append(element.dms[element.comments[b"input_view_name"][i]])
+                            else:
+                                top_level.append(None)
                     else:
                         top_level.append(None)
                     level_dict[tuple(element.comments[b"input_str"])] = {}
