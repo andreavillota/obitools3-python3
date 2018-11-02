@@ -143,7 +143,7 @@ def run(config):
         raise Exception("Could not read input view")
     i_view = input[1]
 
-    if 'taxoURI' in config['obi'] :   # TODO default None problem
+    if 'taxoURI' in config['obi'] and config['obi']['taxoURI'] is not None:
         taxo_uri = open_uri(config['obi']['taxoURI'])
         if taxo_uri is None:
             raise Exception("Couldn't open taxonomy")

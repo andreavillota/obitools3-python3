@@ -144,34 +144,37 @@ def run(config):
     DMS.obi_atexit()
     
     logger("info", "obi ecopcr")
-    
-    # TODO Bad URI reading because current one is not adapted
-    
-    # Get input DMS path
-    i_dms_name = config['obi']['inputURI'].split('/')[0]
-    
-    # Read the name of the input view
-    i_uri = config['obi']['inputURI'].split('/')
-    i_view_name = i_uri[1]
-    
-    # Read the name of the output view
-    o_uri = config['obi']['outputURI'].split('/')
-    if len(o_uri)==2:
-        # Get output DMS path
-        o_dms_name = o_uri[0]
-        o_view_name = o_uri[1]
-    else:
-        o_dms_name = i_dms_name
-        o_view_name = o_uri[0]
 
-    o_dms = open_uri(o_dms_name, input=False)[0]
-    
+    # Open the input: only the DMS
+    input = open_uri(config['obi']['inputURI'],
+                     dms_only=True)
+    if input is None:
+        raise Exception("Could not read input")
+    i_dms = input[0]
+    i_dms_name = input[0].name
+    i_view_name = input[1]
+
+    # Open the output: only the DMS
+    output = open_uri(config['obi']['outputURI'],
+                      input=False,
+                      dms_only=True)
+    if output is None:
+        raise Exception("Could not create output")
+    o_dms = output[0]
+    o_dms_name = output[0].name
+    o_view_name = output[1]
+
     # Read taxonomy name    
-    taxonomy_name = config['obi']['taxoURI'].split('/')[2]
-
+    taxonomy_name = config['obi']['taxoURI'].split("/")[-1]   # Robust in theory
+    
     # Save command config in View comments
     command_line = " ".join(sys.argv[1:])
-    comments = View.print_config(config, "ecopcr", command_line, input_dms_name=[i_dms_name], input_view_name=[i_view_name, config['obi']['taxoURI']])
+    input_dms_name=[i_dms_name]
+    input_view_name= [i_view_name]
+    input_dms_name.append(config['obi']['taxoURI'].split("/")[-3])
+    input_view_name.append("taxonomy/"+config['obi']['taxoURI'].split("/")[-1])
+
+    comments = View.print_config(config, "ecopcr", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
 
     # TODO: primers in comments?
 

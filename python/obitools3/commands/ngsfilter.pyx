@@ -511,7 +511,7 @@ def run(config):
     o_view.write_config(config, "ngsfilter", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
     unidentified.write_config(config, "ngsfilter", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
     # TODO add comment about unidentified seqs
-    output[0].record_command_line(command_line)   # TODO if same dms...
+    output[0].record_command_line(command_line)
     
     print("\n")
     print(repr(o_view))
