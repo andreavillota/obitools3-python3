@@ -11,9 +11,9 @@ from obitools3.dms.capi.obitypes cimport OBI_INT, OBI_STR, index_t, OBI_QUAL
 from obitools3.apps.optiongroups import addMinimalInputOption, addMinimalOutputOption
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
-from obitools3.align._qsassemble import QSolexaReverseAssemble
-from obitools3.align._qsrassemble import QSolexaRightReverseAssemble
-from obitools3.align._solexapairend import buildConsensus, buildJoinedSequence
+from obitools3.libalign._qsassemble import QSolexaReverseAssemble
+from obitools3.libalign._qsrassemble import QSolexaRightReverseAssemble
+from obitools3.libalign._solexapairend import buildConsensus, buildJoinedSequence
 from obitools3.dms.obiseq cimport Nuc_Seq_Stored, Nuc_Seq
 
 import sys

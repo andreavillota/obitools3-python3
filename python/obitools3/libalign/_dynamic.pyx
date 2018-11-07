@@ -6,8 +6,8 @@ Created on 14 sept. 2009
 @author: coissac
 '''
 
-from obitools3.align import AlignedSequence
-from obitools3.align import Alignment
+from obitools3.libalign import AlignedSequence
+from obitools3.libalign import Alignment
 from copy import deepcopy
 
 

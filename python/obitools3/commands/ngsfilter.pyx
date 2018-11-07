@@ -8,7 +8,7 @@ from obitools3.dms.column.column cimport Column, Column_line
 from obitools3.apps.optiongroups import addMinimalInputOption, addMinimalOutputOption
 from obitools3.uri.decode import open_uri
 from obitools3.apps.config import logger
-from obitools3.align._freeendgapfm import FreeEndGapFullMatch
+from obitools3.libalign._freeendgapfm import FreeEndGapFullMatch
 from obitools3.dms.obiseq cimport Nuc_Seq
 from obitools3.dms.capi.obitypes cimport OBI_SEQ, OBI_QUAL
 

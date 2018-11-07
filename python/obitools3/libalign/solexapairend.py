@@ -6,7 +6,7 @@ Created on 17 mai 2010
 @author: coissac
 '''
 
-from obitools3.align import columnIterator
+from obitools3.libalign import columnIterator
 
 
 def iterOnAligment(ali):
