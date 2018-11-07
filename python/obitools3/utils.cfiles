@@ -7,7 +7,7 @@
 ../../src/hashtable.c
 ../../src/linked_list.c
 ../../src/murmurhash2.c
-../../src/obi_align.c
+../../src/obi_lcs.c
 ../../src/obi_clean.c
 ../../src/obi_ecopcr.c
 ../../src/libecoPCR/libthermo/nnparams.c
