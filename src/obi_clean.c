@@ -46,7 +46,6 @@
  * Internal function creating the output columns for the obiclean algorithm.
  *
  * @param o_view A pointer on the output view.
- * @param i_view A pointer on the input view.
  * @param sample_column A pointer on the column where sample counts are kept.
  * @param sample_count The number of different samples.
  *
