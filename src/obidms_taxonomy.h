@@ -321,6 +321,18 @@ int obi_taxo_add_preferred_name_with_taxon(OBIDMS_taxonomy_p tax, ecotx_t* taxon
 
 
 /**
+ * @brief Function returning the last common ancestor of two taxa.
+ *
+ * @param taxon1 A pointer on the first taxon.
+ * @param taxon2 A pointer on the second taxon.
+ *
+ * @returns A pointer on the last common ancestor of the two taxa.
+ * @retval NULL if an error occurred.
+ */
+ecotx_t* obi_taxo_get_lca(ecotx_t* taxon1, ecotx_t* taxon2);
+
+
+/**
  * @brief Function returning the parent of a taxon at a given rank.
  *
  * @param taxon A pointer on the taxon.

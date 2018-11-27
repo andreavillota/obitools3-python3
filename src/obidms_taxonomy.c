@@ -3528,6 +3528,63 @@ int obi_taxo_add_preferred_name_with_taxon(OBIDMS_taxonomy_p tax, ecotx_t* taxon
 }
 
 
+ecotx_t* obi_taxo_get_lca(ecotx_t* taxon1, ecotx_t* taxon2)  // TODO could be more efficient maybe
+{
+	ecotx_t* current_taxon;
+	ecotx_t* next_taxon;
+	ecotx_t* lca;
+	ecotx_t* path1[1000];
+	ecotx_t* path2[1000];
+	int      i,j;
+
+	if ((taxon1 == NULL) || (taxon2 == NULL))
+	{
+		obi_set_errno(OBI_TAXONOMY_ERROR);
+		obidebug(1, "\nError getting the LCA of two taxons: at least one of the taxon pointers is NULL");
+		return NULL;
+	}
+
+	// Get path of first taxon   // TODO function to get path?
+	current_taxon = taxon1;
+	next_taxon    = current_taxon->parent;
+	path1[0]      = current_taxon;
+	i=0;
+	while (current_taxon != next_taxon)  // root node
+	{
+		current_taxon = next_taxon;
+		next_taxon    = current_taxon->parent;
+		i++;
+		path1[i] = current_taxon;
+	}
+	i--;
+
+	// Get path of second taxon   // TODO function to get path?
+	current_taxon = taxon2;
+	next_taxon    = current_taxon->parent;
+	path2[0]      = current_taxon;
+	j=0;
+	while (current_taxon != next_taxon)  // root node
+	{
+		current_taxon = next_taxon;
+		next_taxon    = current_taxon->parent;
+		j++;
+		path2[j] = current_taxon;
+	}
+	j--;
+
+	while ((i>=0) && (j>=0) && (path1[i] == path2[j]))
+	{
+		i--;
+		j--;
+	}
+	i++;
+
+	lca = path1[i];
+
+	return lca;
+}
+
+
 ecotx_t* obi_taxo_get_parent_at_rank(ecotx_t* taxon, int32_t rankidx)
 {
 	ecotx_t* current_taxon;
