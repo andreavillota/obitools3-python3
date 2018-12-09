@@ -38,6 +38,7 @@
 ../../src/obidmscolumn_array.c
 ../../src/obidmscolumn.c
 ../../src/obidmscolumndir.c
+../../src/obi_ecotag.c
 ../../src/obierrno.c
 ../../src/obilittlebigman.c
 ../../src/obitypes.c

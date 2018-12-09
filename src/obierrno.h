@@ -130,6 +130,8 @@ extern int obi_errno;
  	 	 	 	 	 	 	 	 	 	 	 */
 #define OBIVIEW_ALREADY_EXISTS_ERROR (35)   /** Tried to create a new view with a name already existing in the DMS.
 											 */
+#define OBI_ECOTAG_ERROR (36)   			/** Tried to create a new view with a name already existing in the DMS.
+											 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */
