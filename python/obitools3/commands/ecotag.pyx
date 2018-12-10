@@ -93,7 +93,13 @@ def run(config):
 
     # Save command config in View comments
     command_line = " ".join(sys.argv[1:])
-    comments = View.print_config(config, "ecotag", command_line, input_dms_name=[i_dms_name], input_view_name=[i_view_name])  # TODO no. fix
+    input_dms_name=[i_dms_name]
+    input_view_name= [i_view_name]
+    input_dms_name.append(ref_dms_name)
+    input_view_name.append(ref_view_name)
+    input_dms_name.append(config['obi']['taxoURI'].split("/")[-3])
+    input_view_name.append("taxonomy/"+config['obi']['taxoURI'].split("/")[-1])
+    comments = View.print_config(config, "ecotag", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
 
     if obi_ecotag(tobytes(i_dms_name), tobytes(i_view_name), \
                   tobytes(ref_dms_name), tobytes(ref_view_name), \
