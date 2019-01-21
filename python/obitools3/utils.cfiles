@@ -6,6 +6,7 @@
 ../../src/dna_seq_indexer.c
 ../../src/encode.c
 ../../src/hashtable.c
+../../src/kmer_similarity.c
 ../../src/linked_list.c
 ../../src/murmurhash2.c
 ../../src/obi_lcs.c
