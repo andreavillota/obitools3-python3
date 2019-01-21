@@ -1351,8 +1351,9 @@ OBIDMS_column_p obi_open_column(OBIDMS_p     dms,
 
 	column->writable = false;
 
-	// If the data type is OBI_STR, OBI_SEQ or OBI_QUAL, the associated indexer is opened
-	if (((column->header)->returned_data_type == OBI_STR) || ((column->header)->returned_data_type == OBI_SEQ) || ((column->header)->returned_data_type == OBI_QUAL))
+	// If the data type is OBI_STR, OBI_SEQ or OBI_QUAL or the column contains tuples, the associated indexer is opened
+	// TODO maybe store a 'indexer' bool in the header instead
+	if (((column->header)->returned_data_type == OBI_STR) || ((column->header)->returned_data_type == OBI_SEQ) || ((column->header)->returned_data_type == OBI_QUAL) || ((column->header)->tuples))
 	{
 		column->indexer = obi_open_indexer(dms, (column->header)->indexer_name);
 		if (column->indexer == NULL)

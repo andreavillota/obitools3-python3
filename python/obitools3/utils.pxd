@@ -2,6 +2,7 @@
 
 from obitools3.dms.capi.obitypes cimport obitype_t, index_t
 
+
 cdef obi_errno_to_exception(int obi_errno, index_t line_nb=*, object elt_id=*, str error_message=*)
 
 cdef bytes str2bytes(str string)
