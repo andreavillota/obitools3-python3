@@ -15,7 +15,7 @@ cdef class Nuc_Seq(Seq) :
     
     cdef  Nuc_Seq _reverse_complement
     cdef  object  _quality_array
-    cdef  bint    _revcomp
+    cdef  bint    _is_revcomp
     cpdef set_quality(self, object new_quality, int offset=*)  
     cpdef object build_quality_array(self, list quality)
     cpdef bytes  build_reverse_complement(self)
