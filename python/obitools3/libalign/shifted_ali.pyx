@@ -1,8 +1,7 @@
 #cython: language_level=3
 
-from obitools3.dms.capi.obiview cimport NUC_SEQUENCE_COLUMN
+from obitools3.dms.capi.obiview cimport NUC_SEQUENCE_COLUMN, QUALITY_COLUMN
 
-from obitools3.dms.obiseq cimport Nuc_Seq_Stored
 from obitools3.dms.capi.kmer_similarity cimport kmer_similarity, Obi_ali_p, obi_free_shifted_ali
 from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
 from obitools3.dms.column.column cimport Column
@@ -52,13 +51,14 @@ cdef class Ali_shifted:
     def direction(self):
         return self.pointer().direction
 
-    cpdef free(self):
+    cpdef free(self):  # TODO allocated memory could be kept
         obi_free_shifted_ali(self.pointer())
 
 
 cdef class Kmer_similarity:
-    def __init__(self, View_NUC_SEQS view1, Column column1=None, View_NUC_SEQS view2=None, Column column2=None, uint8_t kmer_size=3, build_consensus=True) :
+    def __init__(self, View_NUC_SEQS view1, Column column1=None, Column qual_column1=None, View_NUC_SEQS view2=None, Column column2=None, Column qual_column2=None, uint8_t kmer_size=3, build_consensus=True) :
         cdef Column default_seq_col
+        cdef Column default_qual_col
         if kmer_size < 1 or kmer_size > 3:
             raise Exception("Kmer size to compute kmer similarity must be >=1 or <=4")
         self.kmer_pos_array_p = NULL
@@ -89,13 +89,28 @@ cdef class Kmer_similarity:
                 raise Exception("Kmer similarity with no sequence column given must be given a NUC_SEQS view")
             default_seq_col = view2[NUC_SEQUENCE_COLUMN]
             self.column2_p = default_seq_col.pointer()
+        if qual_column1 is not None:
+            self.qual_col1_p = qual_column1.pointer()
+        else:
+            if type(view1) != View_NUC_SEQS:
+                raise Exception("Kmer similarity with no quality column given must be given a NUC_SEQS view")
+            default_qual_col = view1[QUALITY_COLUMN]
+            self.qual_col1_p = default_qual_col.pointer()
+        if qual_column2 is not None:
+            self.qual_col2_p = qual_column2.pointer()
+        else:
+            if type(view2) != View_NUC_SEQS:
+                raise Exception("Kmer similarity with no quality column given must be given a NUC_SEQS view")
+            default_qual_col = view2[QUALITY_COLUMN]
+            self.qual_col2_p = default_qual_col.pointer()
+
     
-    
-    def __call__(self, Nuc_Seq_Stored seq1, Nuc_Seq_Stored seq2):
+    def __call__(self, object seq1, object seq2):
         cdef Obi_ali_p ali_p
         cdef Ali_shifted ali
         ali_p = kmer_similarity(self.view1_p, self.column1_p, seq1.index, 0, \
                                self.view2_p, self.column2_p, seq2.index, 0, \
+                               self.qual_col1_p, self.qual_col2_p, \
                                self.kmer_size, \
                                self.kmer_pos_array_p, self.kmer_pos_array_height_a, \
                                self.shift_array_p, self.shift_array_height_a, \

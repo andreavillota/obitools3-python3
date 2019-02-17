@@ -40,6 +40,7 @@ cdef class Seq(dict) :
         self.id = id
         self.seq = seq
         self.definition = definition
+        self._index = -1
         if tags is not None :
             for k in tags:
                 k_b = tobytes(k)
@@ -54,6 +55,7 @@ cdef class Seq(dict) :
     def new_from_stored(Seq_Stored seq_to_clone) :
         cdef Seq  new_seq
         new_seq = Seq(seq_to_clone.id, seq_to_clone.seq, definition=seq_to_clone.definition, quality=seq_to_clone.quality, tags=seq_to_clone)
+        new_seq._index = seq_to_clone._index
         return new_seq
 
     def __contains__(self, object key):
@@ -128,7 +130,16 @@ cdef class Seq(dict) :
         if new_definition is not None:
             new_definition = tobytes(new_definition)
         self[DEFINITION_COLUMN] = new_definition
-        
+
+    # sequence index (for reference in a view eventually) property getter and setter
+    @property
+    def index(self):  # @ReservedAssignment
+        return self._index
+
+    @index.setter
+    def index(self, int idx):  # @DuplicatedSignature
+        self._index = idx
+
         
 cdef class Nuc_Seq(Seq) :
 
@@ -160,6 +171,7 @@ cdef class Nuc_Seq(Seq) :
     def new_from_stored(Nuc_Seq_Stored seq_to_clone) :
         cdef Nuc_Seq new_seq
         new_seq = Nuc_Seq(seq_to_clone.id, seq_to_clone.seq, definition=seq_to_clone.definition, quality=seq_to_clone.quality, tags=seq_to_clone)
+        new_seq._index = seq_to_clone.index
         return new_seq
 
     # is_revcomp property getter and setter (boolean indicating whether the sequence was created by reverse complementing another sequence)

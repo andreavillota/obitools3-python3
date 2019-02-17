@@ -24,7 +24,9 @@ cdef class Kmer_similarity:
     cdef int32_t         shift_count_array_height_a[1]
     cdef Obiview_p       view1_p
     cdef OBIDMS_column_p column1_p
+    cdef OBIDMS_column_p qual_col1_p
     cdef Obiview_p       view2_p
     cdef OBIDMS_column_p column2_p
+    cdef OBIDMS_column_p qual_col2_p
     cdef bint            build_consensus
     cpdef free(self)

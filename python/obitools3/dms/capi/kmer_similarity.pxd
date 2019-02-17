@@ -32,6 +32,8 @@ cdef extern from "kmer_similarity.h" nogil:
                               OBIDMS_column_p column2,
                               index_t idx2,
                               index_t elt_idx2,
+                              OBIDMS_column_p qual_col1,
+                              OBIDMS_column_p qual_col2,
                               uint8_t kmer_size,
                               int32_t* kmer_pos_array,
                               int32_t* kmer_pos_array_height_p,
