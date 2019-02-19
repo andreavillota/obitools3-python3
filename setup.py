@@ -33,6 +33,25 @@ sys.path.append(SRC)
 
 if __name__=="__main__":
     
+    import sys
+    
+    print("----------------")
+    print(" ".join(sys.argv))
+    print("----------------")
+    
+    #
+    # Horrible hack
+    #
+    
+    if sys.argv[0]=="-c":
+        sys.argv[0]="setup.py"
+    
+    #
+    # End of the horrible hack
+    #
+    
+
+    
     try:
         from obitools3 import version
         VERSION     = version.version

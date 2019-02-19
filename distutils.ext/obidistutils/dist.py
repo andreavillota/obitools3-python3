@@ -4,12 +4,12 @@ Created on 20 oct. 2012
 @author: coissac
 '''
 
-# try:
-#     from setuptools.dist import Distribution as ori_Distribution
-# except ImportError:
-#     from distutils.dist import Distribution as ori_Distribution
+try:
+    from setuptools.dist import Distribution as ori_Distribution
+except ImportError:
+    from distutils.dist import Distribution as ori_Distribution
 
-from distutils.dist import Distribution as ori_Distribution
+# from distutils.dist import Distribution as ori_Distribution
 
 class Distribution(ori_Distribution):
     
