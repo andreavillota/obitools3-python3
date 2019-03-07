@@ -1149,7 +1149,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
 	strncpy(header->name, column_name, OBIDMS_COLUMN_MAX_NAME);
 
 	// Comments must be a json string, even empty
-	if ((strcmp(comments, "") == 0) || (comments == NULL))
+	if ((comments == NULL) || (strcmp(comments, "") == 0))
 		comments_ok = obi_column_write_comments(new_column, "{}");
 	else
 		comments_ok = obi_column_write_comments(new_column, comments);
