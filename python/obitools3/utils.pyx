@@ -16,6 +16,34 @@ from obitools3.dms.capi.obierrno cimport OBI_LINE_IDX_ERROR, \
                                          #obi_errno
 
 import re
+import mmap
+
+
+cpdef bytes format_separator(bytes format):
+    if format == b"fasta":
+        return b"\n>"
+    elif format == b"fastq":
+        return b"\n@"
+    elif format == b"ngsfilter" or format == b"tabular":
+        return b"\n"
+    elif format == b"genbank" or format == b"embl":
+        return b"\n//"
+    elif format == b"ecopcr":
+        return b"\n[^#]"
+    else:
+        return None
+
+
+cpdef int count_entries(file, bytes format):
+    try:
+        sep = format_separator(format)
+        if sep is None:
+            return -1
+        sep = re.compile(sep)
+        mmapped_file = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ)
+        return len(re.findall(sep, mmapped_file))
+    except:
+        return -1
     
 
 # TODO RollbackException?

@@ -2,6 +2,8 @@
 
 from obitools3.dms.capi.obitypes cimport obitype_t, index_t
 
+cpdef bytes format_separator(bytes format)
+cpdef int count_entries(file, bytes format)
 
 cdef obi_errno_to_exception(int obi_errno, index_t line_nb=*, object elt_id=*, str error_message=*)
 
