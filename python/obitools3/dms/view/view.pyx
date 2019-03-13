@@ -267,13 +267,17 @@ cdef class View(OBIWrapper) :
                                                      object    column_name,
                                                      obitype_t new_data_type=<obitype_t>OBI_VOID,
                                                      index_t   new_nb_elements_per_line=0,
-                                                     list      new_elements_names=None) :
+                                                     list      new_elements_names=None,
+                                                     bint      rewrite_last_line=False) :
         
         cdef Column  old_column                                             
         cdef Column  new_column
-        cdef index_t length = len(self) - 1
+        cdef index_t length = len(self)    # TODO because last line triggered error that triggered rewriting, but needs a cleaner way, or at least good documentation
         cdef column_name_b = tobytes(column_name)
 
+        if rewrite_last_line is False:
+            length-=1
+            
         if not self.active() :
             raise OBIDeactivatedInstanceError()
 

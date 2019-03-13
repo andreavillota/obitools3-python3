@@ -32,7 +32,8 @@ cdef class View(OBIWrapper):
                                                      object    column_name,
                                                      obitype_t new_data_type=*,
                                                      index_t   new_nb_elements_per_line=*,
-                                                     list      new_elements_names=*)
+                                                     list      new_elements_names=*,
+                                                     bint      rewrite_last_line=*)
 
     cpdef Line_selection new_selection(self,
                                        list lines=*)
