@@ -581,6 +581,9 @@ def run(config):
     except Exception, e:
         raise RollbackException("obi ngsfilter error, rollbacking views: "+str(e), o_view, unidentified)
     
+    pb(i, force=True)
+    print("", file=sys.stderr)
+
     # Save command config in View and DMS comments
     command_line = " ".join(sys.argv[1:])
     o_view.write_config(config, "ngsfilter", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
@@ -589,8 +592,8 @@ def run(config):
     unidentified.comments["info"] = "View containing sequences categorized as unidentified by the ngsfilter command"
     output[0].record_command_line(command_line)
     
-    print("\n")
-    print(repr(o_view))
+    #print("\n\nOutput view:\n````````````", file=sys.stderr)
+    #print(repr(o_view), file=sys.stderr)
 
     input[0].close()
     output[0].close()
@@ -598,3 +601,4 @@ def run(config):
     unidentified_input[0].close()
     aligner.free()
 
+    logger("info", "Done.")

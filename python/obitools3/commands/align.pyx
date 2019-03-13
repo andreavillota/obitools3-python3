@@ -255,8 +255,8 @@ def run(config):
     # Save command config in output DMS comments
     o_dms.record_command_line(command_line)
 
-    print("\n")
-    print(repr(o_dms[final_o_view_name]))
+    #print("\n\nOutput view:\n````````````", file=sys.stderr)
+    #print(repr(o_dms[final_o_view_name]), file=sys.stderr)
 
     # If the two input DMS are different, delete the temporary input view in the first input DMS
     if i_dms_2 and i_dms != i_dms_2:
@@ -269,4 +269,6 @@ def run(config):
         o_dms.close()
     
     i_dms.close()
+    
+    logger("info", "Done.")
   

@@ -194,8 +194,9 @@ def run(config):
     free(restrict_to_taxids_p)
     free(ignore_taxids_p)
     
-    print("\n")
-    print(repr(o_dms[o_view_name]))
+    #print("\n\nOutput view:\n````````````", file=sys.stderr)
+    #print(repr(o_dms[o_view_name]), file=sys.stderr)
 
     o_dms.close()
 
+    logger("info", "Done.")
