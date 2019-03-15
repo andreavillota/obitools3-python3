@@ -45,7 +45,7 @@ def emblParser(bytes text):
         
         s      = _seqMatcher.search(text).group()
         s      = _cleanSeq.sub(b'', s).upper()
-        
+
         acs    = _acMatcher.search(text).group()
         acs    = acs.replace(b';', b' ')
         acs    = acs.split()
@@ -55,11 +55,11 @@ def emblParser(bytes text):
         de     = _deMatcher.search(header).group()
         de     = _cleanDe.sub(b' ', de).strip().strip(b'.')
 
-    except AttributeError,e:
-        print('=======================================================')
-        print(text)
-        print('=======================================================')
-        raise e
+    except Exception as e:
+        print("\nCould not import sequence id:", text.split()[1], "(error raised:", e, ")")
+        # Do not raise any Exception if you need the possibility to resume the generator
+        # (Python generators can't resume after any exception is raised)
+        return None
         
     tags = {}
     extractTaxon(ft, tags)

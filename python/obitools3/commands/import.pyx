@@ -5,6 +5,7 @@ import os
 
 from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
 from obitools3.dms.view.view cimport View
+from obitools3.dms.view import RollbackException
 from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
 from obitools3.dms.column.column cimport Column
 from obitools3.dms.obiseq cimport Nuc_Seq
@@ -152,6 +153,13 @@ def run(config):
         
     i = 0
     for entry in entries :
+        
+        if entry is None:  # error or exception handled at lower level, not raised because Python generators can't resume after any exception is raised
+            if config['obi']['skiperror']:
+                i-=1
+                continue
+            else:
+                raise RollbackException("obi import error, rollbacking view", view)
         
         pb(i)
                         
