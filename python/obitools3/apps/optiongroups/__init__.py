@@ -77,8 +77,8 @@ def __addImportInputOption(optionManager):
 
     group.add_argument('--skip-on-error',
                      action="store_true", dest="obi:skiperror",
-                     default=False,
-                     help="Skip sequence entries with parse error")
+                     default=True,
+                     help="Skip sequence entries with parsing errors")
 
     group.add_argument('--no-quality',
                      action="store_true", dest="obi:noquality",
