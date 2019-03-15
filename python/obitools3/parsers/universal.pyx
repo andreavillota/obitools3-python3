@@ -133,7 +133,7 @@ def entryIteratorFactory(lineiterator,
                                  only=only,
                                  firstline=first,
                                  buffersize=buffersize),
-                    dict,
+                    Nuc_Seq,
                     format)
     
     raise NotImplementedError('File format iterator not implemented yet')
