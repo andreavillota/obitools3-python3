@@ -6,6 +6,7 @@ from obitools3.parsers.fastq import fastqIterator
 from obitools3.parsers.tab import tabIterator
 from obitools3.parsers.ngsfilter import ngsfilterIterator
 from obitools3.parsers.embl import emblIterator
+from obitools3.parsers.genbank import genbankIterator
 
 
 oligore = re.compile(b"^[ACGTRYSWKMBDHVN]+$",re.I)
@@ -133,6 +134,15 @@ def entryIteratorFactory(lineiterator,
                                  only=only,
                                  firstline=first,
                                  buffersize=buffersize),
+                    Nuc_Seq,
+                    format)
+
+    elif format==b'genbank':
+            return (genbankIterator(lineiterator, 
+                                    skip=skip,
+                                    only=only,
+                                    firstline=first,
+                                    buffersize=buffersize),
                     Nuc_Seq,
                     format)
     
