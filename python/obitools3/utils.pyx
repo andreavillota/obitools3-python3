@@ -12,8 +12,8 @@ from obitools3.dms.capi.obitypes cimport is_a_DNA_seq, \
                                          index_t
 
 from obitools3.dms.capi.obierrno cimport OBI_LINE_IDX_ERROR, \
-                                         OBI_ELT_IDX_ERROR
-                                         #obi_errno # TODO
+                                         OBI_ELT_IDX_ERROR, \
+                                         obi_errno
 
 import re
 import mmap
@@ -83,7 +83,7 @@ cpdef int count_entries(file, bytes format):
 
 
 # TODO RollbackException?
-cdef obi_errno_to_exception(int obi_errno, index_t line_nb=-1, object elt_id=None, str error_message=None) :
+cdef obi_errno_to_exception(index_t line_nb=-1, object elt_id=None, str error_message=None) :
     global obi_errno
     if obi_errno > 0 :
         if obi_errno == OBI_LINE_IDX_ERROR :

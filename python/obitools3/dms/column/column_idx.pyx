@@ -30,7 +30,7 @@ cdef class Column_idx(Column):
         cdef   index_t value
         cdef   object  result 
         value = obi_get_index_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIIdx_NA :
             result = None
         else :
@@ -42,7 +42,7 @@ cdef class Column_idx(Column):
         if value is None :
             value = OBIIdx_NA
         if obi_set_index_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <index_t> value) < 0:
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
 cdef class Column_multi_elts_idx(Column_multi_elts):
@@ -57,7 +57,7 @@ cdef class Column_multi_elts_idx(Column_multi_elts):
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_index_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIIdx_NA :
             result = None
         else :
@@ -81,7 +81,7 @@ cdef class Column_multi_elts_idx(Column_multi_elts):
         elements_names = self._elements_names
         for i in range(self.nb_elements_per_line) :
             value = obi_get_index_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value != OBIIdx_NA :
                 value_in_result = PyLong_FromLongLong(value)
                 result[elements_names[i]] = value_in_result
@@ -98,11 +98,11 @@ cdef class Column_multi_elts_idx(Column_multi_elts):
             value = OBIIdx_NA
         if type(elt_id) == int :
             if obi_set_index_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <index_t> value) < 0 :
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_index_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <index_t> value) < 0 :
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
     cpdef set_line_idx(self, index_t line_nb, object values):
         if values is None :

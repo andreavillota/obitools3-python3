@@ -50,7 +50,7 @@ cdef class Column_float(Column):
         cdef   obifloat_t value
         cdef   object     result 
         value = obi_get_float_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIFloat_NA :
             result = None
         else :
@@ -62,7 +62,7 @@ cdef class Column_float(Column):
         if value is None :
             value = OBIFloat_NA
         if obi_set_float_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, <obifloat_t> value) < 0:
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
 cdef class Column_multi_elts_float(Column_multi_elts):
@@ -77,7 +77,7 @@ cdef class Column_multi_elts_float(Column_multi_elts):
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_float_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIFloat_NA :
             result = None
         else :
@@ -101,7 +101,7 @@ cdef class Column_multi_elts_float(Column_multi_elts):
         elements_names = self._elements_names
         for i in range(self.nb_elements_per_line) :
             value = obi_get_float_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value != OBIFloat_NA :
                 value_in_result = <double> value
                 result[elements_names[i]] = value_in_result
@@ -118,11 +118,11 @@ cdef class Column_multi_elts_float(Column_multi_elts):
             value = OBIFloat_NA
         if type(elt_id) == int :
             if obi_set_float_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <obifloat_t> value) < 0 :
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_float_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <obifloat_t> value) < 0 :
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
 cdef class Column_tuples_float(Column):
@@ -139,7 +139,7 @@ cdef class Column_tuples_float(Column):
         result = []
         
         array = <obifloat_t*>obi_get_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, &value_length)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
 
         if array == OBITuple_NA :
             return None
@@ -178,7 +178,7 @@ cdef class Column_tuples_float(Column):
                     j+=1
                     
         if obi_set_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, <obifloat_t*> array, sizeof(obifloat_t)*8, value_length) < 0 :
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
                     
         if array != <obifloat_t*>OBITuple_NA:
             free(array)

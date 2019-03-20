@@ -53,7 +53,7 @@ cdef class Column_str(Column_idx):
         cdef   const_char_p value
         cdef   object       result
         value = obi_get_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         if value == OBIStr_NA :
             result = None
         # For columns containing character strings that should be evaluated:
@@ -76,7 +76,7 @@ cdef class Column_str(Column_idx):
             value_b = <char*>value_bytes
 
         if obi_set_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, 0, value_b) < 0:
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
  
  
 cdef class Column_multi_elts_str(Column_multi_elts_idx):
@@ -90,7 +90,7 @@ cdef class Column_multi_elts_str(Column_multi_elts_idx):
         else :
             elt_name = tobytes(elt_id)
             value = obi_get_str_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem getting a value from a column")
         if value == OBIStr_NA :
             result = None
         else :
@@ -115,7 +115,7 @@ cdef class Column_multi_elts_str(Column_multi_elts_idx):
         elements_names = self._elements_names
         for i in range(self.nb_elements_per_line) :
             value = obi_get_str_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value != OBIStr_NA :
                 value_in_result = <bytes> value
                 result[elements_names[i]] = value_in_result
@@ -140,11 +140,11 @@ cdef class Column_multi_elts_str(Column_multi_elts_idx):
                 
         if type(elt_id) == int :
             if obi_set_str_with_elt_idx_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_id, <char*>value_b) < 0:
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
         else :
             elt_name = tobytes(elt_id)
             if obi_set_str_with_elt_name_and_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, elt_name, <char*>value_b) < 0:
-                obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
+                obi_errno_to_exception(line_nb=line_nb, elt_id=elt_id, error_message="Problem setting a value in a column")
 
 
 cdef class Column_tuples_str(Column_idx):
@@ -161,7 +161,7 @@ cdef class Column_tuples_str(Column_idx):
         result = []
         
         array = <const char*>obi_get_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, &value_length)
-        obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
+        obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem getting a value from a column")
         
         if array == OBITuple_NA :
             return None
@@ -209,7 +209,7 @@ cdef class Column_tuples_str(Column_idx):
                     i = i + len(elt_b) + 1
 
         if obi_set_array_with_col_p_in_view(self._view.pointer(), self.pointer(), line_nb, <char*> array, sizeof(char)*8, value_length) < 0 :
-            obi_errno_to_exception(obi_errno, line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
+            obi_errno_to_exception(line_nb=line_nb, elt_id=None, error_message="Problem setting a value in a column")
         
         if array != <char*>OBITuple_NA:
             free(array)
