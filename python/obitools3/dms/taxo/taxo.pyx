@@ -1,8 +1,14 @@
 #cython: language_level=3
 
 from obitools3.utils cimport str2bytes, bytes2str, tobytes, tostr
+from obitools3.dms.capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
 
-from ..capi.obitaxonomy cimport obi_taxonomy_exists, \
+from obitools3.dms.dms cimport DMS
+from obitools3.dms.dms import DMS
+
+from obitools3.dms.object cimport OBIWrapper                          
+
+from obitools3.dms.capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 obi_read_taxonomy, \
                                 obi_read_taxdump, \
                                 obi_write_taxonomy, \
@@ -15,7 +21,9 @@ from ..capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 obi_taxo_get_genus, \
                                 obi_taxo_get_family, \
                                 ecotx_t                
-                                           
+ 
+from obitools3.dms.capi.obidms cimport OBIDMS_p
+                                          
 from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
 
 import tarfile

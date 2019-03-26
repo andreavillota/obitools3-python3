@@ -1,10 +1,10 @@
 #cython: language_level=3
 
-from ..capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
+from obitools3.dms.capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
 
-from ..dms cimport DMS
+from obitools3.dms.dms cimport DMS
 
-from ..object cimport OBIWrapper                          
+from obitools3.dms.object cimport OBIWrapper                          
 
 
 cdef class Taxonomy(OBIWrapper) :
