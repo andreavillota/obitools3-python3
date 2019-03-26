@@ -3,27 +3,31 @@
 
 __OBIDMS_COLUMN_CLASS__ = {}
 
+from obitools3.dms.object cimport OBIWrapper                          
+from obitools3.dms.capi.obidmscolumn cimport OBIDMS_column_p
+from obitools3.dms.capi.obitypes cimport index_t, \
+                                         name_data_type, \
+                                         obitype_t, \
+                                         obiversion_t, \
+                                         OBI_QUAL
 
-from ..capi.obitypes cimport name_data_type, \
-                             obitype_t, \
-                             obiversion_t, \
-                             OBI_QUAL
-
-from ..capi.obidms cimport obi_import_column
-
-from ..capi.obidmscolumn cimport OBIDMS_column_header_p, \
+from obitools3.dms.capi.obidmscolumn cimport OBIDMS_column_header_p, \
                                  obi_close_column, \
                                  obi_get_elements_names, \
                                  obi_column_write_comments
+
+from obitools3.dms.capi.obidms cimport obi_import_column
+from obitools3.dms.view.view cimport View
+
                                      
-from ..capi.obiutils cimport obi_format_date
+from obitools3.dms.capi.obiutils cimport obi_format_date
  
-from ..capi.obiview cimport obi_view_add_column, \
+from obitools3.dms.capi.obiview cimport obi_view_add_column, \
                             obi_view_get_pointer_on_column_in_view, \
                             Obiview_p, \
                             NUC_SEQUENCE_COLUMN
 
-from ..object cimport OBIDeactivatedInstanceError
+from obitools3.dms.object cimport OBIDeactivatedInstanceError
 
 from obitools3.utils cimport tobytes, \
                              bytes2str, \

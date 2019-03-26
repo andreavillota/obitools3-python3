@@ -1,14 +1,21 @@
 #cython: language_level=3
 
+from obitools3.dms.capi.obitypes cimport index_t, \
+                                         name_data_type, \
+                                         obitype_t, \
+                                         obiversion_t, \
+                                         OBI_QUAL
 
-from ..capi.obitypes     cimport index_t, \
-                                 obitype_t
+from obitools3.dms.capi.obidmscolumn cimport OBIDMS_column_header_p, \
+                                 obi_close_column, \
+                                 obi_get_elements_names, \
+                                 obi_column_write_comments
                                  
-from ..capi.obidmscolumn cimport OBIDMS_column_p
+from obitools3.dms.capi.obidmscolumn cimport OBIDMS_column_p
                                                                  
-from ..view.view cimport View
+from obitools3.dms.view.view cimport View
  
-from ..object cimport OBIWrapper                          
+from obitools3.dms.object cimport OBIWrapper                          
 
  
 cdef dict __OBIDMS_COLUMN_CLASS__

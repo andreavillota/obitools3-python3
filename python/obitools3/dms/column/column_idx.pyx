@@ -2,22 +2,25 @@
 
 from obitools3.dms.capi.obierrno cimport obi_errno
 
-from ..view.view cimport View
+from obitools3.dms.view.view cimport View
 
 from obitools3.utils cimport tobytes, \
                              obi_errno_to_exception
 
-from ..capi.obiview cimport obi_get_index_with_elt_name_and_col_p_in_view, \
+from obitools3.dms.capi.obiview cimport obi_get_index_with_elt_name_and_col_p_in_view, \
                              obi_get_index_with_elt_idx_and_col_p_in_view, \
                              obi_set_index_with_elt_name_and_col_p_in_view, \
                              obi_set_index_with_elt_idx_and_col_p_in_view, \
                              Obiview_p
 
-from ..capi.obidmscolumn cimport OBIDMS_column_p
+from obitools3.dms.capi.obidmscolumn cimport OBIDMS_column_p
 
-from ..capi.obitypes     cimport OBI_IDX, OBIIdx_NA, index_t
+from obitools3.dms.capi.obitypes     cimport OBI_IDX, OBIIdx_NA, index_t
 
 from cpython.long cimport PyLong_FromLongLong
+
+from obitools3.dms.column.column cimport Column, \
+                     Column_multi_elts
 
 
 # TODO overwrite other functions from Column and Column_multi_elts

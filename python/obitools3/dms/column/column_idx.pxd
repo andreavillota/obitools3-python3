@@ -1,10 +1,7 @@
 # #cython: language_level=3
  
 
-from ..capi.obitypes cimport index_t
-
-from .column cimport Column, \
-                      Column_multi_elts
+from obitools3.dms.capi.obitypes cimport index_t
 
 
 cdef class Column_idx(Column) :
