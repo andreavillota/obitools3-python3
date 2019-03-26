@@ -2,7 +2,7 @@
  
 
 from obitools3.dms.capi.obitypes cimport index_t
-
+from obitools3.dms.column.column cimport Column
 
 cdef class Column_idx(Column) :
 

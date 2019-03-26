@@ -1,8 +1,8 @@
 #cython: language_level=3
                                 
-from .object cimport OBIWrapper
+from obitools3.dms.object cimport OBIWrapper
 
-from .capi.obidms cimport OBIDMS_p
+from obitools3.dms.capi.obidms cimport OBIDMS_p
 
 
 cdef class DMS(OBIWrapper):

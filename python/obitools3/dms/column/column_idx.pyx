@@ -20,7 +20,7 @@ from obitools3.dms.capi.obitypes     cimport OBI_IDX, OBIIdx_NA, index_t
 from cpython.long cimport PyLong_FromLongLong
 
 from obitools3.dms.column.column cimport Column, \
-                     Column_multi_elts
+                                         Column_multi_elts
 
 
 # TODO overwrite other functions from Column and Column_multi_elts

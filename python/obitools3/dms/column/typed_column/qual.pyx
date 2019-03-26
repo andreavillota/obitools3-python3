@@ -2,16 +2,15 @@
 
 from obitools3.dms.capi.obitypes cimport index_t
 
-from obitools3.dms.column_idx cimport Column_idx, \
-                          Column_multi_elts_idx
+from obitools3.dms.column.column_idx cimport Column_idx, \
+                                             Column_multi_elts_idx
 
 from obitools3.dms.capi.obierrno cimport obi_errno
 
-from obitools3.dms.column cimport register_column_class
-
 from obitools3.dms.view.view cimport View
 
-from obitools3.dms.column cimport Column
+from obitools3.dms.column.column cimport Column, \
+                                         register_column_class
 
 from obitools3.utils cimport tobytes, bytes2str, \
                              obi_errno_to_exception
