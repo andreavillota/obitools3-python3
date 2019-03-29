@@ -4,7 +4,6 @@ from obitools3.utils cimport str2bytes, bytes2str, tobytes, tostr
 from obitools3.dms.capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
 
 from obitools3.dms.dms cimport DMS
-from obitools3.dms.dms import DMS
 
 from obitools3.dms.object cimport OBIWrapper                          
 
@@ -321,7 +320,7 @@ cdef class Taxonomy(OBIWrapper) :
 cdef class Taxon :    # TODO dict subclass?
     
     def __init__(self, object taxon_capsule, Taxonomy tax) :
-        self._pointer = <ecotx_t*> PyCapsule_GetPointer(taxon_capsule, NULL)
+        self._pointer = <ecotx_t*>PyCapsule_GetPointer(taxon_capsule, NULL)
         if self._pointer == NULL :
             raise Exception("Error reading a taxon (NULL pointer)")
         self._tax = tax

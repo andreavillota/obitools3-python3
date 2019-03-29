@@ -1,4 +1,4 @@
-#cython: language_level=3
+# cython: language_level=3
 
 from obitools3.dms.capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
 
@@ -29,3 +29,4 @@ cdef class Taxonomy(OBIWrapper) :
 cdef class Taxon :
     cdef ecotx_t*  _pointer
     cdef Taxonomy  _tax
+    
