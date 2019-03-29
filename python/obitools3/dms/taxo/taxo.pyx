@@ -1,13 +1,8 @@
 #cython: language_level=3
 
 from obitools3.utils cimport str2bytes, bytes2str, tobytes, tostr
-from obitools3.dms.capi.obitaxonomy cimport ecotx_t, OBIDMS_taxonomy_p
 
-from obitools3.dms.dms cimport DMS
-
-from obitools3.dms.object cimport OBIWrapper                          
-
-from obitools3.dms.capi.obitaxonomy cimport obi_taxonomy_exists, \
+from ..capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 obi_read_taxonomy, \
                                 obi_read_taxdump, \
                                 obi_write_taxonomy, \
@@ -20,9 +15,7 @@ from obitools3.dms.capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 obi_taxo_get_genus, \
                                 obi_taxo_get_family, \
                                 ecotx_t                
- 
-from obitools3.dms.capi.obidms cimport OBIDMS_p
-                                          
+                                           
 from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
 
 import tarfile
@@ -227,11 +220,7 @@ cdef class Taxonomy(OBIWrapper) :
 
 
     cpdef write(self, object prefix) :
-        cdef DMS dms
-        cdef OBIDMS_p dms_p
-        dms = self._dms
-        dms_p = dms.pointer()
-        if obi_write_taxonomy(dms_p, self.pointer(), tobytes(prefix)) < 0 :
+        if obi_write_taxonomy(self._dms.pointer(), self.pointer(), tobytes(prefix)) < 0 :
             raise Exception("Error writing the taxonomy to binary files")
     
     
@@ -320,7 +309,7 @@ cdef class Taxonomy(OBIWrapper) :
 cdef class Taxon :    # TODO dict subclass?
     
     def __init__(self, object taxon_capsule, Taxonomy tax) :
-        self._pointer = <ecotx_t*>PyCapsule_GetPointer(taxon_capsule, NULL)
+        self._pointer = <ecotx_t*> PyCapsule_GetPointer(taxon_capsule, NULL)
         if self._pointer == NULL :
             raise Exception("Error reading a taxon (NULL pointer)")
         self._tax = tax

@@ -1,4 +1,4 @@
-# cython: language_level=3
+#cython: language_level=3
 
 from obitools3.dms.capi.obitypes cimport obitype_t, index_t
 

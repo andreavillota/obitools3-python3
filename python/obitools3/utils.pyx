@@ -1,5 +1,4 @@
-# cython: language_level=3
-# distutils: include_dirs = src
+#cython: language_level=3
 
 from obitools3.dms.capi.obitypes cimport is_a_DNA_seq, \
                                          OBI_VOID, \

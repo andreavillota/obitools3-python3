@@ -17,9 +17,6 @@ from obitools3.dms.dms import DMS
 from obitools3.apps.config import getConfiguration
 from obitools3.apps.config import logger
 
-from obitools3.dms.dms cimport DMS
-from obitools3.utils cimport tobytes,tostr
-
 cpdef get_temp_dir():
     """
     Returns a temporary directory object specific of this instance of obitools.
