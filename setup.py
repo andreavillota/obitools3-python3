@@ -11,11 +11,11 @@ from Cython.Build import cythonize
 import os.path
 from distutils import log
 from distutils.extension import Extension
-from pip._internal.cli.cmdoptions import build_dir
 
 sys.path.append(os.path.abspath("python"))
 
-print(sys.path)
+dependencies = ['sphinx',"Cython"]
+
 
 def findPackage(root,base=None):
     modules=[]
@@ -120,6 +120,6 @@ setup(name=PACKAGE,
       ext_modules=xx,
       packages = findPackage('python'),
       package_dir = {"" : "python"},
-      scripts = ['python/obi.py']
+      scripts = ['scripts/obi']
 )
 
