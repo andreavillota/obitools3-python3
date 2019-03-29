@@ -112,9 +112,9 @@ cdef class Kmer_similarity:
                                self.view2_p, self.column2_p, seq2.index, 0, \
                                self.qual_col1_p, self.qual_col2_p, \
                                self.kmer_size, \
-                               self.kmer_pos_array_p, self.kmer_pos_array_height_a, \
-                               self.shift_array_p, self.shift_array_height_a, \
-                               self.shift_count_array_p, self.shift_count_array_height_a,
+                               &(self.kmer_pos_array_p), self.kmer_pos_array_height_a, \
+                               &(self.shift_array_p), self.shift_array_height_a, \
+                               &(self.shift_count_array_p), self.shift_count_array_height_a,
                                self.build_consensus)
         
         ali = Ali_shifted.new_ali(ali_p)

@@ -35,10 +35,10 @@ cdef extern from "kmer_similarity.h" nogil:
                               OBIDMS_column_p qual_col1,
                               OBIDMS_column_p qual_col2,
                               uint8_t kmer_size,
-                              int32_t* kmer_pos_array,
+                              int32_t** kmer_pos_array,
                               int32_t* kmer_pos_array_height_p,
-                              int32_t* shift_array,
+                              int32_t** shift_array,
                               int32_t* shift_array_height_p,
-                              int32_t* shift_count_array, 
+                              int32_t** shift_count_array, 
                               int32_t* shift_count_array_height_p,
                               bint build_consensus)

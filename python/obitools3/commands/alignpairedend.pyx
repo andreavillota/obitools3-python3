@@ -2,7 +2,6 @@
 
 from obitools3.apps.progress cimport ProgressBar  # @UnresolvedImport
 from obitools3.dms import DMS
-from obitools3.dms.view import RollbackException
 from obitools3.dms.view.typed_view.view_NUC_SEQS cimport View_NUC_SEQS
 from obitools3.dms.column.column cimport Column
 from obitools3.dms.capi.obiview cimport QUALITY_COLUMN
@@ -201,26 +200,23 @@ def run(config):
         pb(i)
         
         consensus = view[i]
-        
+               
         if not two_views:
             seqF = entries[i]
         else:
             seqF = forward[i]
-                
-        if smin > 0:
-            if (ali.score > smin) :
-                buildConsensus(ali, consensus, seqF)
-            else:
-                if not two_views:
-                    seqR = Nuc_Seq(seqF.id, seqF[REVERSE_SEQ_COLUMN_NAME], quality = seqF[REVERSE_QUALITY_COLUMN_NAME])
-                else:
-                    seqR = reverse[i]
-                buildJoinedSequence(ali, seqR, consensus, forward=seqF)
-                
-            consensus[b"smin"] = smin
-        else:
+                        
+        if ali.score > smin and ali.consensus_len > 0 :
             buildConsensus(ali, consensus, seqF)
-                
+        else:
+            if not two_views:
+                seqR = Nuc_Seq(seqF.id, seqF[REVERSE_SEQ_COLUMN_NAME], quality = seqF[REVERSE_QUALITY_COLUMN_NAME])
+            else:
+                seqR = reverse[i]
+            buildJoinedSequence(ali, seqR, consensus, forward=seqF)
+        
+        consensus[b"smin"] = smin
+           
         if kmer_ali :
             ali.free()
     
