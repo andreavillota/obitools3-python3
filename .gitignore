@@ -1,0 +1,13 @@
+.DS_Store
+/obitools.test/
+/OBITools3- 1.01.16/
+/OBITools3-0.00.0/
+/build/
+/testpip/
+/toto.obidms/
+/unittests/
+/setup.py.old
+/3_Hornung_testseq.fastq
+/sample/
+/save.temp/
+/obitmp/
