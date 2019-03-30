@@ -1,5 +1,5 @@
 /***********************************************************************************
- * Functions to build referece databases for the taxonomic assignment of sequences *
+ * Functions to build reference databases for the taxonomic assignment of sequences *
  ***********************************************************************************/
 
 /**
