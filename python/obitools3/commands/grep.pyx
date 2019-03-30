@@ -143,8 +143,8 @@ def Filter_generator(options, tax_filter):
     
     # Initialize conditions
     predicates = None
-    if "predicates" in options:
-        predicates = options["predicates"]
+    if "grep_predicates" in options:
+        predicates = options["grep_predicates"]
     attributes = None
     if "attributes" in options:
         attributes = options["attributes"]
