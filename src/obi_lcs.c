@@ -646,6 +646,8 @@ int obi_lcs_align_one_column(const char* dms_name,
 		}
 	}
 
+	fprintf(stderr,"\rDone : 100 %%         \n");
+
 	// Close views
 	if (obi_save_and_close_view(seq_view) < 0)
 	{
