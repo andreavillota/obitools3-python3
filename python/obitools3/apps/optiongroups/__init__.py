@@ -115,9 +115,9 @@ def __addImportInputOption(optionManager):
                      type=str,
                      help="String associated with Non Available (NA) values in the input")
 
-  
-def __addTabularInputOption(optionManager):
-    group = optionManager.add_argument_group("Input format options for tabular files")
+
+def __addTabularOption(optionManager):
+    group = optionManager.add_argument_group("Input and output format options for tabular files")
 
     group.add_argument('--header',
                      action="store_true", dest="obi:header",
@@ -126,9 +126,15 @@ def __addTabularInputOption(optionManager):
 
     group.add_argument('--sep',
                      action="store", dest="obi:sep",
-                     default=None,
+                     default="\t",
                      type=str,
                      help="Column separator")
+
+
+def __addTabularInputOption(optionManager):
+    group = optionManager.add_argument_group("Input format options for tabular files")
+    
+    __addTabularOption(optionManager)
     
     group.add_argument('--dec',
                      action="store", dest="obi:dec",
@@ -244,6 +250,12 @@ def __addExportOutputOption(optionManager):
                      const=b'fastq',
                      help="Output file is in fastq format")
 
+    group.add_argument('--tab-output',
+                     action="store_const", dest="obi:outputformat",
+                     default=None,
+                     const=b'tabular',
+                     help="Output file is in tabular format")
+
     group.add_argument('--print-na',
                      action="store_true", dest="obi:printna",
                      default=False,
@@ -260,13 +272,20 @@ def addMinimalOutputOption(optionManager):
     __addOutputOption(optionManager)
     __addDMSOutputOption(optionManager)
 
+
+def addTabularOutputOption(optionManager):
+    __addTabularOption(optionManager)
+
+
 def addExportOutputOption(optionManager):
     __addOutputOption(optionManager)
     __addExportOutputOption(optionManager)
+    __addTabularOption(optionManager)
 
 
 def addAllOutputOption(optionManager):
     __addOutputOption(optionManager)
     __addDMSOutputOption(optionManager)
     __addExportOutputOption(optionManager)
+    __addTabularOption(optionManager)
 
