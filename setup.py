@@ -52,7 +52,7 @@ EMAIL       = 'eric@metabarcoding.org'
 URL         = "metabarcoding.org/obitools3"
 LICENSE     = "CeCILL-V2"
 DESCRIPTION = "Tools and library for DNA metabarcoding",
-PYTHONMIN   = '3.6'
+PYTHONMIN   = '3.7'
 
 SRC       = 'python'
 CSRC      = 'src'
