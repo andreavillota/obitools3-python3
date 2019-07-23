@@ -28,5 +28,6 @@ cdef class Kmer_similarity:
     cdef Obiview_p       view2_p
     cdef OBIDMS_column_p column2_p
     cdef OBIDMS_column_p qual_col2_p
+    cdef OBIDMS_column_p reversed_col_p
     cdef bint            build_consensus
     cpdef free(self)

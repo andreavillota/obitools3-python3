@@ -56,7 +56,9 @@ cdef class Ali_shifted:
 
 
 cdef class Kmer_similarity:
-    def __init__(self, View_NUC_SEQS view1, Column column1=None, Column qual_column1=None, View_NUC_SEQS view2=None, Column column2=None, Column qual_column2=None, uint8_t kmer_size=3, build_consensus=True) :
+    def __init__(self, View_NUC_SEQS view1, Column column1=None, Column qual_column1=None, \
+                 View_NUC_SEQS view2=None, Column column2=None, Column qual_column2=None, \
+                 uint8_t kmer_size=3, bint build_consensus=True, Column reversed_column=None) :
         cdef Column default_seq_col
         cdef Column default_qual_col
         if kmer_size < 1 or kmer_size > 3:
@@ -103,6 +105,10 @@ cdef class Kmer_similarity:
                 raise Exception("Kmer similarity with no quality column given must be given a NUC_SEQS view")
             default_qual_col = view2[QUALITY_COLUMN]
             self.qual_col2_p = default_qual_col.pointer()
+        if reversed_column is None:
+            self.reversed_col_p = NULL
+        else:
+            self.reversed_col_p = reversed_column.pointer()
 
     
     def __call__(self, object seq1, object seq2):
@@ -111,6 +117,7 @@ cdef class Kmer_similarity:
         ali_p = kmer_similarity(self.view1_p, self.column1_p, seq1.index, 0, \
                                self.view2_p, self.column2_p, seq2.index, 0, \
                                self.qual_col1_p, self.qual_col2_p, \
+                               self.reversed_col_p, \
                                self.kmer_size, \
                                &(self.kmer_pos_array_p), self.kmer_pos_array_height_a, \
                                &(self.shift_array_p), self.shift_array_height_a, \

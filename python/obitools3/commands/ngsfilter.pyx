@@ -400,6 +400,8 @@ cdef tuple annotate(sequences, infos, verbose=False):
             final_sequence = final_sequence[0:reversematch[1][1]]
         else:
             cut_seq = sequenceR[reversematch[1][2]:]
+            if not directmatch[0].forward:
+                cut_seq = cut_seq.reverse_complement
             final_sequence[REVERSE_SEQ_COLUMN_NAME] = cut_seq.seq           # used by alignpairedend tool
             final_sequence[REVERSE_QUALITY_COLUMN_NAME] = cut_seq.quality   # used by alignpairedend tool
         
@@ -422,8 +424,9 @@ cdef tuple annotate(sequences, infos, verbose=False):
 
         samples = infos[reversematch[3]]
         
-    if not directmatch[0].forward and not not_aligned:   # don't reverse complement if not_aligned
+    if not directmatch[0].forward:
         final_sequence = final_sequence.reverse_complement
+        final_sequence[b'reversed'] = True   # used by the alignpairedend tool (in kmer_similarity.c)
 
     sample=None
 
