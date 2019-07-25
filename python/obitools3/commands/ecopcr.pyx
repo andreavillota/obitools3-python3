@@ -178,8 +178,8 @@ def run(config):
 
     # TODO: primers in comments?
 
-    if obi_ecopcr(tobytes(i_dms_name), tobytes(i_view_name), tobytes(taxonomy_name), \
-                  tobytes(o_dms_name), tobytes(o_view_name), comments, \
+    if obi_ecopcr(i_dms.full_path, tobytes(i_view_name), tobytes(taxonomy_name), \
+                  o_dms.full_path, tobytes(o_view_name), comments, \
                   tobytes(config['ecopcr']['primer1']), tobytes(config['ecopcr']['primer2']), \
                   config['ecopcr']['error'], \
                   config['ecopcr']['min-length'], config['ecopcr']['max-length'], \
