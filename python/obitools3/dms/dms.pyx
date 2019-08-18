@@ -122,11 +122,22 @@ cdef class DMS(OBIWrapper):
     @property
     def full_path(self) :
         '''
-        Returns the full path of the DMS directory
+        Returns the full path including the name with the extension of the DMS directory
         
             @rtype: bytes
         '''
         return <bytes> self.pointer().directory_path
+
+
+    # DMS name with full path property getter
+    @property
+    def name_with_full_path(self) :
+        '''
+        Returns the full path with the name (meaning without the '.obidms' extension) of the DMS directory
+        
+            @rtype: bytes
+        '''
+        return <bytes> self.full_path[:-7]
 
 
     # command history DOT graph property getter in the form of a bytes string

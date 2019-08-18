@@ -101,7 +101,7 @@ def run(config):
     input_view_name.append("taxonomy/"+config['obi']['taxoURI'].split("/")[-1])
     comments = View.print_config(config, "ecotag", command_line, input_dms_name=input_dms_name, input_view_name=input_view_name)
 
-    if obi_ecotag(i_dms.full_path, tobytes(i_view_name), \
+    if obi_ecotag(i_dms.name_with_full_path, tobytes(i_view_name), \
                   tobytes(ref_dms_name), tobytes(ref_view_name), \
                   tobytes(taxo_dms_name), tobytes(taxonomy_name), \
                   tobytes(o_view_name), comments, 

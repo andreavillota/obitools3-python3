@@ -229,7 +229,7 @@ def run(config):
     
     # Call cython alignment function
       # Using default ID columns of the view. TODO discuss adding option
-    align_columns(i_dms.full_path,  \
+    align_columns(i_dms.name_with_full_path,  \
                   i_view_name,  \
                   o_view_name,  \
                   input_view_2_n   = i_view_name_2,  \
