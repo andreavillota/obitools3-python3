@@ -57,6 +57,9 @@
                                 	 	  	  	 */
 #define TAXID_COLUMN "TAXID"				    /**< The name of the column containing the taxids.       TODO subtype of INT column?
                                 	             */
+#define MERGED_TAXID_COLUMN "merged_TAXID"		/**< The name of the column containing the merged taxids information.
+                                	             */   // TODO maybe mix of lower and uppercase == bad
+
 #define ID_PREFIX "seq"						    /**< The default prefix of sequence identifiers in automatic ID columns.
                                 	 	  	  	 */
 #define PREDICATE_KEY "predicates"		        /**< The key used in the json-formatted view comments to store predicates.
