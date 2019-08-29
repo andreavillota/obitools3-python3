@@ -15,4 +15,5 @@ cdef class MagicKeyFile:
     
 cdef class CompressedFile:
     cdef object accessor
+    cdef bint compressed
     

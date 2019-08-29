@@ -15,6 +15,8 @@ from obitools3.dms.capi.obierrno cimport OBI_LINE_IDX_ERROR, \
                                          OBI_ELT_IDX_ERROR, \
                                          obi_errno
 
+from obitools3.files.uncompress cimport CompressedFile
+
 import re
 import mmap
 import os
@@ -45,7 +47,7 @@ cpdef int count_entries(file, bytes format):
             return -1
         sep = re.compile(sep)
 
-        if type(file) and (format == b'genbank' or format == b'embl'): # file is actually a directory with multiple files
+        if type(file) == bytes and (format == b'genbank' or format == b'embl'): # file is actually a directory with multiple files
             files = []
             if format == b'embl':
                 extensions = [b"*.dat"]
@@ -66,6 +68,8 @@ cpdef int count_entries(file, bytes format):
         
         total_count = 0
         for f in files:
+            if type(f) == CompressedFile and f.compressed:
+                return -1
             mmapped_file = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
             total_count += len(re.findall(sep, mmapped_file))
             

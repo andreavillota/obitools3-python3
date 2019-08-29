@@ -74,8 +74,7 @@ cdef class MagicKeyFile:
 
     
 cdef class CompressedFile:
-    
-    
+        
     def __init__(self,stream):
         cdef int            keylength
         cdef MagicKeyFile   magic
@@ -92,11 +91,13 @@ cdef class CompressedFile:
         magic=MagicKeyFile(stream,keylength)
         
         self.accessor = None
-        
+        self.compressed = False
+
         for compressor in compress:
             k,c = compress[compressor]
             if magic.key.startswith(k):
                 self.accessor = c(magic)
+                self.compressed = True
         
         if self.accessor is None:
             if 'b' in magic.stream_mode:
@@ -110,7 +111,17 @@ cdef class CompressedFile:
             'b' not in magic.stream_mode):
             self.accessor = io.TextIOWrapper(self.accessor)
         
-    
+
+    # compressed property getter
+    @property
+    def compressed(self) :
+        '''
+        Returns a boolean indicating whether the file is compressed
+        
+            @rtype: bint
+        '''
+        return self.compressed
+
     def __getattr__(self,name):
         return getattr(self.accessor, name)
     
