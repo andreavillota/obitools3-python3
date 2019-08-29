@@ -161,8 +161,6 @@ typedef struct OBIDMS_avl_group {
 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 	bool			writable;								/**< Indicates whether the AVL group is read-only or not.
 															 */
-	DIR*			directory;								/**< A directory entry usable to refer and scan the AVL group directory.
-										 	 	 	 	 	 */
 	size_t			counter;								/**< Indicates by how many threads/programs (TODO) the AVL group is used.
 													 	 	 */
 } OBIDMS_avl_group_t, *OBIDMS_avl_group_p;

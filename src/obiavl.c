@@ -1964,9 +1964,6 @@ OBIDMS_avl_group_p obi_create_avl_group(OBIDMS_p dms, const char* avl_name)
 		return NULL;
 	}
 
-	// Store pointer on directory
-	avl_group->directory = opendir(avl_dir_name);
-
 	// Add in the list of open indexers
 	obi_dms_list_indexer(dms, avl_group);
 
@@ -2030,9 +2027,6 @@ OBIDMS_avl_group_p obi_open_avl_group(OBIDMS_p dms, const char* avl_name)
 	strcpy(avl_group->name, avl_name);
 
 	avl_group->dms = dms;
-
-	// Store pointer on directory
-	avl_group->directory = opendir(avl_dir_name);
 
 	// Add in the list of open indexers
 	obi_dms_list_indexer(dms, avl_group);
@@ -2193,13 +2187,6 @@ int obi_close_avl_group(OBIDMS_avl_group_p avl_group)
 			}
 			if (obi_close_avl((avl_group->sub_avls)[i], avl_group->writable) < 0)
 				ret_val = -1;
-		}
-
-		if (closedir(avl_group->directory) < 0)
-		{
-			obi_set_errno(OBI_AVL_ERROR);
-			obidebug(1, "\nError closing an AVL group directory");
-			ret_val = -1;
 		}
 
 		free(avl_group);
