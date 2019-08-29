@@ -526,7 +526,7 @@ def run(config):
     
     if 'taxoURI' in config['obi'] and config['obi']['taxoURI'] is not None:
         taxo_uri = open_uri(config['obi']['taxoURI'])
-        if taxo_uri is None:
+        if taxo_uri is None or taxo_uri[2] == bytes:
             raise RollbackException("Couldn't open taxonomy, rollbacking view", o_view)
         taxo = taxo_uri[1]
     else :
