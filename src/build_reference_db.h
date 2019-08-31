@@ -21,12 +21,16 @@
 #define LCA_TAXID_COLUMN_NAME "LCA_TAXID"
 #define LCA_TAXID_ARRAY_COLUMN_NAME "LCA_TAXID"
 #define LCA_SCORE_ARRAY_COLUMN_NAME "LCA_SCORE"
+#define DB_THRESHOLD_KEY_IN_COMMENTS "ref_db_threshold"
 
 
 /**
  * @brief Building of reference databases for the taxonomic assignment of sequences.
  *
  * Note: The columns where the results are written are automatically named and created.
+ *
+ * Note: The threshold used to build the db is saved in the view's comments with the key
+ *       defined by the DB_THRESHOLD_KEY_IN_COMMENTS macro.
  *
  * @param dms_name The name of the DMS.
  * @param refs_view_name The name of the view containing the reference sequences annotated with their taxids.
