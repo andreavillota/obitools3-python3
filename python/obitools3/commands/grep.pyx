@@ -34,10 +34,11 @@ def addOptions(parser):
                        metavar="<PREDICATE>",
                        default=None,
                        type=str,
-                       help="Python boolean expression to be evaluated in the "
+                       help="Warning: use bytes for character strings (b'text' instead of 'text'). "
+                            "Python boolean expression to be evaluated in the "
                             "sequence/line context. The attribute name can be "
-                            "used in the expression as a variable name."
-                            "An extra variable named 'sequence' or 'line' refers"
+                            "used in the expression as a variable name. "
+                            "An extra variable named 'sequence' or 'line' refers "
                             "to the sequence or line object itself. "
                             "Several -p options can be used on the same "
                             "commande line.")

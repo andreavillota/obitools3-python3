@@ -374,7 +374,8 @@ cdef uniq_sequences(View_NUC_SEQS view, View_NUC_SEQS o_view, ProgressBar pb, li
     if MERGED_COLUMN in o_view:
         o_merged_col = o_view[MERGED_COLUMN]
         
-    print("\n")  # TODO because in the middle of progress bar. Better solution?
+    pb(len(view), force=True)
+    print("")
     logger("info", "Second browsing through the input")
     # Initialize the progress bar
     pb = ProgressBar(len(uniques), seconde=5)
@@ -487,7 +488,7 @@ cdef uniq_sequences(View_NUC_SEQS view, View_NUC_SEQS o_view, ProgressBar pb, li
         o_view.delete_column(QUALITY_COLUMN)
     
     if taxonomy is not None:
-        print("\n")  # TODO because in the middle of progress bar. Better solution?
+        print("")  # TODO because in the middle of progress bar. Better solution?
         logger("info", "Merging taxonomy classification")
         merge_taxonomy_classification(o_view, taxonomy)
 

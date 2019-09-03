@@ -289,6 +289,7 @@ def run(config):
     if pb is not None:
         pb(i, force=True)
         print("", file=sys.stderr)
+    logger("info", "Imported %d entries", i)
     
     # Save command config in View and DMS comments
     command_line = " ".join(sys.argv[1:])

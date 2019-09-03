@@ -424,7 +424,12 @@ static int print_seq(Obiview_p i_view, Obiview_p o_view,
 
 	tm1=nparam_CalcTwoTM(tparm,oligo1,primer1,o1->patlen) - 273.15;
 	tm2=nparam_CalcTwoTM(tparm,oligo2,primer2,o2->patlen) - 273.15;
-	tm = (tm1 < tm2) ? tm1:tm2;
+	//tm = (tm1 < tm2) ? tm1:tm2;
+
+	if isnan(tm1)
+		tm1 = OBIFloat_NA;
+	if isnan(tm2)
+		tm2 = OBIFloat_NA;
 
 	// Get the taxon structure
 	main_taxon = obi_taxo_get_taxon_with_taxid(taxonomy, taxid);

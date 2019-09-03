@@ -655,7 +655,7 @@ int obi_ecotag(const char* dms_name,
 	obi_close_dms(ref_dms, false);
 	obi_close_dms(taxo_dms, false);
 
-	fprintf(stderr,"\rDone : 100 %%           ");
+	fprintf(stderr,"\rDone : 100 %%           \n");
 	return 0;
 }
 
