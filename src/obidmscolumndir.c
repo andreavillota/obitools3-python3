@@ -175,6 +175,7 @@ OBIDMS_column_directory_p obi_open_column_directory(OBIDMS_p dms, const char* co
 	}
 
 	// Initialize the data structure
+	column_directory->dms = dms;
 	strcpy(column_directory->directory_name, column_directory_name);
 	strcpy(column_directory->column_name, column_name);
 
