@@ -1,7 +1,8 @@
 #cython: language_level=3
 
 from obitools3.utils cimport str2bytes, bytes2str, tobytes, tostr
-
+from ..capi.obidms cimport OBIDMS_p, obi_dms_get_full_path
+                          
 from ..capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 obi_read_taxonomy, \
                                 obi_read_taxdump, \
@@ -17,8 +18,9 @@ from ..capi.obitaxonomy cimport obi_taxonomy_exists, \
                                 ecotx_t                
                                            
 from cpython.pycapsule cimport PyCapsule_New, PyCapsule_GetPointer
-
 import tarfile
+from pathlib import Path
+from libc.stdlib  cimport free
 
 
 cdef class Taxonomy(OBIWrapper) :
@@ -36,7 +38,25 @@ cdef class Taxonomy(OBIWrapper) :
                                % tostr(name))
         else:
             return e
+    
+    
+    @staticmethod
+    def list_taxos(DMS dms):
         
+        cdef OBIDMS_p dms_p
+        cdef const char* path
+        
+        dms_p = dms.pointer()
+        path = obi_dms_get_full_path(dms_p, b"TAXONOMY")
+        if path == NULL:
+            raise RuntimeError("Cannot retrieve the taxonomy directory path")
+        
+        p = Path(bytes2str(path))
+        free(path)
+        
+        for tax in p.glob("*") :
+            yield str2bytes(tax.stem)
+
 
     @staticmethod
     def open(DMS dms, object name) :
