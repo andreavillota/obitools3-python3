@@ -365,10 +365,11 @@ int obi_ecotag(const char* dms_name,
 	}
 	free(db_threshold_str);
 	if (ecotag_threshold < db_threshold)
-		fprintf(stderr, "\nWarning: The threshold demanded (%f) is lower than the threshold used to build the reference database (%f). "
-				"\n\tMeaning that the similarity *between reference sequences* below the ref db threshold will not be considered. "
-				"\n\tEcotag normally uses that similarity for better results but it works fine without it.\n\n",
+	{
+		fprintf(stderr, "\nError: The threshold demanded (%f) is lower than the threshold used to build the reference database (%f).\n\n",
 				ecotag_threshold, db_threshold);
+		return -1;
+	}
 
 	// Open the ID column of reference sequences
 	ref_id_column = obi_view_get_column(ref_view, ID_COLUMN);
