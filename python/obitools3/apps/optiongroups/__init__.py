@@ -210,7 +210,7 @@ def addAllInputOption(optionManager):
 
 def __addOutputOption(optionManager):
     
-    optionManager.add_argument('-o',
+    optionManager.add_argument(
                     dest='obi:outputURI',
                     metavar='OUTPUT', 
                     help='Data destination URI')
@@ -237,6 +237,11 @@ def __addDMSOutputOption(optionManager):
 
 def __addExportOutputOption(optionManager):
     group = optionManager.add_argument_group("Output format options for exported files")
+
+    group.add_argument('-o',
+                    dest='obi:outputURI',
+                    metavar='OUTPUT', 
+                    help='Data destination URI')
 
     group.add_argument('--fasta-output',
                      action="store_const", dest="obi:outputformat",
@@ -287,7 +292,6 @@ def addTabularOutputOption(optionManager):
 
 
 def addExportOutputOption(optionManager):
-    __addOutputOption(optionManager)
     __addExportOutputOption(optionManager)
     __addTabularOption(optionManager)
 
