@@ -126,6 +126,8 @@ def run(config):
         
     if config['obi']['taxdump']: 
         dms_only=True
+    else:
+        dms_only=False
     
     output = open_uri(config['obi']['outputURI'],
                       input=False,
