@@ -9,6 +9,7 @@ cdef extern from "obidms.h" nogil:
         bint                little_endian
         size_t              file_size
         size_t              used_size
+        bint                working
         const_char_p        comments
 
     ctypedef OBIDMS_infos_t* OBIDMS_infos_p
@@ -21,9 +22,10 @@ cdef extern from "obidms.h" nogil:
 
     ctypedef OBIDMS_t* OBIDMS_p 
 
-
+    int obi_dms_is_clean(OBIDMS_p dms)
+    int obi_clean_dms(const_char_p dms_path)
     OBIDMS_p obi_dms(const_char_p dms_name)
-    OBIDMS_p obi_open_dms(const_char_p dms_path)
+    OBIDMS_p obi_open_dms(const_char_p dms_path, bint cleaning)
     OBIDMS_p obi_test_open_dms(const_char_p dms_path)
     OBIDMS_p obi_create_dms(const_char_p dms_path)
     int obi_dms_exists(const char* dms_path)

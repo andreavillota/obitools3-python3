@@ -50,7 +50,7 @@ cdef class DMS(OBIWrapper):
         cdef DMS dms
         cdef bytes dms_name_b = tobytes(dms_name)
         if DMS.exists(dms_name_b) :
-            pointer = obi_open_dms(<const_char_p> dms_name_b)      
+            pointer = obi_open_dms(<const_char_p> dms_name_b, False)      
         else :
             pointer = obi_create_dms(<const_char_p> dms_name_b)  
         if pointer == NULL :
@@ -87,7 +87,7 @@ cdef class DMS(OBIWrapper):
         cdef OBIDMS_p pointer
         cdef DMS dms
         cdef bytes dms_name_b = tobytes(dms_name)
-        pointer = obi_open_dms(<const_char_p> dms_name_b)      
+        pointer = obi_open_dms(<const_char_p> dms_name_b, False)      
         if pointer == NULL :
             raise Exception("Failed opening an OBIDMS")
         dms = OBIWrapper.new_wrapper(DMS, pointer)

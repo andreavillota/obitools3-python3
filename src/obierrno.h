@@ -130,8 +130,12 @@ extern int obi_errno;
  	 	 	 	 	 	 	 	 	 	 	 */
 #define OBIVIEW_ALREADY_EXISTS_ERROR (35)   /** Tried to create a new view with a name already existing in the DMS.
 											 */
-#define OBI_ECOTAG_ERROR (36)   			/** Tried to create a new view with a name already existing in the DMS.
+#define OBI_ECOTAG_ERROR (36)   			/** Error while running ecotag.
 											 */
+#define OBIDMS_NOT_CLEAN (37)				/** OBIDMS has unfinished views or columns.
+ 	 	 	 	 	 	 	 	 	 	 	 */
+#define OBIDMS_WORKING (38) 				/** OBIDMS is tagged as being currently used by a process.
+ 	 	 	 	 	 	 	 	 	 	 	 */
 /**@}*/
 
 #endif /* OBIERRNO_H_ */
