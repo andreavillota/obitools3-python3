@@ -5,7 +5,7 @@ from obitools3.apps.config import logger
 from obitools3.dms import DMS
 from obitools3.dms.taxo.taxo cimport Taxonomy
 from obitools3.apps.optiongroups import addMinimalInputOption
-from obitools3.utils cimport tostr
+from obitools3.utils cimport tostr, bytes2str_object
 
  
 __title__="Print a preview of a DMS, view, column...."
@@ -35,7 +35,7 @@ def run(config):
         dms = input[0]
         l = []
         for view in input[0]:
-            l.append(tostr(view) + "\t(Date created: " + tostr(dms[view].comments["Date created"])+")")
+            l.append(tostr(view) + "\t(Date created: " + str(bytes2str_object(dms[view].comments["Date created"]))+")")
         l.sort()
         for v in l:
             print(v)
