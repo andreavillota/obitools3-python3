@@ -19,6 +19,7 @@ from libc.stdint cimport INT32_MAX
 from functools import reduce
 import math
 import sys
+from cpython.exc cimport PyErr_CheckSignals
 
 
 REVERSE_SEQ_COLUMN_NAME = b"REVERSE_SEQUENCE"      # used by alignpairedend tool
@@ -573,6 +574,7 @@ def run(config):
     u = 0
     try:
         for i in range(entries_len):
+            PyErr_CheckSignals()
             pb(i)
             if not_aligned:
                 modseq = [Nuc_Seq.new_from_stored(forward[i]), Nuc_Seq.new_from_stored(reverse[i])]

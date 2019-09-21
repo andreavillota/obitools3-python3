@@ -19,6 +19,7 @@ from obitools3.apps.config import logger
 from obitools3.utils cimport tobytes, tostr
 
 import sys
+from cpython.exc cimport PyErr_CheckSignals
 
 
 __title__="Group sequence records together"
@@ -133,7 +134,8 @@ cdef merge_taxonomy_classification(View_NUC_SEQS o_view, Taxonomy taxonomy) :
                           OBI_STR
                          )
         
-    for seq in o_view:        
+    for seq in o_view:     
+        PyErr_CheckSignals()   
         if MERGED_TAXID_COLUMN in seq :
             m_taxids = []            
             m_taxids_dict = seq[MERGED_TAXID_COLUMN]
@@ -271,6 +273,7 @@ cdef uniq_sequences(View_NUC_SEQS view, View_NUC_SEQS o_view, ProgressBar pb, li
     merged_infos = {}
     iter_view = iter(view)
     for i_seq in iter_view :
+        PyErr_CheckSignals()
         pb(i)
          
         # This can't be done in the same line as the unique_id tuple creation because it generates a bug
@@ -386,6 +389,7 @@ cdef uniq_sequences(View_NUC_SEQS view, View_NUC_SEQS o_view, ProgressBar pb, li
     o_idx = 0
     
     for unique_id in uniques :
+        PyErr_CheckSignals()
         pb(o_idx)
         
         merged_sequences = uniques[unique_id]

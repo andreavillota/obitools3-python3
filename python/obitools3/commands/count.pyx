@@ -7,6 +7,8 @@ from obitools3.dms import DMS
 from obitools3.apps.optiongroups import addMinimalInputOption
 from obitools3.dms.capi.obiview cimport COUNT_COLUMN
 
+from cpython.exc cimport PyErr_CheckSignals
+
 
 __title__="Counts sequence records"
 
@@ -45,6 +47,7 @@ def run(config):
     
     if COUNT_COLUMN in entries and ((config['count']['sequence'] == config['count']['all']) or (config['count']['all'])) :
         for e in entries:
+            PyErr_CheckSignals()
             count2+=e[COUNT_COLUMN]
 
     if COUNT_COLUMN in entries and (config['count']['sequence'] == config['count']['all']):

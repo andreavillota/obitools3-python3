@@ -136,6 +136,9 @@ extern int obi_errno;
  	 	 	 	 	 	 	 	 	 	 	 */
 #define OBIDMS_WORKING (38) 				/** OBIDMS is tagged as being currently used by a process.
  	 	 	 	 	 	 	 	 	 	 	 */
+#define OBI_SIGNAL_CAUGHT (39)				/** Caught an interrupting signal.
+	 	 	 	 	 	 	 	 	 	 	 */
 /**@}*/
+
 
 #endif /* OBIERRNO_H_ */

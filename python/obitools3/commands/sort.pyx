@@ -23,6 +23,7 @@ from obitools3.dms.capi.obitypes cimport OBI_BOOL, \
 
 import time
 import sys
+from cpython.exc cimport PyErr_CheckSignals
 
  
 NULL_VALUE = {OBI_BOOL: OBIBool_NA, 
@@ -104,9 +105,11 @@ def run(config):
     selection = Line_selection(i_view)
     
     for i in range(len(i_view)):  # TODO special function?
+        PyErr_CheckSignals()
         selection.append(i)
     
     for k in keys:  # TODO order?
+        PyErr_CheckSignals()
         selection.sort(key=lambda line_idx: line_cmp(i_view[line_idx], k, pb(line_idx)), reverse=config['sort']['reverse'])
 
     pb(len(i_view), force=True)
