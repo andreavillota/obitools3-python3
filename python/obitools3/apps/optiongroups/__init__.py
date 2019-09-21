@@ -222,8 +222,11 @@ def __addDMSOutputOption(optionManager):
     group.add_argument('--no-create-dms',
                  action="store_true", dest="obi:nocreatedms",
                  default=False,
-                 help="Don't create an output DMS is it is not existing")
+                 help="Don't create an output DMS it does not already exist")
 
+
+def __addEltLimitOption(optionManager):
+    group = optionManager.add_argument_group("Option to limit the number of elements per line in columns")
     group.add_argument('--max-elts',
                  action="store", dest="obi:maxelts",
                  metavar='<N>',
@@ -305,4 +308,8 @@ def addAllOutputOption(optionManager):
 
 def addNoProgressBarOption(optionManager):
     __addNoProgressBarOption(optionManager)
+    
+def addEltLimitOption(optionManager):
+    __addEltLimitOption(optionManager)
+    
     

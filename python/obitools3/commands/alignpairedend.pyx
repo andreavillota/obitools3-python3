@@ -45,17 +45,17 @@ def addOptions(parser):
                      type=float,
                      help="Minimum score for keeping alignments")
 
-    group.add_argument('-A', '--true-ali',
-                       action="store_true", dest="alignpairedend:trueali",
-                       default=False,
-                       help="Performs gap free end alignment of sequences instead of using kmers to compute alignments (slower).")
+#     group.add_argument('-A', '--true-ali',
+#                        action="store_true", dest="alignpairedend:trueali",
+#                        default=False,
+#                        help="Performs gap free end alignment of sequences instead of using kmers to compute alignments (slower).")
 
     group.add_argument('-k', '--kmer-size',
                        action="store", dest="alignpairedend:kmersize",
                        metavar="#",
                        default=3,
                        type=int,
-                       help="K-mer size for kmer comparisons, between 1 and 4 (not when using -A option; default: 3)")
+                       help="K-mer size for kmer comparisons, between 1 and 4 (default: 3)")
 
 
 la = QSolexaReverseAssemble()
