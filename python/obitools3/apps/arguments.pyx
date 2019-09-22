@@ -33,10 +33,6 @@ cpdef buildArgumentParser(str configname,
                                        default=None, 
                         help='Create a logfile')
 
-    parser.add_argument('--no-progress', dest='%s:progress' % configname, 
-                                       action='store_false', 
-                                       default=None, 
-                        help='Do not print the progress bar during analyzes')
 
     subparsers = parser.add_subparsers(title='subcommands',
                                        description='valid subcommands',

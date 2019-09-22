@@ -83,13 +83,13 @@ def findPackage(root,base=None):
   
 
 PACKAGE     = "OBITools3"
-VERSION     = "0.0.9"
+VERSION     = "1.0.0"
 AUTHOR      = 'Celine Mercier'
 EMAIL       = 'celine.mercier@metabarcoding.org'
 URL         = "http://metabarcoding.org/obitools3"
 LICENSE     = "CeCILL-V2"
 DESCRIPTION = "Tools and library for DNA metabarcoding",
-PYTHONMIN   = '3.7'
+PYTHONMIN   = '3.5'
 
 SRC       = 'python'
 CSRC      = 'src'

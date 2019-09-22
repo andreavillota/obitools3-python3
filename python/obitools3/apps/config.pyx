@@ -13,7 +13,7 @@ from .logging   cimport getLogger
 from .arguments cimport buildArgumentParser
 
 from ..version import version
-from _curses import version
+
 
 cdef dict __default_config__ = {}
 
