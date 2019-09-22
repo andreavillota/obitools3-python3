@@ -277,7 +277,7 @@ cdef class Column(OBIWrapper) :
     @OBIWrapper.checkIsActive
     def __repr__(self) :
         cdef bytes s
-        s = self._alias + b", original name: " + self.original_name + b", version " + str2bytes(str(self.version)) + b", data type: " + self.data_type
+        s = self._alias + b", data type: " + self.data_type
         return bytes2str(s)
 
          
