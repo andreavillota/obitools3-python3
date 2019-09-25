@@ -179,6 +179,9 @@ def open_uri(uri,
     cdef dict qualifiers
     cdef DMS default_dms
     
+    if urib is None:
+        urib = b""
+    
     # Reformat URI if it was built with autocomplete
     urib = urib.replace(b".obidms", b"")
     urib = urib.replace(b".obiview", b"")
