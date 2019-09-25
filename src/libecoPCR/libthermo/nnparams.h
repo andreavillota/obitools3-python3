@@ -53,7 +53,7 @@ double nparam_GetEntropy(PNNParams nparm, char x0, char x1, char y0, char y1);
 double nparam_GetEnthalpy(PNNParams nparm, char x0, char x1, char y0, char y1);
 double nparam_CalcTM(double entropy,double enthalpy);
 double nparam_CalcSelfTM(PNNParams nparm, char* seq, int len);
-double nparam_CalcTwoTM(PNNParams nparm, char* seq1, char* seq2, int len);
+double nparam_CalcTwoTM(PNNParams nparm, const char* seq1, const char* seq2, int len);
 
 double nparam_GetInitialEntropy(PNNParams nparm) ;
 double calculateMeltingTemperatureBasic (char * seq);

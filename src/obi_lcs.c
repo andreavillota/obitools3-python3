@@ -401,7 +401,8 @@ int obi_lcs_align_one_column(const char* dms_name,
 	index_t         seq_count;
 	index_t         id1_idx, id2_idx;
 	index_t         seq1_idx, seq2_idx;
-	int             count1, count2;
+	int             count1 = 0;
+	int				count2 = 0;
 	double          score;
 	int             lcs_length;
 	int             ali_length;
@@ -697,7 +698,8 @@ int obi_lcs_align_two_columns(const char* dms_name,
 	index_t         seq2_count;
 	index_t         id1_idx, id2_idx;
 	index_t         seq1_idx, seq2_idx;
-	int             count1, count2;
+	int             count1 = 0;
+	int			    count2 = 0;
 	double          score;
 	int             lcs_length;
 	int             ali_length;

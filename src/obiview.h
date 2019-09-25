@@ -407,7 +407,7 @@ Obiview_p obi_open_view(OBIDMS_p dms, const char* view_name);
  * @author Celine Mercier (celine.mercier@metabarcoding.org)
  */
 int obi_view_add_column(Obiview_p    view,
-						const char*  column_name,
+						char*  column_name,
 						obiversion_t version_number,
 						const char*  alias,
 						OBIType_t    data_type,

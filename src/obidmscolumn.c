@@ -1045,7 +1045,7 @@ OBIDMS_column_p obi_create_column(OBIDMS_p     dms,
 	index_t						minimum_line_count;
 	OBIType_t  					returned_data_type;
 	OBIType_t  					stored_data_type;
-	char*			    		final_indexer_name;
+	char*			    		final_indexer_name = NULL;
 	char*						built_elements_names = NULL;
 	int64_t						elts_names_length;
 	char*                       column_directory_name;
@@ -2443,25 +2443,16 @@ int obi_dms_has_unfinished_columns(OBIDMS_p dms)
 	struct dirent*  	   col_dirent;
 	DIR*           		   col_dir;
 	size_t	      		   i,j;
-	char*          		   column_file_path;
 	char*		   		   column_dir_path;
 	char*          		   col_name;
 	char*		   		   col_version_str;
-//	char*				   version_file;
 	obiversion_t  		   col_version;
 	OBIDMS_column_header_p col_header;
-//	int 				   n;
-	char*                  col_to_delete[1000];
-	char*                  dir_to_delete[1000];
-	int 				   ddir;
-	int					   dcol;
-	int					   d;
 	int  				   ret_value;
 
 	ret_value = 0;
 
 	// Find column directories
-	ddir = 0;
 	rewinddir(dms->directory);
 	while ((dms_dirent = readdir(dms->directory)) != NULL)
 	{
@@ -2497,7 +2488,6 @@ int obi_dms_has_unfinished_columns(OBIDMS_p dms)
 			}
 
 			// Iteration on files of this column directory
-			dcol = 0;
 			while ((col_dirent = readdir(col_dir)) != NULL)
 			{
 				if ((col_dirent->d_name)[0] == '.')

@@ -479,7 +479,7 @@ int nparam_CountGCContent(char * seq ) {
 	return count;
 }
 
-void nparam_CleanSeq (char* inseq, char* outseq, int len)
+void nparam_CleanSeq (const char* inseq, char* outseq, int len)
 {
 	int seqlen = strlen (inseq);
 	int i, j;
@@ -525,10 +525,10 @@ double nparam_CalcSelfTM(PNNParams nparm, char* seq, int len)
 	//double thedS = nparam_GetInitialEntropy(nparm);
 	double thedS = -5.9f+nparm->rlogc;
 	double mtemp;
-	char c1;
-	char c2;
-	char c3;
-	char c4;
+	unsigned char c1;
+	unsigned char c2;
+	unsigned char c3;
+	unsigned char c4;
 	unsigned int i;
 	char nseq[50];
 	char *useq = seq;
@@ -556,7 +556,7 @@ double nparam_CalcSelfTM(PNNParams nparm, char* seq, int len)
 	return mtemp;
 }
 
-double nparam_CalcTwoTM(PNNParams nparm, char* seq1, char* seq2, int len)
+double nparam_CalcTwoTM(PNNParams nparm, const char* seq1, const char* seq2, int len)
 {
 	const unsigned long long minus1 = 0xFFFFFFFFFFFFFFFFLLU;
 	const double NaN = *((double*)&minus1);
@@ -564,10 +564,10 @@ double nparam_CalcTwoTM(PNNParams nparm, char* seq1, char* seq2, int len)
 	//double thedS = nparam_GetInitialEntropy(nparm);
 	double thedS = -5.9f+nparm->rlogc;
 	double mtemp;
-	char c1;
-	char c2;
-	char c3;
-	char c4;
+	unsigned char c1;
+	unsigned char c2;
+	unsigned char c3;
+	unsigned char c4;
 	unsigned int i;
 	char nseq1[50];
 	char nseq2[50];
