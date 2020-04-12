@@ -1,4 +1,3 @@
-#/usr/bin/env bash
 
 _obi_comp ()
 {
