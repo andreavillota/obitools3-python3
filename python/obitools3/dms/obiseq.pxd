@@ -40,3 +40,5 @@ cdef class Nuc_Seq_Stored(Seq_Stored) :
     cpdef object build_quality_array(self, list quality)
     cpdef bytes build_reverse_complement(self)
     cpdef str get_str(self)
+    cpdef repr_bytes(self)
+    
