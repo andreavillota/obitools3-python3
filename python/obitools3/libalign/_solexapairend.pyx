@@ -259,7 +259,7 @@ def buildJoinedSequence(ali, reverse, seq, forward=None):
     seq[b"pairedend_limit"]=len(forward)
     seq[b"seq_length"] = ali.consensus_len
     seq[b"overlap_length"] = ali.overlap_len
-    if ali.consensus_len > 0:
+    if ali.overlap_len > 0:
         seq[b'score_norm']=round(float(ali.score)/ali.overlap_len, 3)
     else:
         seq[b"score_norm"]=0.0
