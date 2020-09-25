@@ -1,5 +1,5 @@
 major = 3
 minor = 0
-serial= '0b35'
+serial= '0b34'
 
 version ="%d.%d.%s" % (major,minor,serial)
