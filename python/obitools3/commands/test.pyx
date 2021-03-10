@@ -302,12 +302,16 @@ def create_random_column(config, infos) :
     alias = random.choice([b'', random_unique_name(infos)])
     tuples = random.choice([True, False])
     if not tuples :
+        dict_column = random.choice([True, False])
         nb_elements_per_line=random.randint(1, config['test']['maxelts'])
+        if nb_elements_per_line > 1:
+            dict_column = True
         elements_names = []
         for i in range(nb_elements_per_line) :
             elements_names.append(random_unique_element_name(config, infos))
         elements_names = random.choice([None, elements_names])
     else :
+        dict_column = False
         nb_elements_per_line = 1
         elements_names = None
     name = random_unique_name(infos)
@@ -318,6 +322,7 @@ def create_random_column(config, infos) :
                                data_type, 
                                nb_elements_per_line=nb_elements_per_line,
                                elements_names=elements_names,
+                               dict_column=dict_column,
                                tuples=tuples,
                                comments=random_comments(config),
                                alias=alias
