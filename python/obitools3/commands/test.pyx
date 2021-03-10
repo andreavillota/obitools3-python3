@@ -301,8 +301,8 @@ def fill_column(config, infos, col) :
 def create_random_column(config, infos) :
     alias = random.choice([b'', random_unique_name(infos)])
     tuples = random.choice([True, False])
+    dict_column = False
     if not tuples :
-        dict_column = random.choice([True, False])
         nb_elements_per_line=random.randint(1, config['test']['maxelts'])
         if nb_elements_per_line > 1:
             dict_column = True
