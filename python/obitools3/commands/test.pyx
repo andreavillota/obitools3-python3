@@ -311,7 +311,6 @@ def create_random_column(config, infos) :
             elements_names.append(random_unique_element_name(config, infos))
         elements_names = random.choice([None, elements_names])
     else :
-        dict_column = False
         nb_elements_per_line = 1
         elements_names = None
     name = random_unique_name(infos)
