@@ -389,10 +389,7 @@ def open_uri(uri,
             sep = tobytes(qualifiers[b"sep"][0][0])
         else:
             try:
-                sep = config["obi"]["sep"]
-                if sep == '\\t':   # dirty workaround for flake8(?) issue that reads '\t' as '\'+'t' when parsing the option value
-                    sep = '\t'
-                sep = tobytes(sep)
+                sep = tobytes(config["obi"]["sep"])
             except KeyError:
                 sep=None
         
@@ -568,6 +565,6 @@ def open_uri(uri,
         
         entry_count = -1
         if input:
-            entry_count = count_entries(file, format)
+            entry_count = count_entries(file, format, header)
         
         return (file, iseq, objclass, urib, entry_count)
