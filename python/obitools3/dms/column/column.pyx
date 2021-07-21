@@ -7,7 +7,8 @@ __OBIDMS_COLUMN_CLASS__ = {}
 from ..capi.obitypes cimport name_data_type, \
                              obitype_t, \
                              obiversion_t, \
-                             OBI_QUAL
+                             OBI_QUAL, \
+                             OBI_STR
 
 from ..capi.obidms cimport obi_import_column
 
@@ -127,6 +128,10 @@ cdef class Column(OBIWrapper) :
             elements_names_p = elements_names_b
         else:
             elements_names_p = NULL
+        
+        if column_name_b == b"SAMPLE" or column_name_b == b"sample":
+        # force str type
+            data_type = OBI_STR
         
         if data_type == OBI_QUAL:
             if associated_column_name_b == b"":
