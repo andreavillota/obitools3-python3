@@ -6,3 +6,4 @@ cdef class TabFormat:
     cdef bytes NAString
     cdef list tags
     cdef bytes sep
+    cdef bint NAIntTo0
