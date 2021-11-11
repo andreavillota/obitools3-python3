@@ -568,7 +568,6 @@ def open_uri(uri,
                                                only=only,
                                                header=header)
             elif format==b"metabaR":
-                print(file)
                 objclass = dict
                 if input:
                     raise NotImplementedError('Input data file format not implemented')
