@@ -7,3 +7,5 @@ cdef class TabFormat:
     cdef set   tags
     cdef bytes sep
     cdef bint NAIntTo0
+    cdef bint metabaR
+    cdef bint ngsfilter
