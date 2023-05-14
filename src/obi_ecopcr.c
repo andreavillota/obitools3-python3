@@ -18,7 +18,6 @@
 
 #include "libecoPCR/ecoPCR.h"
 #include "libecoPCR/libthermo/nnparams.h"
-#include "libecoPCR/libapat/apat.h"
 
 #include "obi_ecopcr.h"
 #include "obidms.h"
