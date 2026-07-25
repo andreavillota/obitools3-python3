@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Compiled extensions
+*.so
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.swp
+*.bak
+
+# Generated DMS databases
+*.obidms/
+
+# macOS
+.DS_Store
