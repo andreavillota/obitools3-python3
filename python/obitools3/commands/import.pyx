@@ -177,15 +177,19 @@ def run(config):
                       dms_only=dms_only)
     if output is None:
         raise Exception("Could not open output")
-    
+
     o_dms = output[0]
     
+
     # Read taxdump
-    if config['obi']['taxdump']:  # The input is a taxdump to import in a DMS
-        # Check if taxonomy name isn't already taken
+    if config['obi']['taxdump']:
+
+        
         taxo_name = output[1].split(b'/')[1]
+
         if Taxonomy.exists(o_dms, taxo_name):
             raise Exception("Taxonomy name already exists in this DMS")
+
         taxo = Taxonomy.open_taxdump(o_dms, config['obi']['inputURI'])
         taxo.write(taxo_name)
         taxo.close()

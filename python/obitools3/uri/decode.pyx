@@ -224,7 +224,8 @@ def open_uri(uri,
             dms=(default_dms, urip.path)
         else:
             dms = open_dms(urip.path, create)
-        
+
+            
         if dms is None and default_dms is not None:
             dms=(default_dms, urip.path)
                 

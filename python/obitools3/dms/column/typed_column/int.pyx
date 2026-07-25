@@ -24,7 +24,7 @@ from ...capi.obitypes     cimport OBI_INT, \
                                   OBITuple_NA, \
                                   obiint_t
 
-from cpython.int cimport PyInt_FromLong
+from cpython.long cimport PyLong_FromLong
 
 from libc.stdint cimport int32_t
 
@@ -59,7 +59,7 @@ cdef class Column_int(Column):
         if value == OBIInt_NA :
             result = None
         else :
-            result = PyInt_FromLong(value)
+            result = PyLong_FromLong(value)
         return result
     
     
@@ -87,7 +87,7 @@ cdef class Column_multi_elts_int(Column_multi_elts):
         if value == OBIInt_NA :
             result = None
         else :
-            result = PyInt_FromLong(value)
+            result = PyLong_FromLong(value)
         return result
     
     cpdef object get_line(self, index_t line_nb) :
@@ -109,7 +109,7 @@ cdef class Column_multi_elts_int(Column_multi_elts):
             value = obi_get_int_with_elt_idx_and_col_p_in_view(view_p, column_p, line_nb, i)
             obi_errno_to_exception(line_nb=line_nb, elt_id=i, error_message="Problem getting a value from a column")
             if value != OBIInt_NA :
-                value_in_result = PyInt_FromLong(value)
+                value_in_result = PyLong_FromLong(value)
                 result[elements_names[i]] = value_in_result
                 if all_NA :
                     all_NA = False
@@ -152,7 +152,7 @@ cdef class Column_tuples_int(Column):
 
         for i in range(value_length) :
             value = array[i]
-            value_in_result = PyInt_FromLong(value)
+            value_in_result = PyLong_FromLong(value)
             result.append(value_in_result)
         
         return tuple(result)

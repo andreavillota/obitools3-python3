@@ -925,12 +925,16 @@ OBIDMS_p obi_open_dms(const char* dms_path, bool cleaning)
 	}
 
 	// Reset the working variable to false if cleaning the DMS
-	if (cleaning)
-		(dms->infos)->working = false;
+        if (cleaning)
+        {
+            
+            (dms->infos)->working = false;
 
-	// Check that the DMS is not already working (being used by a process)
-	if ((dms->infos)->working)
-	{
+         }
+
+        // Check that the DMS is not already working
+        if ((dms->infos)->working)
+        {
 		obidebug(1, "\n\nERROR:\nThe DMS '%s' contains unfinished views or columns. Either another command is currently running, "
                     "in which case you have to wait for it to finish, or a previous command was interrupted, "
                     "in which case you can run 'obi clean_dms [your_dms]' to clean the DMS.\n", dms->dms_name);
@@ -1185,7 +1189,7 @@ int obi_close_dms(OBIDMS_p dms, bool force)
 		// Set the working variable as false
 		(dms->infos)->working = false;
 
-		// Unmap information file
+                // Unmap information file
 		if (unmap_infos_file(dms) < 0)
 		{
 			obidebug(1, "\nError unmaping a DMS information file while closing a DMS");
@@ -1502,7 +1506,7 @@ char* obi_dms_formatted_infos(OBIDMS_p dms, bool detailed)
 		if ((dp->d_name)[0] == '.')
 			continue;
 		tax_name = dp->d_name;
-		dms_infos = realloc(dms_infos, (strlen(dms_infos)+strlen("  # ")+strlen(view_infos)+1) * sizeof(char));
+		dms_infos = realloc(dms_infos, (strlen(dms_infos)+strlen("  # ")+strlen(tax_name)+1) * sizeof(char));
 		if (dms_infos == NULL)
 		{
 			obidebug(1, "\nError reallocating memory for DMS formatted infos");
