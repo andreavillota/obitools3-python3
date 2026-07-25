@@ -1,3 +1,150 @@
+# OBITools3 – Python 3.11 Compatible Fork
+
+> **Personal fork of OBITools3 with Python 3.11 compatibility improvements and bug fixes for DNA metabarcoding workflows.**
+
+This repository is based on the original **OBITools3** project developed by the OBITools team. The purpose of this fork is to maintain compatibility with modern Python versions while documenting and fixing issues encountered during installation and execution on current Linux systems.
+
+The original project remains available at:
+
+https://forge.metabarcoding.org/obitools/obitools3
+
+---
+
+# What's new in this fork
+
+This fork includes several modifications required to successfully build and execute OBITools3 under **Python 3.11**.
+
+Implemented improvements include:
+
+- Python 3.11 compatibility fixes.
+- Updated deprecated Python C API calls.
+- Fixes for taxonomy import.
+- Fix for a segmentation fault affecting DMS inspection (`obi ls`).
+- Tested on Ubuntu 22.04 with Python 3.11.
+
+---
+
+# Fixed segmentation fault
+
+A segmentation fault occurred when executing:
+
+```bash
+obi ls ncbi_taxonomy.obidms
+```
+
+The issue was traced to the function:
+
+```text
+src/obidms.c
+```
+
+specifically inside
+
+```c
+obi_dms_formatted_infos()
+```
+
+The allocated buffer size was calculated using
+
+```c
+strlen(view_infos)
+```
+
+although the code subsequently concatenated
+
+```c
+tax_name
+```
+
+This produced an insufficient memory allocation and caused a segmentation fault when displaying DMS information.
+
+The fix replaces the allocation length with the correct string length:
+
+```diff
+- strlen(view_infos)
++ strlen(tax_name)
+```
+
+After recompilation (`python setup.py build_clib`) the segmentation fault disappeared and DMS operations executed normally.
+
+---
+
+# Tested workflow
+
+The following workflow has been successfully validated.
+
+Import the NCBI taxonomy
+
+```bash
+obi import \
+    --taxdump taxdump.tar.gz \
+    ncbi_taxonomy.obidms/taxonomy/ncbi
+```
+
+Inspect the DMS
+
+```bash
+obi ls ncbi_taxonomy.obidms
+```
+
+Expected output
+
+```text
+# DMS name: ncbi_taxonomy
+# Views:
+# Taxonomies:
+  # ncbi
+```
+
+No segmentation fault is produced.
+
+---
+
+# Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/andreavillota/obitools3-python3.git
+cd obitools3-python3
+```
+
+Build the C library
+
+```bash
+python setup.py build_clib
+```
+
+Build the Python extensions
+
+```bash
+python setup.py build_ext --inplace
+```
+
+Run OBITools3
+
+```bash
+PYTHONPATH=$PWD/python python scripts/obi
+```
+
+---
+
+# Purpose of this repository
+
+This repository is intended to preserve a working version of OBITools3 for modern Python environments while documenting fixes identified during installation and testing.
+
+The long-term objective is to facilitate reproducible DNA metabarcoding analyses using OBITools3.
+
+---
+
+# Acknowledgements
+
+All credit for the original software belongs to the OBITools developers.
+
+This repository only provides compatibility improvements, bug fixes and documentation to support installation and execution under modern Python versions.
+
+---
+
 The `OBITools3`: A package for the management of analyses and data in DNA metabarcoding   
 ---------------------------------------------
 
